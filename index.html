@@ -1,0 +1,810 @@
+<title>Peta Recall Fullstack</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a study toy for one learner, playful but tidy
+   IDEA the sticker mindmap a student draws on a dotted notebook page, borrowing the course slides' hard-shadow checkbox look
+   PICTURE the pannable mindmap fills the screen; branches sprout out of their parent when tapped
+   COLOUR white dotted paper, near-black ink, six saturated branch colours, one per subject
+   TYPE Fredoka for nodes and titles + Nunito for reading, JetBrains Mono for code
+   LAYOUT laptop: slim header, map fills the rest, recall card slides in at right; phone: one-sided map, card as a bottom sheet */
+:root{color-scheme:light dark;--paper:light-dark(#ffffff,#121318);--card:light-dark(#ffffff,#1c1d24);--ink:light-dark(#17171f,#f2f2f5);--muted:light-dark(#5d5d69,#a6a6b3);--dot:light-dark(#d9d9e4,#2b2c36);--line:light-dark(#e3e3eb,#30313b);--shadow:light-dark(#17171f,#000000);--soft:light-dark(#f4f4f8,#24252e);--ok:#12a35a;--mid:#f0a400;--codebg:light-dark(#f6f6fa,#15161c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:12px;padding-top:max(12px,env(safe-area-inset-top,0px));padding-left:max(2vw,16px,env(safe-area-inset-left,0px));padding-right:max(2vw,16px,env(safe-area-inset-right,0px));border-bottom:2px solid var(--ink);background:var(--paper);position:relative;z-index:3}
+.brand{flex:1 1 300px}
+.brand h1{font:700 clamp(22px,2.6vw,30px)/1.05 Fredoka,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.35}
+.prog{display:flex;align-items:center;gap:10px;font:600 15px Fredoka,sans-serif;white-space:nowrap}
+.bar{width:150px;height:14px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;display:flex;background:var(--soft)}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.bar b{display:block;height:100%;background:var(--mid);transition:width .4s}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:7px 14px;font:600 15px Fredoka,sans-serif;box-shadow:3px 3px 0 var(--shadow);transition:transform .08s,box-shadow .08s;min-height:40px}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.btn:focus-visible,.node:focus-visible{outline:3px solid #2b6cff;outline-offset:3px}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+#map{flex:1;position:relative;overflow:hidden;background-color:var(--paper);background-image:radial-gradient(var(--dot) 1.3px,transparent 1.6px);background-size:22px 22px}
+#svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#svg.drag{cursor:grabbing}
+.node{cursor:pointer}
+.node text{dominant-baseline:central;text-anchor:middle;pointer-events:none}
+.t0{font:700 24px Fredoka,sans-serif}
+.t1{font:600 20px Fredoka,sans-serif}
+.t2{font:600 15px Fredoka,sans-serif}
+.t3{font:700 14px Nunito,sans-serif;fill:var(--ink)}
+.tb{font:700 12px Fredoka,sans-serif}
+.sh{fill:var(--shadow)}
+.d3.sel .body{stroke:var(--ink)!important;stroke-width:3px!important}
+.d1 .body,.d2 .body,.d3 .body{transition:filter .15s}
+.node:hover .body{filter:brightness(1.06)}
+#links path{fill:none;stroke-linecap:round}
+.zoom{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:6px;z-index:2}
+.zoom .btn{width:42px;padding:0;font-size:20px}
+.zoom .btn.wide{width:auto;padding:0 12px;font-size:15px}
+.legend{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:12px;flex-wrap:wrap;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font:600 13px Fredoka,sans-serif;z-index:2}
+.legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legend svg{width:14px;height:14px}
+#panel{position:absolute;top:14px;right:14px;bottom:14px;width:min(440px,46%);background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--shadow);z-index:4;display:flex;flex-direction:column;animation:slide .28s ease-out}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 18px;border-bottom:2px solid var(--line)}
+.crumb{flex:1;font:600 14px Fredoka,sans-serif;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--c);color:var(--ct);border-radius:8px;padding:2px 9px}
+.x{width:40px;height:40px;border:2px solid var(--ink);border-radius:10px;background:var(--card);font:600 20px Fredoka,sans-serif;line-height:1}
+#pbody{overflow-y:auto;padding:16px 18px 20px;flex:1;overscroll-behavior:contain}
+#pbody h2{font:700 clamp(26px,3vw,32px)/1.08 Fredoka,sans-serif;letter-spacing:-.02em;margin:2px 0 12px;overflow-wrap:anywhere}
+#pbody h3{font:600 18px Fredoka,sans-serif;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+#pbody h4{font:600 15px Fredoka,sans-serif;margin:14px 0 4px}
+#pbody p{margin:0 0 8px}
+#pbody section{border-top:2px dashed var(--line);padding-top:14px;margin-top:16px}
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.status button{border:2px solid var(--ink);border-radius:10px;background:var(--card);padding:7px 4px;font:600 14px Fredoka,sans-serif;min-height:42px}
+.status button[aria-pressed=true][data-s="0"]{background:var(--soft)}
+.status button[aria-pressed=true][data-s="1"]{background:#ffd24a;color:#1d1600}
+.status button[aria-pressed=true][data-s="2"]{background:var(--ok);color:#fff}
+.status button[aria-pressed=true]{box-shadow:3px 3px 0 var(--shadow)}
+pre{background:var(--codebg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:6px 0 4px;font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace}
+code{font-family:"JetBrains Mono",ui-monospace,monospace}
+.cover{border:2px dashed var(--ink);border-radius:12px;padding:14px;background:var(--soft)}
+.cover p{font-weight:700}
+.muted{color:var(--muted);font-size:15px}
+.analogi{background:color-mix(in srgb,var(--c) 14%,var(--card));border-left:4px solid var(--c);border-radius:6px;padding:8px 10px}
+ol,ul{margin:4px 0 8px;padding-left:22px}
+li{margin:2px 0}
+.chal{margin-top:16px;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:4px 4px 0 var(--c)}
+.chal h4{margin-top:0}
+details{margin:8px 0}
+summary{cursor:pointer;font:600 15px Fredoka,sans-serif}
+label{display:block;font:600 14px Fredoka,sans-serif;margin:10px 0 4px}
+textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;background:var(--paper);color:var(--ink);resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.think{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:700;margin:10px 0}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--ink));animation:bob 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.grade{margin-top:10px;border-radius:10px;background:var(--soft);padding:10px 12px;white-space:pre-wrap;font-size:15px}
+.grade .sc{font:700 20px Fredoka,sans-serif}
+.grade .plus{color:light-dark(#0c7a42,#4fd18b)}
+.grade .minus{color:light-dark(#c23a17,#ff8a6b)}
+.grade .tip{font-weight:800;margin-top:4px}
+.note{font-size:14px;color:var(--muted);margin-top:6px}
+.err{color:light-dark(#c23a17,#ff8a6b);font-weight:700}
+.pnav{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
+.toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font:600 15px Fredoka,sans-serif;padding:8px 16px;border-radius:12px;z-index:6;white-space:nowrap;animation:pop .25s ease-out}
+@keyframes pop{from{transform:translate(-50%,-8px);opacity:0}}
+@media(max-width:899px){
+#panel{top:auto;left:0;right:0;bottom:0;width:auto;height:70%;border-radius:20px 20px 0 0;border-bottom:0;box-shadow:0 -4px 0 var(--shadow);animation-name:up;padding-bottom:env(safe-area-inset-bottom,0px)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+}
+@media(max-width:640px){
+.brand p{display:none}
+.bar{width:90px}
+.btn{padding:6px 11px;font-size:14px}
+.legend{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="brand">
+    <h1>Peta Recall Fullstack</h1>
+    <p>Klik cabang untuk membukanya, klik materi untuk kartu recall. Sebelum membuka cabang, coba sebutkan dulu isinya: itu latihan recall-nya.</p>
+  </div>
+  <div class="prog" title="Hijau: udah nempel. Kuning: masih ragu.">
+    <div class="bar" aria-hidden="true"><i id="barOk" style="width:0"></i><b id="barMid" style="width:0"></b></div>
+    <span id="progText">0/114 nempel</span>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="quizBtn">Kuis acak</button>
+    <button class="btn" id="openAll">Buka semua</button>
+    <button class="btn" id="closeAll">Tutup semua</button>
+  </div>
+</header>
+
+<main id="map">
+  <svg id="svg" aria-label="Mindmap materi Fullstack Path">
+    <g id="world"><g id="links"></g><g id="nodes"></g></g>
+  </svg>
+  <div class="zoom">
+    <button class="btn" id="zin" aria-label="Perbesar">+</button>
+    <button class="btn" id="zout" aria-label="Perkecil">−</button>
+    <button class="btn wide" id="fitBtn">Pas layar</button>
+  </div>
+  <div class="legend" aria-label="Keterangan status">
+    <span><svg viewBox="-8 -8 16 16"><circle r="6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Belum ingat</span>
+    <span><svg viewBox="-8 -8 16 16"><circle r="6" fill="none" stroke="#f0a400" stroke-width="1.8"/><path d="M0-6A6 6 0 0 1 0 6Z" fill="#f0a400"/></svg>Masih ragu</span>
+    <span><svg viewBox="-8 -8 16 16"><circle r="7" fill="#12a35a"/><path d="M-3.2 0l2.2 2.3 4-4.3" fill="none" stroke="#fff" stroke-width="2"/></svg>Udah nempel</span>
+  </div>
+  <aside id="panel" hidden aria-label="Kartu recall">
+    <div class="ph"><div class="crumb" id="crumb"></div><button class="x" id="closePanel" aria-label="Tutup kartu">×</button></div>
+    <div id="pbody"></div>
+  </aside>
+</main>
+
+<script>
+{
+// ---------- Materi: [nama, ringkasan kilat, contoh] ----------
+const TREE = [
+ {id:'html', name:'HTML', c:'#ff5a36', t:'#ffffff', s:'#ff5a36', side:1, lang:'HTML', kids:[
+  {name:'Struktur halaman', kids:[
+   ['Document structure','Kerangka wajib setiap halaman: <!DOCTYPE html>, <html>, <head> (info halaman dan link CSS), lalu <body> berisi semua yang tampil.','<!DOCTYPE html>\n<html lang="id">\n  <head>\n    <title>Halo</title>\n  </head>\n  <body>\n    <h1>Halo dunia</h1>\n  </body>\n</html>'],
+   ['Core HTML tags','Tag dasar pembentuk konten: h1 sampai h6 untuk judul, p untuk paragraf, img untuk gambar, a untuk link, button untuk tombol.','<h1>Judul besar</h1>\n<p>Paragraf teks.</p>\n<img src="kucing.webp" alt="Kucing oranye tidur">'],
+   ['Nesting','Menaruh elemen di dalam elemen lain. Tag yang dibuka terakhir ditutup duluan, dan indentasi bikin strukturnya gampang dibaca.','<p>Belajar <strong>HTML</strong> itu seru</p>'],
+   ['Lists','ul untuk daftar tanpa urutan (bullet), ol untuk daftar bernomor; setiap item ditulis dengan li.','<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>'],
+   ['Divs','Kotak pembungkus generik (block) untuk mengelompokkan elemen supaya gampang ditata dengan CSS.','<div class="card">\n  <h2>Nama</h2>\n  <p>Bio singkat</p>\n</div>'],
+   ['The <span> tag','Pembungkus inline untuk menandai sebagian teks tanpa memutus baris, biasanya supaya bisa diberi gaya sendiri.','<p>Harga <span class="promo">diskon 50%</span> hari ini</p>']]},
+  {name:'Link, tombol & media', kids:[
+   ['Anchor tags','Tag a membuat tautan; href berisi tujuan, target="_blank" membuka tab baru.','<a href="https://scrimba.com" target="_blank">Belajar di Scrimba</a>'],
+   ['Buttons','Elemen button yang bisa diklik untuk memicu aksi; teksnya harus jelas menyebut aksinya.','<button>Simpan</button>'],
+   ['Input field','input menerima ketikan; type menentukan jenisnya (text, email, number), placeholder memberi contoh isi.','<input type="email" placeholder="nama@email.com">'],
+   ['Image alt texts','Atribut alt mendeskripsikan gambar untuk pembaca layar dan tampil saat gambar gagal dimuat.','<img src="logo.png" alt="Logo Kopi Senja">'],
+   ['WebP format','Format gambar modern yang ukurannya jauh lebih kecil dari JPG/PNG dengan kualitas mirip, jadi halaman lebih cepat dimuat.','<img src="hero.webp" alt="Pemandangan gunung">']]}]},
+ {id:'css', name:'CSS', c:'#2b6cff', t:'#ffffff', s:'#2b6cff', side:-1, lang:'CSS (boleh disertai sedikit HTML)', kids:[
+  {name:'Fondasi', kids:[
+   ['CSS syntax','Satu aturan = selector { properti: nilai; }. Selector memilih elemen, deklarasi di dalam kurung kurawal mengatur tampilannya.','h1 {\n  color: tomato;\n  font-size: 32px;\n}'],
+   ['Classes','Label yang bisa dipakai berulang di banyak elemen; di CSS dipilih dengan titik.','<p class="intro">Halo</p>\n\n.intro { color: gray; }'],
+   ['IDs & utility classes','id itu unik untuk satu elemen (dipilih dengan #). Utility class adalah class kecil bertugas satu hal yang dipakai ulang di mana-mana.','#hero { height: 400px; }\n.text-center { text-align: center; }'],
+   ['Grouping selector','Pisahkan beberapa selector dengan koma supaya mereka berbagi aturan yang sama.','h1, h2, .judul {\n  font-family: "Karla", sans-serif;\n}'],
+   ['Inheritance','Sebagian properti (color, font-family, font-size) turun dari parent ke anak, jadi cukup diatur sekali di body.','body {\n  font-family: Arial, sans-serif;\n  color: #333;\n}'],
+   ['Shorthands','Satu properti yang mewakili beberapa sekaligus. Urutan nilai penting: atas, kanan, bawah, kiri (searah jarum jam).','margin: 10px 20px;  /* atas-bawah, kiri-kanan */\nborder: 2px solid black;'],
+   [':hover','Pseudo-class yang aktif saat kursor berada di atas elemen; cocok untuk memberi feedback pada tombol dan link.','button:hover {\n  background: black;\n  color: white;\n}']]},
+  {name:'Box model', kids:[
+   ['Inline vs block','Block mengambil satu baris penuh (div, p, h1). Inline hanya selebar isinya (span, a, img). inline-block tetap sebaris tapi bisa diberi width dan height.','span { display: inline-block; width: 120px; }'],
+   ['Margins','Jarak di luar border yang mendorong elemen lain menjauh.','.card { margin: 20px auto; }'],
+   ['Padding','Jarak di dalam border, antara isi dan tepi elemen.','button { padding: 12px 24px; }'],
+   ['Borders','Garis di sekeliling elemen (tebal, gaya, warna); border-radius membulatkan sudutnya.','.card {\n  border: 1px solid #ddd;\n  border-radius: 8px;\n}'],
+   ['Centering','Teks: text-align: center. Block berlebar tetap: margin: 0 auto. Paling fleksibel: flexbox dengan justify-content dan align-items.','.wrap {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}']]},
+  {name:'Flexbox', kids:[
+   ['Flexbox','display: flex pada parent menyusun anak-anaknya sejajar dan bikin jarak serta posisinya gampang diatur.','.nav {\n  display: flex;\n  justify-content: space-between;\n  gap: 16px;\n}'],
+   ['Flex child containers','Anak dari flex container boleh jadi flex container juga, jadi layout bisa bertingkat: flex di dalam flex.','.card { display: flex; }\n.card-info {\n  display: flex;\n  flex-direction: column;\n}'],
+   ['flex-direction','Menentukan arah sumbu utama: row (kiri ke kanan, default) atau column (atas ke bawah).','.list {\n  display: flex;\n  flex-direction: column;\n}'],
+   ['row-reverse','flex-direction: row-reverse membalik urutan tampilan anak tanpa mengubah HTML-nya.','.chat-saya { flex-direction: row-reverse; }'],
+   ['align-items','Mengatur posisi anak di sumbu silang (vertikal kalau arahnya row): flex-start, center, flex-end, stretch.','.bar {\n  display: flex;\n  align-items: center;\n}'],
+   ['align-self','Seperti align-items tapi hanya untuk satu anak, menimpa aturan dari parent.','.badge { align-self: flex-start; }'],
+   ['margin: auto on flex children','Margin auto pada anak flex menyerap sisa ruang, jadi margin-left: auto mendorong item ke ujung kanan.','.nav .login { margin-left: auto; }']]},
+  {name:'Positioning', kids:[
+   ['position: absolute & relative','absolute melepas elemen dari alur dan memosisikannya terhadap ancestor terdekat yang position: relative.','.card { position: relative; }\n.badge {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n}'],
+   ['position: fixed','Menempel ke layar (viewport) dan tetap di tempat walau halaman di-scroll; cocok untuk navbar atau tombol chat.','.navbar {\n  position: fixed;\n  top: 0;\n  width: 100%;\n}']]},
+  {name:'Teks & warna', kids:[
+   ['Web-safe fonts','Font yang hampir pasti terpasang di semua perangkat (Arial, Georgia, Verdana); selalu beri cadangan generik di akhir.','font-family: Verdana, Arial, sans-serif;'],
+   ['Google Fonts','Font gratis yang dimuat lewat link di head, lalu dipakai lewat font-family.','<link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet">\n\nbody { font-family: "Inter", sans-serif; }'],
+   ['Color palettes','Sekumpulan kecil warna yang serasi (utama, pendukung, aksen) supaya desain konsisten. Bisa diambil dari tool seperti coolors.co.','body { background: #fefae0; color: #283618; }\nbutton { background: #bc6c25; }'],
+   ['Background images','Gambar sebagai latar elemen; background-size: cover memenuhi kotak, background-position mengatur bagian fokusnya.','.hero {\n  background-image: url("space.webp");\n  background-size: cover;\n  background-position: center;\n}'],
+   ['Gradients','Transisi halus antar warna, dibuat dengan linear-gradient() atau radial-gradient() sebagai background.','.btn {\n  background: linear-gradient(90deg, #ff6b6b, #ffd93d);\n}'],
+   ['Text-shadow','Bayangan di belakang teks: geser-x, geser-y, blur, warna. Membantu teks tetap terbaca di atas gambar.','h1 { text-shadow: 2px 2px 6px rgba(0,0,0,.6); }']]}]},
+ {id:'js', name:'JavaScript', c:'#ffc21a', t:'#1d1600', s:'#e3a600', side:1, lang:'JavaScript', kids:[
+  {name:'Dasar', kids:[
+   ['script tag','Menghubungkan file JavaScript ke HTML, biasanya diletakkan tepat sebelum </body>.','<script src="index.js"><\/script>'],
+   ['variables','Wadah bernama untuk menyimpan data. Variabel let bisa diisi ulang.','let count = 0\ncount = count + 1'],
+   ['const','Variabel yang tidak bisa di-assign ulang. Jadikan pilihan default kalau nilainya tidak akan berubah.','const pajak = 0.11\n// pajak = 0.2  -> TypeError!'],
+   ['numbers','Tipe data angka untuk hitung-hitungan: + - * / dan % (sisa bagi).','let total = 3 * 15000\nconsole.log(10 % 3) // 1'],
+   ['strings','Teks di dalam tanda kutip; bisa digabung (concatenate) dengan +.','let nama = "Budi"\nlet sapa = "Halo, " + nama'],
+   ['template strings','String dengan backtick yang bisa menyisipkan variabel lewat ${...}.','const nama = "Budi"\nconst pesan = `Halo ${nama}, skor kamu ${skor}`'],
+   ['booleans','Nilai true atau false, dasar dari semua pengambilan keputusan.','let sudahLogin = false'],
+   ['console.log()','Mencetak nilai ke console browser; alat utama untuk mengecek isi variabel dan debugging.','console.log("skor:", skor)']]},
+  {name:'Logika & alur', kids:[
+   ['if else statements','Menjalankan blok kode hanya jika kondisinya true; else if dan else menangani kemungkinan lain.','if (umur >= 17) {\n  console.log("Boleh bikin KTP")\n} else {\n  console.log("Belum")\n}'],
+   ['comparison operators','Membandingkan dua nilai dan menghasilkan boolean: === !== > < >= <=.','5 === "5"  // false\n5 >= 3     // true'],
+   ['logical operators','Menggabungkan kondisi: && (dan), || (atau), ! (bukan).','if (punyaTiket && umur >= 13) {\n  masuk()\n}'],
+   ['for loops','Mengulang kode sejumlah kali dengan penghitung: nilai awal; kondisi; langkah.','for (let i = 0; i < 5; i++) {\n  console.log(i)\n}'],
+   ['for of','Loop yang langsung mengambil tiap item dari array tanpa repot dengan index.','for (const buah of buahList) {\n  console.log(buah)\n}'],
+   ['functions','Blok kode bernama yang bisa dipanggil berulang kali supaya tidak menulis ulang kode yang sama.','function sapa() {\n  console.log("Halo!")\n}\nsapa()'],
+   ['function parameters','Input untuk function. Nilai yang dikirim saat memanggilnya disebut argument.','function tambah(a, b) {\n  return a + b\n}\ntambah(2, 3)'],
+   ['return statements','Mengirim hasil keluar dari function sekaligus menghentikan eksekusinya.','function luas(p, l) {\n  return p * l\n}\nconst hasil = luas(4, 5) // 20']]},
+  {name:'Data', kids:[
+   ['arrays','Daftar nilai berurutan. Index mulai dari 0, .length = jumlah item, .push() menambah di akhir.','const skills = ["HTML", "CSS"]\nskills.push("JS")\nskills[0] // "HTML"'],
+   ['objects','Kumpulan pasangan key: value yang mendeskripsikan satu hal; diakses dengan titik.','const user = { nama: "Ani", umur: 21 }\nuser.nama // "Ani"'],
+   ['objects in arrays','Array berisi object, bentuk data paling umum (misal daftar produk), biasanya diproses dengan loop.','const menu = [\n  { nama: "Kopi", harga: 15000 },\n  { nama: "Teh", harga: 8000 }\n]\nmenu[1].harga // 8000'],
+   ['The Math object','Kumpulan fungsi matematika bawaan. Math.random() dan Math.floor() dipakai untuk angka acak.','const dadu = Math.floor(Math.random() * 6) + 1'],
+   ['.includes()','Mengecek apakah array atau string mengandung suatu nilai; hasilnya true atau false.','["a", "b"].includes("b") // true'],
+   ['.filter()','Membuat array baru berisi item yang lolos tes di function callback.','const murah = menu.filter(item => item.harga < 10000)'],
+   ['The JSON object','JSON.stringify() mengubah data jadi teks, JSON.parse() mengubah teks itu kembali jadi data.','const teks = JSON.stringify(["a", "b"])\nconst arr = JSON.parse(teks)'],
+   ['localStorage','Penyimpanan key-value di browser yang tetap ada walau halaman di-refresh; isinya selalu string.','localStorage.setItem("leads", JSON.stringify(leads))\nconst data = JSON.parse(localStorage.getItem("leads"))'],
+   ['import/export','Memecah kode ke beberapa file (module): export dari satu file, import di file lain. Tag script-nya perlu type="module".','// data.js\nexport const menu = []\n\n// index.js\nimport { menu } from "./data.js"']]},
+  {name:'DOM', kids:[
+   ['The DOM','Representasi halaman HTML sebagai pohon object yang bisa dibaca dan diubah oleh JavaScript.','document.body // elemen <body> sebagai object'],
+   ['getElementById()','Mengambil satu elemen berdasarkan id-nya.','const skorEl = document.getElementById("skor")'],
+   ['getElementsByClassName','Mengambil semua elemen dengan class tertentu sebagai koleksi (HTMLCollection).','const kartu = document.getElementsByClassName("card")\nkartu[0]'],
+   ['querySelector','Mengambil elemen pertama yang cocok dengan selector CSS apa pun (#id, .class, tag).','const btn = document.querySelector(".btn-utama")'],
+   ['innerText','Teks yang terlihat di elemen; ikut aturan CSS, jadi teks yang display: none tidak terbaca.','skorEl.innerText = 10'],
+   ['textContent','Semua teks mentah di elemen termasuk yang tersembunyi; cara cepat dan aman untuk menaruh teks.','judul.textContent = "Halo!"'],
+   ['innerHTML','Membaca atau menulis HTML di dalam elemen. Praktis untuk render list, tapi jangan diisi input pengguna mentah.','ul.innerHTML += `<li>${item}</li>`'],
+   ['element.style','Mengubah CSS inline elemen langsung dari JS; nama properti ditulis camelCase.','box.style.backgroundColor = "tomato"'],
+   ['toggling classes','classList.toggle() menambah class kalau belum ada dan menghapusnya kalau sudah ada; cocok untuk dark mode atau menu.','document.body.classList.toggle("dark")'],
+   ['classList.remove','Menghapus class dari elemen; pasangannya classList.add().','modal.classList.remove("hidden")'],
+   ['setTimeout','Menjalankan function sekali setelah jeda tertentu (dalam milidetik).','setTimeout(() => {\n  pesan.textContent = ""\n}, 3000)']]},
+  {name:'Form & event', kids:[
+   ['addEventListener()','Mendengarkan event (click, input, submit) pada elemen lalu menjalankan function.','btn.addEventListener("click", function() {\n  console.log("diklik!")\n})'],
+   ['input.value','Mengambil (atau mengosongkan) isi yang diketik user di input.','const isi = inputEl.value\ninputEl.value = ""'],
+   ['forms','form mengelompokkan input dan tombol submit; event submit terpicu saat form dikirim.','<form id="daftar">\n  <input name="email">\n  <button>Daftar</button>\n</form>'],
+   ['event.preventDefault','Mencegah perilaku bawaan browser, misalnya form yang me-refresh halaman saat submit.','form.addEventListener("submit", function(e) {\n  e.preventDefault()\n})'],
+   ['formData & .get()','new FormData(form) mengumpulkan semua input form; .get("name") mengambil nilai berdasarkan atribut name.','const data = new FormData(form)\nconst email = data.get("email")'],
+   ['radio & checkbox inputs','Radio: pilih satu dari grup dengan name yang sama. Checkbox: boleh dicentang banyak; dicek lewat .checked.','<input type="radio" name="mood" value="senang">\n<input type="checkbox" id="vegan">\n\ndocument.getElementById("vegan").checked'],
+   ['\'disabled\' attribute','Membuat tombol atau input tidak bisa dipakai; bisa dinyalakan dan dimatikan dari JS.','btn.disabled = true']]}]},
+ {id:'a11y', name:'Accessibility', c:'#12a35a', t:'#ffffff', s:'#12a35a', side:-1, lang:'HTML dan CSS', kids:[
+  {name:'Konten & tampilan', kids:[
+   ['Text contrast','Warna teks harus cukup kontras dengan latarnya (minimal 4.5:1 untuk teks biasa) supaya semua orang bisa membacanya.','/* cek dengan DevTools atau contrast checker */\np { color: #595959; background: #fff; }'],
+   ['Alternative text for images','Deskripsikan isi atau fungsi gambar. Gambar dekoratif cukup alt="" supaya dilewati screen reader.','<img src="grafik.png" alt="Penjualan naik 40% di bulan Juni">\n<img src="hiasan.svg" alt="">'],
+   ['Semantic HTML','Pakai tag sesuai maknanya (header, nav, main, footer, button) supaya browser dan screen reader paham strukturnya.','<header>...</header>\n<nav>...</nav>\n<main>...</main>\n<footer>...</footer>'],
+   ['Font-size: rem','rem relatif ke ukuran font root (biasanya 16px), jadi teks ikut membesar saat user memperbesar font di browser.','h1 { font-size: 2rem; } /* 32px secara default */']]},
+  {name:'Navigasi & form', kids:[
+   ['Accessible links','Teks link harus menjelaskan tujuannya sendiri (hindari "klik di sini") dan terlihat beda dari teks biasa.','<a href="/harga">Lihat daftar harga</a>'],
+   ['Accessible form fields','Setiap input butuh label yang terhubung lewat for dan id, bukan cuma placeholder.','<label for="email">Email</label>\n<input id="email" type="email">'],
+   ['Skip navigation link','Link tersembunyi di paling atas yang muncul saat difokus keyboard, untuk lompat langsung ke konten utama.','<a href="#main" class="skip">Langsung ke konten</a>\n...\n<main id="main">']]}]},
+ {id:'cli', name:'Command Line', c:'#7a4dff', t:'#ffffff', s:'#7a4dff', side:-1, lang:'perintah terminal (bash/zsh)', kids:[
+  {name:'Fundamentals', kids:[
+   ['Demystifying the command line','Antarmuka teks untuk memberi perintah ke komputer: ketik perintah, tekan Enter, baca output-nya.','whoami\ndate'],
+   ['Inspect the file tree','ls melihat isi folder (-a termasuk file tersembunyi, -l detail); tree menampilkan struktur bertingkat.','ls -la\ntree'],
+   ['Rules of navigation','pwd = aku di mana; cd folder untuk masuk; cd .. naik satu level; cd ~ ke home. Path bisa absolut (/...) atau relatif.','pwd\ncd projects/web\ncd ..\ncd ~'],
+   ['Create & delete files','touch membuat file kosong, rm menghapus file secara permanen (tidak lewat recycle bin!).','touch index.html\nrm catatan.txt'],
+   ['Create & delete directories','mkdir membuat folder (-p sekalian parent-nya), rmdir menghapus folder kosong, rm -r menghapus folder beserta isinya.','mkdir -p src/css\nrm -r folder-lama'],
+   ['Write to files','echo menulis teks; > menimpa isi file, >> menambah di bagian akhir.','echo "Halo" > catatan.txt\necho "Baris 2" >> catatan.txt'],
+   ['Read from files','cat menampilkan seluruh isi, less untuk file panjang (tekan q untuk keluar), head dan tail untuk baris awal atau akhir.','cat catatan.txt\nhead -n 5 log.txt\ntail -n 5 log.txt']]},
+  {name:'Power tools', kids:[
+   ['Options (flags)','Modifier perintah yang diawali - atau --, bisa digabung (-la). Daftarnya bisa dicek lewat man atau --help.','ls -l -a\nls -la\nman ls'],
+   ['Find files & directories','find mencari file atau folder berdasarkan nama, tipe, dan lainnya di dalam sebuah direktori.','find . -name "*.css"\nfind . -type d -name images'],
+   ['Kill a process','Menghentikan program yang macet: Ctrl+C untuk yang sedang berjalan di terminal, atau cari PID-nya lalu kill.','ps aux | grep node\nkill 12345'],
+   ['Rename, move & copy','mv memindahkan atau me-rename file, cp menyalin (cp -r untuk folder).','mv lama.txt baru.txt\ncp -r src backup'],
+   ['Search in files (grep)','grep mencari teks di dalam file: -r rekursif ke folder, -i abaikan huruf besar/kecil, -n tampilkan nomor baris.','grep -rn "TODO" src/'],
+   ['Replace content (sed)','sed bisa cari-dan-ganti teks: s/lama/baru/g; -i mengubah file langsung (di macOS: sed -i \'\').','sed -i \'s/merah/biru/g\' style.css'],
+   ['Count values (wc)','wc menghitung baris (-l), kata (-w), dan karakter (-c) dalam file.','wc -l data.csv'],
+   ['Sort file contents','sort mengurutkan baris (-n angka, -r terbalik); uniq menghapus duplikat yang berurutan (-c sekalian menghitung).','sort nama.txt | uniq -c | sort -nr'],
+   ['Pipes |','Mengalirkan output satu perintah jadi input perintah berikutnya, merangkai alat kecil jadi kuat.','cat log.txt | grep ERROR | wc -l']]}]},
+ {id:'git', name:'Git & GitHub', c:'#ff3d8b', t:'#ffffff', s:'#ff3d8b', side:1, lang:'perintah git dan langkah di GitHub', kids:[
+  {name:'Basics & deploy', kids:[
+   ['GitHub Desktop & repo','Repository = folder proyek yang dilacak git. GitHub Desktop bisa membuat atau clone repo dan commit tanpa mengetik perintah.','git init\ngit clone https://github.com/user/repo.git'],
+   ['Commit & push','Commit = snapshot perubahan dengan pesan; push mengirim commit dari komputer ke GitHub.','git add .\ngit commit -m "Tambah navbar"\ngit push'],
+   ['Deployment','Mempublikasikan situs statis (GitHub Pages atau Netlify) supaya punya link yang bisa dibagikan.','# GitHub: Settings > Pages > pilih branch main > Save']]},
+  {name:'Kolaborasi', kids:[
+   ['Issues','Catatan tugas atau bug di GitHub untuk mendiskusikan pekerjaan sebelum dikerjakan.','# Tab Issues > New issue > judul, deskripsi, label'],
+   ['Branch','Cabang terpisah untuk mengerjakan fitur tanpa mengganggu main.','git switch -c fitur-login\n# atau: git checkout -b fitur-login'],
+   ['Pull request','Permintaan menggabungkan branch ke main; tempat review dan diskusi kode.','git push -u origin fitur-login\n# lalu di GitHub: Compare & pull request'],
+   ['Merge conflicts','Terjadi saat dua branch mengubah baris yang sama. Pilih versi yang benar, hapus tanda konflik, lalu commit.','<<<<<<< HEAD\ncolor: red;\n=======\ncolor: blue;\n>>>>>>> fitur'],
+   ['Pulling','Menarik commit terbaru dari GitHub ke komputer lokal.','git pull origin main'],
+   ['SSH/GPG keys','SSH key untuk autentikasi ke GitHub tanpa password; GPG key untuk menandatangani commit (label Verified).','ssh-keygen -t ed25519 -C "email@kamu.com"'],
+   ['Frequent contributions','Commit kecil tapi rutin bikin grafik kontribusi hijau dan menunjukkan konsistensi ke recruiter.','# target: 1 commit bermakna setiap hari']]}]}
+];
+
+// ---------- Bangun pohon ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const nodes = new Map(), leaves = [];
+const root = {id:'root', name:'Fullstack Path', depth:0, kids:[], open:true};
+nodes.set('root', root);
+TREE.forEach(b => {
+  const bn = {id:b.id, name:b.name, depth:1, parent:root, branch:b, kids:[], open:true};
+  root.kids.push(bn); nodes.set(bn.id, bn);
+  b.kids.forEach(cl => {
+    const cn = {id:b.id+'_c_'+slug(cl.name), name:cl.name, depth:2, parent:bn, branch:b, kids:[], open:false};
+    bn.kids.push(cn); nodes.set(cn.id, cn);
+    cl.kids.forEach(lf => {
+      const ln = {id:b.id+'_'+slug(lf[0]), name:lf[0], def:lf[1], code:lf[2], depth:3, parent:cn, branch:b, kids:[]};
+      cn.kids.push(ln); nodes.set(ln.id, ln); leaves.push(ln);
+    });
+  });
+});
+
+// ---------- Progres (per orang) ----------
+const ST_KEY = 'frm-status-v1';
+let status = {};
+try { status = JSON.parse(localStorage.getItem(ST_KEY) || '{}') || {}; } catch (e) {}
+let dbRef = null, writing = Promise.resolve(), saveT;
+function persistLocal(){ try { localStorage.setItem(ST_KEY, JSON.stringify(status)); } catch (e) {} }
+function save(){
+  persistLocal();
+  if (!dbRef) return;
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { const body = {s:{...status}}; writing = writing.then(() => dbRef.set(body)).catch(() => {}); }, 800);
+}
+const st = n => status[n.id] || 0;
+function branchDone(b){ return b.kids.flatMap(c => c.kids).filter(l => st(l) === 2).length; }
+function branchTotal(b){ return b.kids.reduce((a,c) => a + c.kids.length, 0); }
+
+// ---------- Ukuran & layout ----------
+const cv = document.createElement('canvas').getContext('2d');
+const SZ = {0:{h:64,f:'700 24px',p:28}, 1:{h:50,f:'600 20px',p:22}, 2:{h:38,f:'600 15px',p:16}, 3:{h:32,f:'700 14px',p:14}};
+const fam = d => d < 3 ? ' Fredoka, system-ui, sans-serif' : ' Nunito, system-ui, sans-serif';
+function measure(){
+  nodes.forEach(n => {
+    const s = SZ[n.depth]; cv.font = s.f + fam(n.depth);
+    let w = cv.measureText(n.name).width + s.p * 2;
+    if (n.depth === 1) { cv.font = '600 14px' + fam(1); w += cv.measureText('00/00').width + 10; }
+    if (n.depth === 2) w += 30;
+    if (n.depth === 3) w += 22;
+    n.w = Math.ceil(w); n.h = s.h;
+  });
+}
+const GAP = {1:30, 2:12, 3:7};
+let narrow = false;
+const vis = n => n.open ? n.kids : [];
+function sh(n){
+  const k = vis(n); if (!k.length) return n.h;
+  let s = 0; k.forEach((c,i) => s += sh(c) + (i ? GAP[c.depth] : 0));
+  return Math.max(n.h, s);
+}
+function place(n, top){
+  n.ty = top + sh(n) / 2;
+  const k = vis(n); if (!k.length) return;
+  let tot = 0; k.forEach((c,i) => tot += sh(c) + (i ? GAP[c.depth] : 0));
+  let y = n.ty - tot / 2;
+  k.forEach(c => { place(c, y); y += sh(c) + GAP[c.depth]; });
+}
+function layout(){
+  root.tx = 0; root.ty = 0;
+  root.kids.forEach(b => { const side = narrow ? 1 : b.branch.side; b.side = side; b.kids.forEach(c => { c.side = side; c.kids.forEach(l => l.side = side); }); });
+  [1,-1].forEach(side => {
+    const bs = root.kids.filter(b => b.side === side); if (!bs.length) return;
+    let tot = 0; bs.forEach((b,i) => tot += sh(b) + (i ? GAP[1] : 0));
+    let y = -tot / 2; bs.forEach(b => { place(b, y); y += sh(b) + GAP[1]; });
+    const w1 = Math.max(...bs.map(b => b.w)), w2 = Math.max(...bs.flatMap(b => b.kids.map(c => c.w)));
+    const x1 = root.w/2 + 64, x2 = x1 + w1 + 56, x3 = x2 + w2 + 46;
+    bs.forEach(b => { b.tx = side*(x1 + b.w/2); b.kids.forEach(c => { c.tx = side*(x2 + c.w/2); c.kids.forEach(l => l.tx = side*(x3 + l.w/2)); }); });
+  });
+}
+function collect(n, a){ a.push(n); vis(n).forEach(c => collect(c, a)); return a; }
+
+// ---------- Gambar ----------
+const svg = $('#svg'), world = $('#world'), gL = $('#links'), gN = $('#nodes'), map = $('#map');
+const view = {x:0, y:0, k:1};
+const cur = new Map();
+let els = new Map(), sel = null;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dotSVG(s, cx){
+  if (s === 2) return `<g transform="translate(${cx} 0)"><circle r="7" fill="#12a35a"/><path d="M-3.2 0l2.2 2.3 4-4.3" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+  if (s === 1) return `<g transform="translate(${cx} 0)"><circle r="6" fill="none" stroke="#f0a400" stroke-width="1.8"/><path d="M0-6A6 6 0 0 1 0 6Z" fill="#f0a400"/></g>`;
+  return `<circle cx="${cx}" r="6" fill="none" stroke="var(--muted)" stroke-width="1.8"/>`;
+}
+function nodeSVG(n){
+  const w = n.w, h = n.h, r = h/2, x = -w/2, y = -h/2, side = n.side || 1;
+  const b = n.branch;
+  const lab = `tabindex="0" role="button" data-id="${n.id}"`;
+  if (n.depth === 0) {
+    return `<g class="node d0" ${lab} aria-label="Fullstack Path, pas layar"><rect class="sh" x="${x+5}" y="${y+5}" width="${w}" height="${h}" rx="${r}"/><rect class="body" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" style="fill:var(--ink)"/><text class="t0" style="fill:var(--paper)">${esc(n.name)}</text></g>`;
+  }
+  if (n.depth === 1) {
+    const done = branchDone(n), tot = branchTotal(n);
+    return `<g class="node d1" ${lab} aria-expanded="${n.open}" aria-label="${esc(n.name)}, ${done} dari ${tot} nempel"><rect class="sh" x="${x+4}" y="${y+4}" width="${w}" height="${h}" rx="14"/><rect class="body" x="${x}" y="${y}" width="${w}" height="${h}" rx="14" style="fill:${b.c};stroke:var(--ink);stroke-width:2"/><text class="t1" style="fill:${b.t}">${esc(n.name)} <tspan style="font-size:14px;opacity:.85">${done}/${tot}</tspan></text></g>`;
+  }
+  if (n.depth === 2) {
+    const bx = side*(w/2 - 17), tx = -side*13;
+    const badge = n.open ? '−' : '+' + n.kids.length;
+    return `<g class="node d2" ${lab} aria-expanded="${n.open}" aria-label="${esc(n.name)}, ${n.kids.length} materi"><rect class="sh" x="${x+3}" y="${y+3}" width="${w}" height="${h}" rx="12"/><rect class="body" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" style="fill:var(--card);stroke:${b.s};stroke-width:2.5"/><text class="t2" x="${tx}" style="fill:var(--ink)">${esc(n.name)}</text><circle cx="${bx}" r="12" style="fill:${b.c}"/><text class="tb" x="${bx}" style="fill:${b.t}">${badge}</text></g>`;
+  }
+  const s = st(n), cx = side*(w/2 - 13), tx = -side*9;
+  return `<g class="node d3${sel === n.id ? ' sel' : ''}" ${lab} aria-label="${esc(n.name)}, buka kartu recall"><rect class="body" x="${x}" y="${y}" width="${w}" height="${h}" rx="9" style="fill:color-mix(in srgb, ${b.c} 15%, var(--card));stroke:color-mix(in srgb, ${b.s} 70%, var(--card));stroke-width:1.5"/><text class="t3" x="${tx}">${esc(n.name)}</text>${dotSVG(s, cx)}</g>`;
+}
+const SW = {1:6, 2:3.5, 3:2};
+function build(list){
+  gL.innerHTML = list.filter(n => n.depth).map(n => `<path data-for="${n.id}" style="stroke:${n.branch.s};stroke-width:${SW[n.depth]}"/>`).join('');
+  gN.innerHTML = list.map(nodeSVG).join('');
+  els = new Map();
+  gN.querySelectorAll('.node').forEach(g => els.set(g.dataset.id, {g}));
+  gL.querySelectorAll('path').forEach(p => els.get(p.dataset.for).p = p);
+}
+function link(pp, P, cp, C){
+  const sx = pp.x + C.side*P.w/2, ex = cp.x - C.side*C.w/2, mx = (sx + ex)/2;
+  return `M${sx.toFixed(1)} ${pp.y.toFixed(1)}C${mx.toFixed(1)} ${pp.y.toFixed(1)} ${mx.toFixed(1)} ${cp.y.toFixed(1)} ${ex.toFixed(1)} ${cp.y.toFixed(1)}`;
+}
+function applyView(){
+  world.setAttribute('transform', `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`);
+  map.style.backgroundPosition = `${view.x}px ${view.y}px`;
+  map.style.backgroundSize = `${22*view.k}px ${22*view.k}px`;
+}
+function paint(list, fresh, e){
+  applyView();
+  list.forEach(n => {
+    const el = els.get(n.id); if (!el) return;
+    const p = cur.get(n.id);
+    el.g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+    const o = fresh && fresh.has(n.id) ? e : 1;
+    el.g.style.opacity = o;
+    if (el.p) { el.p.setAttribute('d', link(cur.get(n.parent.id), n.parent, p, n)); el.p.style.opacity = o; }
+  });
+}
+let anim, shown = [];
+function relayout(anchorId){
+  const old = new Map(cur);
+  layout();
+  const list = collect(root, []); shown = list;
+  build(list);
+  const from = new Map(), fresh = new Set();
+  list.forEach(n => {
+    let f = old.get(n.id);
+    if (!f) { fresh.add(n.id); let p = n.parent; while (p && !old.get(p.id)) p = p.parent; f = p ? old.get(p.id) : {x:n.tx, y:n.ty}; }
+    from.set(n.id, f);
+  });
+  let dvx = 0, dvy = 0;
+  const a = anchorId && old.get(anchorId), an = anchorId && nodes.get(anchorId);
+  if (a) { dvx = -(an.tx - a.x)*view.k; dvy = -(an.ty - a.y)*view.k; }
+  cancelAnimationFrame(anim);
+  const T = reduce || !old.size ? 0 : 380, t0 = performance.now();
+  let pe = 0;
+  const step = now => {
+    const t = T ? Math.min(1, (now - t0)/T) : 1, e = 1 - Math.pow(1 - t, 3);
+    list.forEach(n => { const f = from.get(n.id); cur.set(n.id, {x:f.x + (n.tx - f.x)*e, y:f.y + (n.ty - f.y)*e}); });
+    view.x += dvx*(e - pe); view.y += dvy*(e - pe); pe = e;
+    paint(list, fresh, e);
+    if (t < 1) anim = requestAnimationFrame(step);
+  };
+  for (const id of [...cur.keys()]) if (!list.includes(nodes.get(id))) cur.delete(id);
+  step(T ? t0 : 0);
+  if (T) anim = requestAnimationFrame(step);
+}
+function refresh(){ build(shown); paint(shown); updateProgress(); }
+
+// ---------- Kamera ----------
+function area(){
+  const r = map.getBoundingClientRect(); let w = r.width, h = r.height;
+  if (!panel.hidden) { if (innerWidth >= 900) w -= Math.min(440, w*.46) + 14; else h *= .3; }
+  return {w, h};
+}
+let vAnim;
+function tweenView(tx, ty, tk){
+  cancelAnimationFrame(vAnim);
+  if (reduce) { view.x = tx; view.y = ty; view.k = tk; applyView(); return; }
+  const s = {...view}, t0 = performance.now();
+  const step = now => { const t = Math.min(1, (now - t0)/420), e = 1 - Math.pow(1 - t, 3);
+    view.x = s.x + (tx - s.x)*e; view.y = s.y + (ty - s.y)*e; view.k = s.k + (tk - s.k)*e; applyView();
+    if (t < 1) vAnim = requestAnimationFrame(step); };
+  vAnim = requestAnimationFrame(step);
+}
+function fit(instant){
+  const list = collect(root, []);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  list.forEach(n => { x0 = Math.min(x0, n.tx - n.w/2); x1 = Math.max(x1, n.tx + n.w/2); y0 = Math.min(y0, n.ty - n.h/2); y1 = Math.max(y1, n.ty + n.h/2); });
+  const {w, h} = area(), pad = 36;
+  let k = Math.min((w - pad*2)/(x1 - x0), (h - pad*2)/(y1 - y0), 1.1);
+  k = Math.max(k, narrow ? .5 : .3);
+  let tx = w/2 - k*(x0 + x1)/2, ty = h/2 - k*(y0 + y1)/2;
+  if (k*(x1 - x0) > w - pad*2) tx = pad - k*x0;
+  if (k*(y1 - y0) > h - pad*2) ty = pad - k*y0;
+  if (instant) { view.x = tx; view.y = ty; view.k = k; applyView(); } else tweenView(tx, ty, k);
+}
+function centerOn(n){
+  const {w, h} = area(), k = Math.max(view.k, narrow ? .8 : .75);
+  tweenView(w/2 - k*n.tx, h/2 - k*n.ty, k);
+}
+function zoomAt(px, py, f){
+  const k2 = Math.min(2.5, Math.max(.2, view.k*f));
+  view.x = px - (px - view.x)*(k2/view.k); view.y = py - (py - view.y)*(k2/view.k); view.k = k2; applyView();
+}
+
+// ---------- Interaksi peta ----------
+const pts = new Map(); let downNode = null, moved = false, start = null, pinch = null;
+svg.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  cancelAnimationFrame(vAnim);
+  pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pts.size === 1) { downNode = e.target.closest('.node'); moved = false; start = {x:e.clientX, y:e.clientY}; }
+  else { downNode = null; pinch = null; }
+});
+addEventListener('pointermove', e => {
+  const p = pts.get(e.pointerId); if (!p) return;
+  if (pts.size === 1) {
+    if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) { moved = true; svg.classList.add('drag'); }
+    if (moved) { view.x += e.clientX - p.x; view.y += e.clientY - p.y; applyView(); }
+  } else if (pts.size === 2) {
+    moved = true;
+    const [a, b] = [...pts.values()];
+    const d0 = Math.hypot(a.x - b.x, a.y - b.y);
+    p.x = e.clientX; p.y = e.clientY;
+    const [c, d] = [...pts.values()];
+    const d1 = Math.hypot(c.x - d.x, c.y - d.y), r = svg.getBoundingClientRect();
+    if (d0 > 0) zoomAt((c.x + d.x)/2 - r.left, (c.y + d.y)/2 - r.top, d1/d0);
+  }
+  p.x = e.clientX; p.y = e.clientY;
+});
+const endPtr = e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.delete(e.pointerId);
+  if (!pts.size) { svg.classList.remove('drag'); if (!moved && downNode && e.type === 'pointerup') activate(downNode.dataset.id); downNode = null; }
+};
+addEventListener('pointerup', endPtr); addEventListener('pointercancel', endPtr);
+svg.addEventListener('wheel', e => {
+  e.preventDefault(); const r = svg.getBoundingClientRect();
+  const mouse = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
+  if (e.ctrlKey) zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY*.01));
+  else if (mouse) zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY > 0 ? .88 : 1.14);
+  else { view.x -= e.deltaX; view.y -= e.deltaY; applyView(); }
+}, {passive:false});
+gN.addEventListener('keydown', e => {
+  const g = e.target.closest('.node'); if (!g) return;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(g.dataset.id, true); }
+});
+function activate(id, kb){
+  const n = nodes.get(id); if (!n) return;
+  if (n.depth === 0) { fit(); return; }
+  if (n.depth === 3) { openLeaf(n); return; }
+  n.open = !n.open; relayout(id);
+  if (kb) requestAnimationFrame(() => gN.querySelector(`[data-id="${id}"]`)?.focus());
+}
+$('#zin').onclick = () => { const {w, h} = area(); zoomAt(w/2, h/2, 1.25); };
+$('#zout').onclick = () => { const {w, h} = area(); zoomAt(w/2, h/2, .8); };
+$('#fitBtn').onclick = () => fit();
+$('#openAll').onclick = () => { root.kids.forEach(b => { b.open = true; b.kids.forEach(c => c.open = true); }); relayout(); fit(); };
+$('#closeAll').onclick = () => { root.kids.forEach(b => { b.open = true; b.kids.forEach(c => c.open = false); }); relayout(); fit(); };
+
+// ---------- Progres header ----------
+function updateProgress(){
+  const ok = leaves.filter(l => st(l) === 2).length, mid = leaves.filter(l => st(l) === 1).length;
+  $('#barOk').style.width = (ok/leaves.length*100) + '%';
+  $('#barMid').style.width = (mid/leaves.length*100) + '%';
+  $('#progText').textContent = `${ok}/${leaves.length} nempel`;
+}
+function toast(msg){
+  map.querySelector('.toast')?.remove();
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; map.append(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+// ---------- Claude (sample) ----------
+let SAMPLE;
+const sampleReady = (window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).then(s => { SAMPLE = s; return s; }).catch(() => { SAMPLE = null; return null; });
+sampleReady.then(s => { if (!s && current) renderPanel(current, curQuiz, true); });
+const ERR = {
+  not_granted:'Halaman ini belum diizinkan memanggil Claude. Pakai bagian "Lanjut di chat" di bawah.',
+  sampling_disabled:'Claude tidak tersedia untuk akun ini di halaman ini. Pakai bagian "Lanjut di chat" di bawah.',
+  rate_limited:'Lagi kebanyakan permintaan. Tunggu sebentar lalu coba lagi.',
+  session_expired:'Sesi kamu habis. Masuk lagi ke Claude lalu coba lagi.',
+  refused:'Claude tidak bisa menjawab permintaan ini. Coba challenge lain.',
+  invalid_json:'Kartunya gagal dirapikan. Coba sekali lagi.'
+};
+const HIDE = new Set(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed']);
+const errText = c => ERR[c] || 'Ada gangguan koneksi ke Claude. Coba lagi sebentar lagi.';
+function cardPrompt(n, variant){
+  return `Kamu tutor coding yang santai, jelas, dan menyemangati. Seorang pelajar pemula yang sedang ikut kursus "Fullstack Path" di Scrimba ingin me-recall materi berikut supaya nempel di ingatan.
+
+Materi: ${n.name}
+Kelompok: ${n.branch.name} > ${n.parent.name}
+Ringkasan yang sudah ia punya: ${n.def}
+
+Tulis dalam Bahasa Indonesia santai. Kode dan contoh dalam ${n.branch.lang}.${variant ? ` Buat challenge BARU yang berbeda dari challenge standar (variasi ke-${variant}); pakai tema sehari-hari di Indonesia.` : ''}
+Balas HANYA dengan satu objek JSON tanpa teks lain, dengan bentuk:
+{"definisi":"2-3 kalimat","analogi":"1 kalimat analogi sehari-hari","cara_pakai":["3-4 aturan atau langkah singkat"],"contoh_kode":"contoh 3-12 baris","jebakan":["2 kesalahan umum pemula"],"challenge":"tugas kecil dan konkret (5-10 menit) yang dijawab dengan menulis kode/perintah atau penjelasan singkat","petunjuk":"1-2 kalimat petunjuk tanpa membocorkan jawaban","contoh_jawaban":"jawaban contoh berupa kode/perintah"}`;
+}
+function gradePrompt(n, card, answer){
+  return `Kamu tutor coding yang jujur tapi menyemangati. Seorang pelajar pemula menjawab challenge tentang "${n.name}" (${n.branch.name}).
+
+Challenge: ${card.challenge}
+Contoh jawaban acuan: ${card.contoh_jawaban}
+
+Jawaban pelajar:
+"""
+${answer.slice(0, 6000)}
+"""
+
+Nilai jawabannya dalam Bahasa Indonesia santai. Tulis teks biasa tanpa markdown dan tanpa tanda bintang, dengan format:
+Baris pertama: "Skor: N/10"
+Lalu 2-4 baris yang diawali "+ " untuk hal yang sudah benar dan "- " untuk yang perlu diperbaiki (sebut bagian spesifiknya).
+Baris terakhir diawali "Biar nempel: " berisi satu tips mengingat.`;
+}
+function chatPrompt(n){
+  return `Aku lagi recall materi Fullstack Path (Scrimba): "${n.name}" (${n.branch.name} > ${n.parent.name}).
+Tolong:
+1. Jelaskan definisinya singkat + satu analogi sehari-hari
+2. Cara pakainya dan contoh kode
+3. Kesalahan umum pemula
+4. Kasih aku 1 challenge kecil. JANGAN kasih jawabannya dulu: tunggu aku jawab, lalu nilai jawabanku (skor /10) dan kasih feedback.`;
+}
+
+// ---------- Panel kartu ----------
+const panel = $('#panel'), pbody = $('#pbody');
+let current = null, curQuiz = false, ctl = null, variant = 0;
+function h(t, a, ...ch){
+  const e = document.createElement(t);
+  for (const k in (a || {})) {
+    if (a[k] == null) continue;
+    if (k === 'text') e.textContent = a[k];
+    else if (k === 'class') e.className = a[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), a[k]);
+    else e.setAttribute(k, a[k]);
+  }
+  ch.flat().forEach(c => c != null && c !== false && e.append(c));
+  return e;
+}
+const codeBlock = s => h('pre', null, h('code', {text:String(s ?? '')}));
+const thinking = (msg, onStop) => h('div', {class:'think'}, h('span', {class:'dots'}, h('i'), h('i'), h('i')), h('span', {text:msg}), onStop ? h('button', {class:'btn', onclick:onStop, text:'Stop'}) : null);
+
+function openLeaf(n, quiz){
+  let changed = false;
+  if (!n.parent.parent.open) { n.parent.parent.open = true; changed = true; }
+  if (!n.parent.open) { n.parent.open = true; changed = true; }
+  const wasHidden = panel.hidden;
+  sel = n.id; panel.hidden = false;
+  if (changed) relayout(); else refresh();
+  renderPanel(n, !!quiz);
+  if (changed || wasHidden || quiz) centerOn(n);
+}
+function closePanel(){
+  ctl?.abort(); panel.hidden = true; sel = null; current = null; refresh();
+}
+$('#closePanel').onclick = closePanel;
+addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
+
+function renderPanel(n, quiz, keepScroll){
+  if (current !== n) { ctl?.abort(); variant = 0; }
+  current = n; curQuiz = quiz;
+  const b = n.branch;
+  panel.style.setProperty('--c', b.c); panel.style.setProperty('--ct', b.t);
+  $('#crumb').replaceChildren(h('span', {class:'chip', text:b.name}), h('span', {text:'› ' + n.parent.name}));
+  const top = pbody.scrollTop;
+  const statusRow = h('div', {class:'status', role:'group', 'aria-label':'Seberapa nempel?'},
+    ['Belum ingat','Masih ragu','Udah nempel'].map((t, i) => h('button', {'data-s':i, 'aria-pressed':String(st(n) === i), text:t, onclick:() => setStatus(n, i)})));
+  const kilatBody = [h('p', {text:n.def}), codeBlock(n.code)];
+  let kilat;
+  if (quiz) {
+    const box = h('div');
+    const cover = h('div', {class:'cover'},
+      h('p', {text:`Kuis: jelaskan "${n.name}" dengan kata-katamu sendiri. Apa itu, kapan dipakai, dan bagaimana contoh kodenya?`}),
+      h('p', {class:'muted', text:'Ucapkan atau tulis di kertas dulu, baru intip.'}),
+      h('button', {class:'btn primary', text:'Intip jawabannya', onclick:() => box.replaceChildren(...kilatBody)}));
+    box.append(cover);
+    kilat = h('section', {style:'border-top:0;margin-top:14px;padding-top:0'}, h('h3', {text:'Ringkasan kilat'}), box);
+  } else kilat = h('section', {style:'border-top:0;margin-top:14px;padding-top:0'}, h('h3', {text:'Ringkasan kilat'}), ...kilatBody);
+
+  const cardBox = h('div', {id:'cardBox'});
+  const ai = h('section', null, h('h3', {text:'Kartu recall + challenge'}));
+  if (SAMPLE === null) {
+    ai.append(h('p', {class:'muted', text:'Claude belum bisa dipanggil langsung dari halaman ini. Salin prompt di bawah dan tempel di chat Claude; hasilnya sama: penjelasan, contoh, dan challenge yang dinilai.'}));
+  } else {
+    ai.append(h('p', {class:'muted', text:'Claude bikinin definisi, analogi, cara pakai, contoh, jebakan umum, dan satu challenge yang jawabanmu bisa langsung dinilai.'}),
+      h('button', {class:'btn primary', id:'genBtn', text:'Buat kartu recall', onclick:() => genCard(n, 0)}), cardBox);
+  }
+  const ta = h('textarea', {readonly:'', rows:'6', 'aria-label':'Prompt untuk chat'}); ta.value = chatPrompt(n);
+  const copyNote = h('div', {class:'note'});
+  const chat = h('section', null, h('h3', {text:'Lanjut di chat'}),
+    h('p', {class:'muted', text:'Mau dibahas lebih dalam? Salin prompt ini lalu tempel di sesi Claude mana saja.'}), ta,
+    h('div', {class:'row'}, h('button', {class:'btn', text:'Salin prompt', onclick:async () => {
+      try { await navigator.clipboard.writeText(ta.value); copyNote.textContent = 'Tersalin! Tempel di chat Claude.'; }
+      catch (e) { ta.focus(); ta.select(); copyNote.textContent = 'Teksnya sudah terpilih, tinggal salin (Ctrl+C atau tahan lalu Salin).'; }
+    }})), copyNote);
+  const i = leaves.indexOf(n);
+  const nav = h('div', {class:'pnav'},
+    quiz ? h('button', {class:'btn', text:'Kuis lagi', onclick:randomQuiz}) : h('button', {class:'btn', text:'← Sebelumnya', disabled:i === 0 ? '' : null, onclick:() => openLeaf(leaves[i - 1])}),
+    h('button', {class:'btn', text:'Berikutnya →', disabled:i === leaves.length - 1 ? '' : null, onclick:() => openLeaf(leaves[i + 1])}));
+  pbody.replaceChildren(h('h2', {text:n.name}), statusRow, kilat, ai, chat, nav);
+  pbody.scrollTop = keepScroll ? top : 0;
+}
+function setStatus(n, s){
+  if (s) status[n.id] = s; else delete status[n.id];
+  save(); refresh();
+  pbody.querySelectorAll('.status button').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.s) === s)));
+  if (s === 2) { const ok = leaves.filter(l => st(l) === 2).length; toast(ok === leaves.length ? 'Semua materi udah nempel. Keren!' : `Mantap! ${ok}/${leaves.length} udah nempel`); }
+}
+
+async function genCard(n, v){
+  const box = $('#cardBox'), btn = $('#genBtn'); if (!box) return;
+  ctl?.abort(); const my = ctl = new AbortController();
+  btn && (btn.disabled = true);
+  box.replaceChildren(thinking('Claude lagi nyusun kartu recall...', () => my.abort()));
+  const s = await sampleReady;
+  if (!s) { renderPanel(n, curQuiz, true); return; }
+  try {
+    const card = await s.json(cardPrompt(n, v), {signal:my.signal, cache:{gcTime:86400000}});
+    if (current !== n) return;
+    if (!card || typeof card !== 'object' || !card.challenge) throw {code:'invalid_json'};
+    renderCard(n, card, box);
+    btn && btn.remove();
+  } catch (e) {
+    if (current !== n) return;
+    btn && (btn.disabled = false);
+    if (e?.code === 'cancelled') { box.replaceChildren(); return; }
+    if (HIDE.has(e?.code)) { SAMPLE = null; renderPanel(n, curQuiz, true); return; }
+    box.replaceChildren(h('p', {class:'err', text:errText(e?.code)}));
+  }
+}
+const arr = x => Array.isArray(x) ? x.map(String) : x ? [String(x)] : [];
+function renderCard(n, c, box){
+  const ans = h('textarea', {id:'ans', rows:'6', placeholder:'Tulis kode atau penjelasanmu di sini'});
+  const grade = h('div', {'aria-live':'polite'});
+  const checkBtn = h('button', {class:'btn primary', text:'Cek jawabanku'});
+  checkBtn.onclick = () => gradeIt(n, c, ans, grade, checkBtn);
+  box.replaceChildren(
+    h('h4', {text:'Definisi'}), h('p', {text:String(c.definisi ?? '')}),
+    c.analogi ? h('p', {class:'analogi', text:String(c.analogi)}) : null,
+    h('h4', {text:'Cara pakai'}), h('ol', null, arr(c.cara_pakai).map(t => h('li', {text:t}))),
+    h('h4', {text:'Contoh'}), codeBlock(c.contoh_kode),
+    h('h4', {text:'Jebakan umum'}), h('ul', null, arr(c.jebakan).map(t => h('li', {text:t}))),
+    h('div', {class:'chal'},
+      h('h4', {text:'Challenge'}), h('p', {text:String(c.challenge)}),
+      c.petunjuk ? h('details', null, h('summary', {text:'Butuh petunjuk?'}), h('p', {text:String(c.petunjuk)})) : null,
+      h('label', {for:'ans', text:'Jawabanmu'}), ans,
+      h('div', {class:'row'}, checkBtn, h('button', {class:'btn', text:'Challenge lain', onclick:() => { variant++; genCard(n, variant); }})),
+      grade,
+      h('details', null, h('summary', {text:'Lihat contoh jawaban'}), codeBlock(c.contoh_jawaban))));
+}
+function formatGrade(text){
+  const wrap = h('div', {class:'grade'});
+  text.trim().split('\n').filter(l => l.trim()).forEach(l => {
+    const t = l.trim();
+    const cls = /^skor/i.test(t) ? 'sc' : t.startsWith('+') ? 'plus' : t.startsWith('-') ? 'minus' : /^biar nempel/i.test(t) ? 'tip' : '';
+    wrap.append(h('div', {class:cls, text:t}));
+  });
+  return wrap;
+}
+async function gradeIt(n, card, ans, out, btn){
+  const val = ans.value.trim();
+  if (!val) { out.replaceChildren(h('p', {class:'err', text:'Tulis jawabanmu dulu, sekecil apa pun.'})); ans.focus(); return; }
+  const s = await sampleReady; if (!s) return;
+  ctl?.abort(); const my = ctl = new AbortController();
+  btn.disabled = true;
+  const live = h('div', {class:'grade'});
+  out.replaceChildren(thinking('Claude lagi menilai jawabanmu...', () => my.abort()));
+  try {
+    const {text} = await s(gradePrompt(n, card, val), {signal:my.signal, cache:false, onText:({text}) => { live.textContent = text; out.replaceChildren(live); }});
+    if (current !== n) return;
+    out.replaceChildren(formatGrade(text));
+    const m = /skor:\s*(\d+)/i.exec(text);
+    if (m && Number(m[1]) >= 8 && st(n) < 2) out.append(h('div', {class:'row'}, h('button', {class:'btn', text:'Tandai udah nempel', onclick:(e) => { setStatus(n, 2); e.target.remove(); }})));
+  } catch (e) {
+    if (current !== n) return;
+    if (e?.code === 'cancelled') out.replaceChildren(e.text ? formatGrade(e.text) : '');
+    else out.replaceChildren(h('p', {class:'err', text:errText(e?.code)}));
+  } finally { btn.disabled = false; }
+}
+
+// ---------- Kuis acak ----------
+function randomQuiz(){
+  const pool = leaves.filter(l => st(l) < 2);
+  const list = pool.length ? pool : leaves;
+  const weighted = list.flatMap(l => st(l) === 1 ? [l, l] : [l]).filter(l => l !== current);
+  const pick = weighted[Math.floor(Math.random()*weighted.length)] || list[0];
+  openLeaf(pick, true);
+}
+$('#quizBtn').onclick = randomQuiz;
+
+// ---------- Mulai ----------
+function setNarrow(){ narrow = map.clientWidth < 700; }
+setNarrow(); measure(); layout(); relayout(); fit(true); updateProgress();
+(document.fonts?.ready || Promise.resolve()).then(() => { measure(); relayout(); fit(true); });
+let rT;
+new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => { const was = narrow; setNarrow(); if (was !== narrow) { relayout(); fit(); } }, 150); }).observe(map);
+
+(async () => {
+  try {
+    if (!window.claude?.use) return;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const uid = await user.id(); if (!uid) return;
+    dbRef = db.doc('data/users/' + uid + '/progress');
+    const snap = await dbRef.get();
+    if (snap.exists) {
+      const s = snap.data()?.s;
+      if (s && typeof s === 'object') for (const k in s) { const v = Number(s[k]); if (nodes.has(k) && (v === 1 || v === 2)) status[k] = v; }
+      persistLocal(); refresh();
+      if (current) renderPanel(current, curQuiz, true);
+    } else if (Object.keys(status).length) save();
+  } catch (e) {}
+})();
+}
+</script>
