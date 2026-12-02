@@ -53,7 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .legend{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:12px;flex-wrap:wrap;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font:600 13px Fredoka,sans-serif;z-index:2}
 .legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .legend svg{width:14px;height:14px}
-#panel{position:absolute;top:14px;right:14px;bottom:14px;width:min(440px,46%);background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--shadow);z-index:4;display:flex;flex-direction:column;animation:slide .28s ease-out}
+#panel{position:absolute;top:14px;right:14px;bottom:14px;width:min(540px,52%);background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--shadow);z-index:4;display:flex;flex-direction:column;animation:slide .28s ease-out}
 @keyframes slide{from{transform:translateX(30px);opacity:0}}
 .ph{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 18px;border-bottom:2px solid var(--line)}
 .crumb{flex:1;font:600 14px Fredoka,sans-serif;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -101,6 +101,213 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 .pnav{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
 .toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font:600 15px Fredoka,sans-serif;padding:8px 16px;border-radius:12px;z-index:6;white-space:nowrap;animation:pop .25s ease-out}
 @keyframes pop{from{transform:translate(-50%,-8px);opacity:0}}
+.viz{border:2px solid var(--ink);border-radius:14px;padding:12px;background:var(--soft);display:grid;gap:10px}
+.viz .cap{font-size:14px;color:var(--muted);margin:0;line-height:1.45}
+.viz label{margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:4px 9px;font:600 13px Fredoka,sans-serif;min-height:32px}
+.seg button[aria-pressed=true]{background:var(--c);color:var(--ct)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ctl.col{gap:4px 8px}
+.ctl label,.viz>label{display:flex;align-items:center;gap:6px;font:600 13px Fredoka,sans-serif;flex-wrap:wrap}
+.ctl label b{font:600 12px "JetBrains Mono",monospace;min-width:3.4em}
+.viz input[type=range]{accent-color:var(--c);width:100px}
+.viz input[type=color]{width:38px;height:30px;border:2px solid var(--ink);border-radius:6px;padding:0;background:none}
+.mono{font:600 12.5px "JetBrains Mono",monospace}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:14px;box-shadow:2px 2px 0 var(--shadow)}
+.tin{font:14px "JetBrains Mono",monospace;border:2px solid var(--ink);border-radius:8px;padding:5px 8px;background:var(--paper);color:var(--ink);width:min(100%,220px)}
+.tin.sm{width:74px}
+.brow{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff;color:#17171f}
+.brow .bb{height:20px;background:#ececf2;border-bottom:1.5px solid #17171f;display:flex;gap:5px;align-items:center;padding-left:8px}
+.brow .bb i{width:8px;height:8px;border-radius:50%;background:#c4c4d0}
+.brow .stage{padding:12px;overflow-x:auto}
+.brow.boom{animation:boom .6s}
+@keyframes boom{30%{filter:brightness(.2)}}
+.out{background:#17171f;color:#e8e8ee;border-radius:10px;padding:8px 10px;font:12.5px/1.55 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.4em}
+.nb{border:2px solid var(--k);border-radius:10px;padding:5px 8px 8px;background:color-mix(in srgb,var(--k) 9%,var(--card));display:grid;gap:6px}
+.nb>span{font:600 13px "JetBrains Mono",monospace;color:var(--k)}
+.nb em{font:600 12px Nunito,sans-serif;color:var(--muted);font-style:normal}
+.anat{font:600 15px/2.5 "JetBrains Mono",monospace;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 10px 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ap{border-bottom:3px solid var(--k);position:relative}
+.ap::before{content:attr(data-n);position:absolute;left:50%;top:-1.15em;transform:translateX(-50%);background:var(--k);color:#fff;font:700 10px/1.45 Fredoka,sans-serif;border-radius:5px;padding:0 4px}
+.leg{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:14px}
+.leg b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--k);color:#fff;font:700 11px Fredoka,sans-serif}
+.vbox{display:inline-grid;border:2px solid var(--ink);border-radius:10px;min-width:110px;text-align:center;background:var(--card);overflow:hidden;justify-self:start;box-shadow:3px 3px 0 var(--shadow)}
+.vbox small{background:var(--c);color:var(--ct);font:600 12px "JetBrains Mono",monospace;padding:3px 8px}
+.vbox b{font:700 18px "JetBrains Mono",monospace;padding:8px 10px;overflow-wrap:anywhere}
+.vbox.lock small{background:var(--ink);color:var(--paper)}
+.vbox.flash b{animation:fl .5s}
+@keyframes fl{0%{background:#ffd24a}}
+.shake{animation:sk .4s}
+@keyframes sk{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.bm{display:grid;gap:6px;justify-items:center;background:var(--card);border-radius:10px;padding:10px;overflow-x:auto}
+.bm-m{background:repeating-linear-gradient(45deg,#f9cc9d,#f9cc9d 6px,#f6bf86 6px,#f6bf86 12px);position:relative;border:1.5px dashed #c97a2a;transition:padding .15s}
+.bm-b{border:4px solid #ffc21a;position:relative;background:#c3d08b}
+.bm-p{background:#c3d08b;position:relative;transition:padding .15s}
+.bm-c{background:#8cb6c0;color:#17171f;font:700 13px Fredoka,sans-serif;padding:10px 22px;border:1px solid #5e8f9b}
+.bm-l{position:absolute;left:3px;top:1px;font:600 10px "JetBrains Mono",monospace;color:#17171f;opacity:.75;line-height:1}
+.bm-o{border:2px solid var(--ink);border-radius:6px;padding:4px 12px;font:600 13px Fredoka,sans-serif;background:var(--soft)}
+.phone{position:relative;height:230px;max-width:260px;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff;color:#17171f;justify-self:center;width:100%}
+.ph-sc{position:absolute;inset:0;overflow-y:auto}
+.ph-nav{background:#ff3d8b;color:#fff;font:600 15px Fredoka,sans-serif;padding:10px 12px}
+.ph-nav.fix{position:absolute;top:0;left:0;right:0;z-index:2;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.ph-row{margin:8px 10px;padding:10px;border-radius:8px;background:#f1f1f6;font-weight:700}
+.fonts{display:grid;gap:6px}
+.frow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:8px;padding:6px 10px}
+.fs{font-size:21px}
+.frow small{color:var(--muted);font-size:13px}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sw>div{display:grid;gap:2px;text-align:center}
+.sw i{height:40px;border-radius:8px;border:2px solid var(--ink)}
+.sw small{font:600 12px Fredoka,sans-serif}
+.sw code{font-size:10.5px;color:var(--muted)}
+.pcard{border:2px solid;border-radius:12px;padding:12px;display:grid;gap:6px;justify-items:start}
+.pcard p{margin:0}
+.pchip{border-radius:20px;padding:1px 10px;font:600 12px Fredoka,sans-serif}
+.pbtn{border:0;border-radius:8px;padding:6px 16px;font:600 14px Fredoka,sans-serif}
+.gbox{height:80px;border-radius:12px;border:2px solid var(--ink);display:grid;place-items:center;font:700 20px Fredoka,sans-serif;color:#17171f}
+.tsh{height:110px;border-radius:12px;background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font:700 28px Fredoka,sans-serif;text-align:center}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.term{background:#121318;color:#e9e9ef;border-radius:10px;padding:10px;font:12.5px/1.55 "JetBrains Mono",monospace;min-height:150px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid var(--ink)}
+.term:empty::before{content:"$ _  (terminal siap, tekan Jalankan)";color:#7d7d8c}
+.term .pr{color:#5ee08f}
+.term .ou{color:#b4b4c2;margin-bottom:4px}
+.tside{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;font:12.5px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.thd{font:600 13px Fredoka,sans-serif;color:var(--muted);margin-bottom:4px;white-space:normal}
+.tside .hl{background:#ffd24a;color:#17171f;border-radius:4px}
+.tnext{font:600 13px "JetBrains Mono",monospace;color:var(--muted)}
+.tnote{margin:0!important;font-weight:700;min-height:1.2em;font-size:14.5px}
+.pipe{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding-bottom:4px}
+.pst{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:6px 8px;min-width:96px;animation:pop2 .3s}
+@keyframes pop2{from{opacity:0;transform:translateX(-8px)}}
+.pst code{display:block;font:600 12px "JetBrains Mono",monospace;background:var(--ink);color:var(--paper);border-radius:6px;padding:2px 6px;margin-bottom:5px;white-space:nowrap}
+.pst .pl{font:12.5px/1.5 "JetBrains Mono",monospace;white-space:nowrap}
+.parr{align-self:center;font:700 22px "JetBrains Mono",monospace;color:var(--c)}
+.scroll{overflow-x:auto}
+.gg{display:block}
+.gl{font:600 12px "JetBrains Mono",monospace}
+.gt{font:600 11px Nunito,sans-serif;fill:var(--ink);text-anchor:middle}
+.sync{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start}
+.scol{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px;display:grid;gap:5px}
+.shd{font:600 13px Fredoka,sans-serif}
+.scol .cm{border:1.5px solid var(--line);border-radius:6px;padding:3px 8px;font:12.5px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.scol .cm.new{background:#ffd24a;color:#17171f;border-color:#17171f}
+.sarr{align-self:center;font:700 24px Fredoka,sans-serif}
+.csample{border:2px solid var(--ink);border-radius:10px;padding:12px}
+.csample p{margin:0}
+.cres{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ratio{font:700 22px Fredoka,sans-serif}
+.cres .ok,.cmpr .ok{background:var(--ok);color:#fff;border-radius:6px;padding:1px 8px;font:600 13px Fredoka,sans-serif}
+.cres .bad,.cmpr .bad{background:#e5484d;color:#fff;border-radius:6px;padding:1px 8px;font:600 13px Fredoka,sans-serif}
+.altbox{background:var(--card);border-radius:10px;padding:10px;display:grid;place-items:center;min-height:140px}
+.altbox img{border-radius:8px}
+.broken{width:200px;height:125px;border:2px dashed var(--muted);border-radius:8px;display:grid;place-items:center;text-align:center;font-size:14px;color:var(--muted);padding:8px}
+.srb{background:var(--ink);color:var(--paper);border-radius:12px 12px 12px 2px;padding:8px 12px;font-weight:700;font-size:14px}
+.dtree{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px;display:grid;gap:2px;align-content:start}
+.dtree button{text-align:left;border:0;background:none;font:12.5px "JetBrains Mono",monospace;padding:3px 6px;border-radius:5px;color:var(--ink)}
+.dtree button:hover,.dtree button.on{background:#ffd24a;color:#17171f}
+.files{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.file{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;display:grid;gap:4px;flex:1 1 150px}
+.file small{font:600 12px Fredoka,sans-serif;color:var(--muted)}
+.file code{font-size:12.5px;white-space:pre-wrap}
+.farr{font:700 22px Fredoka,sans-serif;color:var(--muted)}
+.cells{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cellx{border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);min-width:52px;text-align:center;padding:4px 8px;font:600 14px "JetBrains Mono",monospace;transition:.2s}
+.cellx small{display:block;font:600 11px Fredoka,sans-serif;color:var(--muted)}
+.cellx.hl,.mcard.hl{background:var(--c);color:var(--ct);transform:translateY(-3px);box-shadow:2px 3px 0 var(--shadow)}
+.cellx.hl small,.mcard.hl small{color:inherit}
+.cellx.done{opacity:.45}
+.op{font:700 18px Fredoka,sans-serif}
+.bool{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:10px;padding:10px}
+.lamp{width:34px;height:34px;border-radius:50%;background:#c4c4d0;border:2px solid var(--ink);flex:none}
+.lamp.on{background:#ffd24a;box-shadow:0 0 16px #ffd24a}
+.cons{background:#121318;color:#e9e9ef;border-radius:10px;padding:8px 10px;font:12.5px/1.5 "JetBrains Mono",monospace;min-height:110px;max-height:200px;overflow:auto;white-space:pre-wrap}
+.cons .cl{color:#8ab4ff}
+.flow{display:grid;gap:8px;justify-items:center}
+.fq{background:var(--card);border:2px solid var(--ink);padding:10px 16px;border-radius:12px;font:600 14px "JetBrains Mono",monospace;transform:skew(-8deg)}
+.fbr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.fb{border:2px dashed var(--muted);border-radius:10px;padding:8px;text-align:center;font:600 13px "JetBrains Mono",monospace;opacity:.5}
+.fb.on{border:2px solid var(--ink);background:var(--c);color:var(--ct);opacity:1}
+.cmp{display:grid;gap:4px}
+.cmpr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:8px;padding:5px 10px}
+.cmpr code{font-size:13px;min-width:9em}
+.cmpr small{color:var(--muted)}
+.mach{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:10px;font:13px "JetBrains Mono",monospace;white-space:pre-wrap}
+.obj{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px;display:grid;gap:4px;font:13px "JetBrains Mono",monospace}
+.okv{display:flex;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--soft);font:13px "JetBrains Mono",monospace;color:var(--ink);margin-left:14px}
+.okv:hover{background:#ffd24a;color:#17171f}
+.mcard{border:2px solid var(--ink);border-radius:10px;padding:6px 10px;background:var(--card);display:grid;font-size:13px;transition:.2s;min-width:84px}
+.mcard small{font:600 11px "JetBrains Mono",monospace;color:var(--muted)}
+.mcard.dim{opacity:.3;filter:grayscale(1)}
+.die{width:64px;height:64px;border:3px solid var(--ink);border-radius:12px;background:#fff;display:grid;grid-template-columns:repeat(3,1fr);padding:7px;gap:2px}
+.die i{border-radius:50%}
+.die i.on{background:#17171f}
+.jbox{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;display:grid;gap:4px}
+.jbox code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.jbox.str code{color:light-dark(#0c7a42,#4fd18b)}
+.jbox small{font:600 12px Fredoka,sans-serif;color:var(--muted)}
+.sbox{width:110px;height:70px;border:2px solid var(--ink);display:grid;place-items:center;font:700 15px Fredoka,sans-serif;color:#17171f;transition:.25s}
+.tcard{border:2px solid var(--ink);border-radius:12px;padding:12px;background:#fff;color:#17171f;transition:.25s}
+.tcard p{margin:0}
+.tcard.dark{background:#17171f;color:#fff}
+.mstage{min-height:90px;border:2px dashed var(--muted);border-radius:10px;padding:10px;display:grid;place-items:center}
+.modal{border:2px solid var(--ink);border-radius:12px;padding:10px 14px;background:var(--card);box-shadow:4px 4px 0 var(--shadow);animation:pop2 .25s}
+.modal p{margin:0}
+.modal.hidden{display:none}
+.toastd{min-height:36px;border-radius:10px;background:var(--ok);color:#fff;font:600 15px Fredoka,sans-serif;padding:7px 12px;opacity:0;transition:opacity .2s}
+.toastd.on{opacity:1}
+.tbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:var(--c)}
+.rc{display:grid;gap:8px}
+.rc fieldset{border:2px solid var(--ink);border-radius:10px;display:flex;flex-wrap:wrap;gap:4px 14px;background:var(--card)}
+.rc legend{font:600 13px Fredoka,sans-serif;padding:0 4px}
+.rc label{display:flex;gap:5px;align-items:center;font-size:15px;margin:0}
+.wf{display:grid;gap:5px;grid-template-columns:1fr 2fr;grid-template-areas:"h h" "n m" "f f"}
+.wfb{border:2px solid var(--ink);border-radius:8px;padding:6px 8px;background:var(--card);display:grid}
+.wfb code{font-size:12px;color:var(--c);font-weight:700}
+.wfb span{font-size:13px}
+.wfb.header{grid-area:h}.wfb.nav{grid-area:n}.wfb.main{grid-area:m;min-height:70px}.wfb.footer{grid-area:f}
+.remt{font-family:Fredoka,sans-serif;font-weight:700;line-height:1.1;overflow-wrap:anywhere;transition:font-size .15s}
+.skp{background:#fff;color:#17171f;border:2px solid var(--ink);border-radius:10px;padding:10px;display:grid;gap:8px;position:relative}
+.skp .sk{position:absolute;left:8px;top:-30px;background:#17171f;color:#fff;padding:4px 10px;border-radius:6px;font-weight:700;opacity:0;transition:.2s}
+.skp .sk.show{top:8px;opacity:1;outline:3px solid #2b6cff}
+.skp .nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:30px}
+.skp .nav span{border:1.5px solid #17171f;border-radius:6px;padding:2px 8px;font-size:13px}
+.skp .mn{border:2px dashed #b9b9c6;border-radius:8px;padding:14px;font:600 13px "JetBrains Mono",monospace}
+.skp .mn.on{border:3px solid #2b6cff;background:#eef3ff}
+.gd{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.gdh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#24292f;color:#fff;font:600 12.5px Fredoka,sans-serif;padding:6px 10px}
+.gdb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.gdl{border-right:1.5px solid var(--line);padding:8px;display:grid;gap:4px;align-content:start}
+.gdl small{color:var(--muted);font-weight:700}
+.gdf{font:12.5px "JetBrains Mono",monospace;background:#fff3c4;color:#17171f;border-radius:4px;padding:2px 6px}
+.gdr{padding:8px;display:grid;gap:6px;align-content:start}
+.dflow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dst{border:2px dashed var(--muted);border-radius:10px;padding:6px 10px;font:600 13px Fredoka,sans-serif;opacity:.5;transition:.3s}
+.dst.on{border:2px solid var(--ink);background:var(--c);color:var(--ct);opacity:1}
+.dflow .farr{opacity:.3}.dflow .farr.on{opacity:1}
+.issue{border:2px solid var(--ink);border-radius:10px;background:var(--card);padding:10px;display:grid;gap:6px}
+.issue p{margin:0;font-size:14px}
+.ish{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ist{border-radius:20px;padding:1px 10px;font:600 12px Fredoka,sans-serif;color:#fff}
+.ist.op{background:#1f883d}.ist.cl{background:#8250df}
+.lab{border-radius:20px;padding:0 9px;font:600 12px Fredoka,sans-serif;background:#ddf4ff;color:#0969da}
+.lab.bug{background:#ffebe9;color:#cf222e}
+.conf{display:grid;gap:0;font:13px/1.5 "JetBrains Mono",monospace;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.cf{padding:6px 10px;white-space:pre-wrap;color:#17171f}
+.cf.a{background:#d9f7e4}.cf.b{background:#dbe7ff}.cf.sep{background:#fff3c4}.cf.ok{background:#fff;animation:pop2 .3s}
+.keys{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kcol{flex:1 1 150px;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px;display:grid;gap:4px}
+.kcol small{font:600 12px Fredoka,sans-serif;color:var(--muted)}
+.kcol p{margin:0;font-size:13px}
+.kk{border-radius:8px;padding:8px;font:600 13px "JetBrains Mono",monospace;white-space:pre-wrap;color:#17171f}
+.kk.priv{background:#ffd24a}.kk.pub{background:#c3e8ff}
+.contrib{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;width:max-content}
+.contrib button{border:0;border-radius:3px;padding:0;width:14px;height:14px}
+.bars{display:grid;gap:6px}
+.brow2{display:grid;grid-template-columns:3.4em minmax(0,1fr) 5.2em;gap:8px;align-items:center;font:600 14px Fredoka,sans-serif}
+.btrack{height:22px;background:var(--card);border-radius:6px;overflow:hidden;border:1.5px solid var(--ink)}
+.btrack i{display:block;height:100%}
 @media(max-width:899px){
 #panel{top:auto;left:0;right:0;bottom:0;width:auto;height:70%;border-radius:20px 20px 0 0;border-bottom:0;box-shadow:0 -4px 0 var(--shadow);animation-name:up;padding-bottom:env(safe-area-inset-bottom,0px)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -465,7 +672,7 @@ function refresh(){ build(shown); paint(shown); updateProgress(); }
 // ---------- Kamera ----------
 function area(){
   const r = map.getBoundingClientRect(); let w = r.width, h = r.height;
-  if (!panel.hidden) { if (innerWidth >= 900) w -= Math.min(440, w*.46) + 14; else h *= .3; }
+  if (!panel.hidden) { if (innerWidth >= 900) w -= Math.min(540, w*.52) + 14; else h *= .3; }
   return {w, h};
 }
 let vAnim;
@@ -635,6 +842,507 @@ function h(t, a, ...ch){
 const codeBlock = s => h('pre', null, h('code', {text:String(s ?? '')}));
 const thinking = (msg, onStop) => h('div', {class:'think'}, h('span', {class:'dots'}, h('i'), h('i'), h('i')), h('span', {text:msg}), onStop ? h('button', {class:'btn', onclick:onStop, text:'Stop'}) : null);
 
+// ---------- Ilustrasi visual ----------
+const IMG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe2b8"/><circle cx="132" cy="22" r="12" fill="#ffc21a"/><ellipse cx="80" cy="78" rx="42" ry="22" fill="#ff8a3d"/><circle cx="80" cy="48" r="22" fill="#ff8a3d"/><path d="M61 38l4-19 13 12zM99 38l-4-19-13 12z" fill="#ff8a3d"/><circle cx="72" cy="46" r="3" fill="#17171f"/><circle cx="88" cy="46" r="3" fill="#17171f"/><path d="M76 55q4 4 8 0" stroke="#17171f" stroke-width="2" fill="none"/></svg>');
+const SPACE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><rect width="300" height="200" fill="#1b1442"/><circle cx="230" cy="70" r="42" fill="#ff8a3d"/><ellipse cx="230" cy="70" rx="70" ry="12" fill="none" stroke="#ffc21a" stroke-width="5"/><circle cx="40" cy="30" r="2" fill="#fff"/><circle cx="90" cy="150" r="2" fill="#fff"/><circle cx="150" cy="40" r="1.5" fill="#fff"/><circle cx="60" cy="110" r="1.5" fill="#fff"/><circle cx="180" cy="170" r="2" fill="#fff"/><circle cx="280" cy="160" r="1.5" fill="#fff"/><circle cx="120" cy="90" r="1" fill="#fff"/></svg>');
+const K = ['#ff5a36','#2b6cff','#12a35a','#7a4dff','#e3a600','#ff3d8b'];
+const viz = (cap, ...kids) => h('div', {class:'viz'}, ...kids, cap ? h('p', {class:'cap', text:cap}) : null);
+const out = t => h('div', {class:'out', text:t ?? ''});
+const sbtn = (t, on, cls) => h('button', {class:'btn sm' + (cls ? ' ' + cls : ''), text:t, onclick:on});
+const row = (...k) => h('div', {class:'ctl'}, ...k);
+function seg(opts, cur, on, label){
+  const w = h('div', {class:'seg', role:'group', 'aria-label':label || 'Pilihan'});
+  opts.forEach(o => {
+    const [v, t] = Array.isArray(o) ? o : [o, o];
+    const b = h('button', {text:t, 'aria-pressed':String(v === cur)});
+    b.onclick = () => { w.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); on(v); };
+    w.append(b);
+  });
+  return w;
+}
+function slider(label, min, max, val, on, unit = 'px'){
+  const v = h('b', {text:val + unit});
+  const i = h('input', {type:'range', min, max, value:val, 'aria-label':label});
+  i.oninput = () => { v.textContent = i.value + unit; on(+i.value); };
+  return h('label', null, label, i, v);
+}
+function browser(html, css){
+  const st = h('div', {class:'stage'});
+  const root = st.attachShadow({mode:'open'});
+  root.innerHTML = `<style>:host{all:initial;display:block;font:15px/1.45 Nunito,system-ui,sans-serif;color:#17171f}*{box-sizing:border-box}h1,h2,h3,p,ul,ol{margin:0 0 8px}h1{font:700 24px/1.15 Fredoka,sans-serif}h2{font:600 18px/1.2 Fredoka,sans-serif}button{font:600 14px Fredoka,sans-serif}${css || ''}</style>${html}`;
+  root.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); });
+  root.addEventListener('submit', e => e.preventDefault());
+  return {el:h('div', {class:'brow'}, h('div', {class:'bb'}, h('i'), h('i'), h('i')), st), root};
+}
+const live = (html, css, cap) => viz(cap || 'Begini hasilnya kalau dibuka di browser.', browser(html, css).el);
+const LBL = '.lbl{padding-top:8px}.lbl [data-t]{outline:1.5px dashed #ff5a36;outline-offset:3px;position:relative}.lbl [data-t]::after{content:attr(data-t);position:absolute;right:-3px;top:-13px;background:#ff5a36;color:#fff;font:600 10.5px/1.5 ui-monospace,monospace;padding:0 5px;border-radius:4px;z-index:1;white-space:nowrap}.lbl>[data-t]{margin-bottom:16px}';
+function labeled(html, css, cap){
+  const b = browser(`<div class="lbl">${html}</div>`, LBL + (css || ''));
+  const w = b.root.querySelector('.lbl');
+  return viz(cap || 'Label oranye menunjukkan tag pembentuk tiap bagian.', seg([['on','Tampilkan tag'],['off','Sembunyikan tag']], 'on', v => w.classList.toggle('lbl', v === 'on'), 'Label tag'), b.el);
+}
+function nv(t){ const [lab, note, k, kids] = t; return h('div', {class:'nb', style:`--k:${k}`}, h('span', null, lab, note ? h('em', {text:' ' + note}) : null), (kids || []).map(nv)); }
+function anatomy(parts, cap){
+  let n = 0; const legend = h('ol', {class:'leg'});
+  const line = h('div', {class:'anat'}, parts.map(([t, k, lab]) => {
+    if (!lab) return h('span', {text:t});
+    n++; legend.append(h('li', {style:`--k:${k}`}, h('b', {text:n}), ' ' + lab));
+    return h('span', {class:'ap', style:`--k:${k}`, 'data-n':n, text:t});
+  }));
+  return viz(cap, line, legend);
+}
+function vbox(name, val, cls){
+  const b = h('b', {text:val});
+  const el = h('div', {class:'vbox' + (cls ? ' ' + cls : '')}, h('small', {text:name}), b);
+  el.set = v => { b.textContent = v; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
+  return el;
+}
+const fmt = v => typeof v === 'string' ? JSON.stringify(v) : Array.isArray(v) ? JSON.stringify(v) : typeof v === 'object' && v ? JSON.stringify(v) : String(v);
+
+// --- Box model ---
+function boxPlay(mode){
+  const s = {m:18, b:4, p:16, t:10, r:24, bt:10, l:24};
+  const m = h('div', {class:'bm-m'}), bo = h('div', {class:'bm-b'}), p = h('div', {class:'bm-p'}), c = h('div', {class:'bm-c', text:'konten'});
+  m.append(h('span', {class:'bm-l', text:'margin'}), bo); bo.append(h('span', {class:'bm-l', text:'border'}), p); p.append(h('span', {class:'bm-l', text:'padding'}), c);
+  const other = h('div', {class:'bm-o', text:'elemen lain'});
+  const code = out();
+  const draw = () => {
+    const mg = mode === 'short' ? [s.t, s.r, s.bt, s.l] : [s.m, s.m, s.m, s.m];
+    m.style.padding = mg.map(x => x + 'px').join(' ');
+    bo.style.borderWidth = (mode === 'short' ? 3 : s.b) + 'px';
+    p.style.padding = (mode === 'short' ? 10 : s.p) + 'px';
+    if (mode === 'short') {
+      const [t, r, b, l] = mg;
+      const sh = t === r && r === b && b === l ? `${t}px` : t === b && r === l ? `${t}px ${r}px` : r === l ? `${t}px ${r}px ${b}px` : `${t}px ${r}px ${b}px ${l}px`;
+      code.textContent = `/* versi panjang */\nmargin-top: ${t}px;\nmargin-right: ${r}px;\nmargin-bottom: ${b}px;\nmargin-left: ${l}px;\n\n/* shorthand */\nmargin: ${sh};`;
+    } else code.textContent = `.card {\n  margin: ${s.m}px;\n  border: ${s.b}px solid;\n  padding: ${s.p}px;\n}`;
+  };
+  const ctl = mode === 'short'
+    ? row(slider('atas', 0, 40, s.t, v => { s.t = v; draw(); }), slider('kanan', 0, 40, s.r, v => { s.r = v; draw(); }), slider('bawah', 0, 40, s.bt, v => { s.bt = v; draw(); }), slider('kiri', 0, 40, s.l, v => { s.l = v; draw(); }))
+    : row(slider('margin', 0, 40, s.m, v => { s.m = v; draw(); }), slider('border', 0, 14, s.b, v => { s.b = v; draw(); }), slider('padding', 0, 40, s.p, v => { s.p = v; draw(); }));
+  draw();
+  const caps = {margin:'Geser slider margin: kotak oranye (di luar border) membesar dan mendorong "elemen lain" menjauh.', padding:'Geser slider padding: area hijau (di dalam border) membesar, kontennya makin lega, tapi elemen lain tidak terdorong oleh padding saja.', border:'Border adalah garis kuning di antara padding dan margin. Makin tebal, kotaknya ikut membesar.', short:'Ubah keempat sisi lalu lihat shorthand-nya mengecil otomatis: 4 nilai jadi 2 kalau atas = bawah dan kiri = kanan. Urutannya searah jarum jam: atas, kanan, bawah, kiri.'};
+  return viz(caps[mode], ctl, h('div', {class:'bm'}, m, other), code);
+}
+
+// --- Flexbox ---
+function flexPlay(props, init, cap){
+  const s = Object.assign({display:'flex', 'flex-direction':'row', 'justify-content':'flex-start', 'align-items':'stretch', 'align-self':'auto', 'margin-left':'0'}, init || {});
+  const OPT = {display:['block','flex'], 'flex-direction':['row','column','row-reverse'], 'justify-content':['flex-start','center','flex-end','space-between','space-around'], 'align-items':['stretch','flex-start','center','flex-end'], 'align-self':['auto','flex-start','center','flex-end'], 'margin-left':['0','auto']};
+  const b = browser('<div class="fx"><div class="it a">A</div><div class="it b">B</div><div class="it c">C</div></div><div class="ax"></div>', '.fx{border:2px dashed #2b6cff;border-radius:8px;min-height:160px;padding:6px;background:#eef3ff;gap:8px}.it{border:2px solid #17171f;border-radius:6px;padding:6px 14px;font:700 16px Fredoka,sans-serif;background:#ffc21a;min-width:44px;text-align:center}.b{background:#ff5a36;color:#fff;padding-block:16px}.c{background:#12a35a;color:#fff}.fx[style*="block"] .it{margin-bottom:6px}.ax{font:600 12px ui-monospace,monospace;color:#2b6cff;margin-top:6px}');
+  const R = b.root, fx = R.querySelector('.fx'), B = R.querySelector('.b'), C = R.querySelector('.c'), ax = R.querySelector('.ax');
+  const code = out();
+  const draw = () => {
+    fx.style.display = s.display; fx.style.flexDirection = s['flex-direction']; fx.style.justifyContent = s['justify-content']; fx.style.alignItems = s['align-items'];
+    B.style.alignSelf = s['align-self']; C.style.marginLeft = s['margin-left'];
+    const dir = {row:'kiri → kanan', column:'atas → bawah', 'row-reverse':'kanan → kiri'}[s['flex-direction']];
+    ax.textContent = s.display === 'flex' ? `Sumbu utama: ${dir}. justify-content = sumbu utama, align-items = sumbu silang.` : 'display: block → tiap anak ambil satu baris penuh.';
+    let c = `.container {\n  display: ${s.display};`;
+    ['flex-direction','justify-content','align-items'].forEach(p => { if (props.includes(p) || s[p] !== OPT[p][0]) c += `\n  ${p}: ${s[p]};`; });
+    c += '\n}';
+    if (props.includes('align-self')) c += `\n.B {\n  align-self: ${s['align-self']};\n}`;
+    if (props.includes('margin-left')) c += `\n.C {\n  margin-left: ${s['margin-left']};\n}`;
+    code.textContent = c;
+  };
+  const ctls = props.map(p => h('div', {class:'ctl col'}, h('span', {class:'mono', text:(p === 'align-self' ? '.B ' : p === 'margin-left' ? '.C ' : '') + p + ':'}), seg(OPT[p], s[p], v => { s[p] = v; draw(); }, p)));
+  draw();
+  return viz(cap, ...ctls, b.el, code);
+}
+
+// --- Positioning ---
+function posPlay(){
+  const s = {rel:true, top:8, right:8};
+  const b = browser('<div class="page"><span class="pl">halaman (body)</span><div class="card"><span class="cl">.card</span><b>Sepatu Lari</b><p>Rp450.000</p><div class="badge">PROMO</div></div></div>', '.page{position:relative;min-height:200px;border:2px dashed #b9b9c6;border-radius:8px;padding:34px 24px 18px}.pl{font:600 11px ui-monospace,monospace;color:#888;position:absolute;left:8px;top:8px}.cl{display:block;font:600 11px ui-monospace,monospace;color:#2b6cff;margin-bottom:4px}.card{border:2px solid #17171f;border-radius:10px;padding:10px 14px;width:190px;background:#fff7e8}.card p{margin:0}.badge{position:absolute;background:#ff5a36;color:#fff;font:700 12px Fredoka,sans-serif;padding:3px 8px;border-radius:6px;border:2px solid #17171f}');
+  const card = b.root.querySelector('.card'), badge = b.root.querySelector('.badge'), code = out();
+  const draw = () => { card.style.position = s.rel ? 'relative' : 'static'; badge.style.top = s.top + 'px'; badge.style.right = s.right + 'px'; code.textContent = `.card {\n  position: ${s.rel ? 'relative' : 'static'};\n}\n.badge {\n  position: absolute;\n  top: ${s.top}px;\n  right: ${s.right}px;\n}`; };
+  draw();
+  return viz('Ganti .card ke static: badge langsung "kabur" ke pojok halaman, karena absolute mencari ancestor terdekat yang punya position (relative).',
+    h('div', {class:'ctl col'}, h('span', {class:'mono', text:'.card position:'}), seg(['relative','static'], 'relative', v => { s.rel = v === 'relative'; draw(); })),
+    row(slider('top', 0, 60, 8, v => { s.top = v; draw(); }), slider('right', 0, 60, 8, v => { s.right = v; draw(); })), b.el, code);
+}
+function fixedPlay(){
+  const wrap = h('div', {class:'phone'}), sc = h('div', {class:'ph-sc'});
+  const nav = h('div', {class:'ph-nav', text:'☰  TokoKu'});
+  for (let i = 1; i <= 14; i++) sc.append(h('div', {class:'ph-row', text:`Produk ${i}`}));
+  wrap.append(sc);
+  const code = out();
+  const draw = mode => {
+    nav.remove();
+    if (mode === 'fixed') { wrap.append(nav); nav.classList.add('fix'); code.textContent = '.navbar {\n  position: fixed;\n  top: 0;\n  width: 100%;\n}'; }
+    else { sc.prepend(nav); nav.classList.remove('fix'); code.textContent = '.navbar {\n  position: static; /* default */\n}'; }
+    sc.style.paddingTop = mode === 'fixed' ? '44px' : '0';
+  };
+  draw('static');
+  return viz('Scroll isi layar mini ini, lalu ganti ke fixed: navbar tetap menempel di atas layar walau kontennya digulung. Beri padding-top supaya konten tidak tertutup.',
+    seg([['static','Navbar biasa'],['fixed','position: fixed']], 'static', draw), wrap, code);
+}
+
+// --- Visual CSS ---
+function fontRows(list, cap){ return viz(cap, h('div', {class:'fonts'}, list.map(([f, note]) => h('div', {class:'frow'}, h('span', {class:'fs', style:`font-family:${f}`, text:'Aa Belajar CSS 123'}), h('small', {text:note}))))); }
+function palettePlay(){
+  const P = {Hutan:['#fefae0','#283618','#606c38','#dda15e','#bc6c25'], Laut:['#f1faff','#03045e','#0077b6','#90e0ef','#ffb703'], Senja:['#fff4e6','#2b193d','#7678ed','#f7b801','#f35b04']};
+  const roles = ['latar','teks','utama','pendukung','aksen'];
+  const sw = h('div', {class:'sw'}), card = h('div', {class:'pcard'});
+  const draw = k => {
+    const c = P[k];
+    sw.replaceChildren(...c.map((x, i) => h('div', null, h('i', {style:`background:${x}`}), h('small', {text:roles[i]}), h('code', {text:x}))));
+    card.style.cssText = `background:${c[0]};color:${c[1]};border-color:${c[1]}`;
+    card.replaceChildren(h('b', {text:'Kelas Kopi Pagi', style:`color:${c[2]}`}), h('p', {text:'Belajar seduh manual 2 jam.'}), h('span', {class:'pchip', text:'Sisa 3 kursi', style:`background:${c[3]};color:${c[1]}`}), h('button', {class:'pbtn', text:'Daftar', style:`background:${c[4]};color:${c[0]}`}));
+  };
+  draw('Hutan');
+  return viz('Satu palet = 3–5 warna dengan peran jelas. Ganti paletnya: kartunya tetap rapi karena tiap warna punya tugas.', seg(Object.keys(P), 'Hutan', draw), sw, card);
+}
+function bgPlay(){
+  const s = {size:'cover', pos:'center'};
+  const b = browser('<div class="hero"><h1>Jelajahi Antariksa</h1></div>', `.hero{height:160px;border-radius:8px;background-image:url("${SPACE}");background-repeat:no-repeat;background-color:#0d0a24;display:flex;align-items:flex-end;padding:12px}.hero h1{color:#fff;margin:0;text-shadow:0 2px 6px #000}`);
+  const hero = b.root.querySelector('.hero'), code = out();
+  const draw = () => { hero.style.backgroundSize = s.size; hero.style.backgroundPosition = s.pos; code.textContent = `.hero {\n  background-image: url("space.webp");\n  background-size: ${s.size};\n  background-position: ${s.pos};\n}`; };
+  draw();
+  return viz('cover = penuhi kotak (boleh terpotong), contain = gambar utuh (boleh ada sisa), position = bagian mana yang jadi fokus.',
+    row(h('span', {class:'mono', text:'size:'}), seg(['cover','contain','auto'], 'cover', v => { s.size = v; draw(); })),
+    row(h('span', {class:'mono', text:'position:'}), seg(['center','left','right'], 'center', v => { s.pos = v; draw(); })), b.el, code);
+}
+function gradPlay(){
+  const s = {type:'linear', a:90, c1:'#ff6b6b', c2:'#ffd93d'};
+  const box = h('div', {class:'gbox', text:'Tombol Promo'}), code = out();
+  const c1 = h('input', {type:'color', value:s.c1, 'aria-label':'Warna 1'}), c2 = h('input', {type:'color', value:s.c2, 'aria-label':'Warna 2'});
+  const draw = () => { const g = s.type === 'linear' ? `linear-gradient(${s.a}deg, ${s.c1}, ${s.c2})` : `radial-gradient(circle, ${s.c1}, ${s.c2})`; box.style.background = g; code.textContent = `.btn {\n  background: ${g};\n}`; };
+  c1.oninput = () => { s.c1 = c1.value; draw(); }; c2.oninput = () => { s.c2 = c2.value; draw(); };
+  draw();
+  return viz('Gradient adalah "gambar" buatan CSS. Ubah sudut dan warnanya.', seg(['linear','radial'], 'linear', v => { s.type = v; draw(); }), row(slider('sudut', 0, 360, 90, v => { s.a = v; draw(); }, 'deg'), h('label', null, 'warna', c1, c2)), box, code);
+}
+function shadowPlay(){
+  const s = {x:2, y:2, b:6};
+  const t = h('div', {class:'tsh', text:'Malam di Bromo'}), code = out();
+  t.style.backgroundImage = `url("${SPACE}")`;
+  const draw = () => { const v = `${s.x}px ${s.y}px ${s.b}px rgba(0,0,0,.85)`; t.style.textShadow = v; code.textContent = `h1 {\n  text-shadow: ${v};\n}`; };
+  draw();
+  return viz('Urutannya: geser-x, geser-y, blur, warna. Set semuanya 0 dan lihat teksnya jadi lebih susah dibaca di atas gambar.', row(slider('x', -10, 10, 2, v => { s.x = v; draw(); }), slider('y', -10, 10, 2, v => { s.y = v; draw(); }), slider('blur', 0, 20, 6, v => { s.b = v; draw(); })), t, code);
+}
+function centerPlay(){
+  const b = browser('<div class="wrap"><div class="kid">Aku</div></div>', '.wrap{height:150px;border:2px dashed #2b6cff;border-radius:8px;background:#eef3ff}.kid{width:90px;padding:10px;background:#ff5a36;color:#fff;border:2px solid #17171f;border-radius:8px;font:700 15px Fredoka,sans-serif}');
+  const w = b.root.querySelector('.wrap'), k = b.root.querySelector('.kid'), code = out();
+  const M = {
+    'tanpa apa-apa':[{}, {}, '/* belum di-center */'],
+    'text-align':[{textAlign:'center'}, {}, '.wrap { text-align: center; }\n/* hanya teks/inline di dalam yang ke tengah */'],
+    'margin auto':[{}, {margin:'0 auto'}, '.kid { margin: 0 auto; }\n/* block berlebar tetap: tengah horizontal */'],
+    flexbox:[{display:'flex', justifyContent:'center', alignItems:'center'}, {}, '.wrap {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n/* tengah horizontal + vertikal */']};
+  const draw = m => { w.removeAttribute('style'); k.removeAttribute('style'); Object.assign(w.style, M[m][0]); Object.assign(k.style, M[m][1]); code.textContent = M[m][2]; };
+  draw('tanpa apa-apa');
+  return viz('Tiga cara centering, tiga hasil berbeda. Flexbox satu-satunya yang langsung tengah ke dua arah.', seg(Object.keys(M), 'tanpa apa-apa', draw), b.el, code);
+}
+function inlinePlay(){
+  const b = browser('<p>Teks sebelum <span>span 1</span><span>span 2</span> teks sesudah.</p>', 'span{background:#ffc21a;border:2px solid #17171f;width:120px;height:44px;padding:2px 6px}');
+  const sp = [...b.root.querySelectorAll('span')], code = out();
+  const draw = d => { sp.forEach(x => x.style.display = d); code.textContent = `span {\n  display: ${d};\n  width: 120px;\n  height: 44px;\n}` + (d === 'inline' ? '\n/* width & height DIABAIKAN untuk inline */' : d === 'block' ? '\n/* tiap span makan satu baris penuh */' : '\n/* tetap sebaris, tapi width & height dipakai */'); };
+  draw('inline');
+  return viz('Ganti display-nya dan perhatikan: inline cuek dengan width/height, block turun baris, inline-block menggabungkan keduanya.', seg(['inline','block','inline-block'], 'inline', draw), b.el, code);
+}
+function groupPlay(){
+  const b = browser('<h1>Judul</h1><h2>Sub judul</h2><p class="judul">Paragraf ber-class .judul</p><p>Paragraf biasa</p>', '');
+  const st = b.root.querySelector('style'), base = st.textContent, extra = document.createElement('style'); b.root.append(extra);
+  const code = out();
+  const draw = c => { extra.textContent = `h1, h2, .judul { color: ${c}; }`; code.textContent = `h1, h2, .judul {\n  color: ${c};\n}`; };
+  draw('#2b6cff');
+  return viz('Satu aturan, tiga elemen sekaligus. Paragraf biasa tidak ikut karena tidak ada di daftar selector.', seg([['#2b6cff','biru'],['#ff3d8b','pink'],['#12a35a','hijau']], '#2b6cff', draw), b.el, code);
+}
+function inheritPlay(){
+  const b = browser('<div class="body"><h2>Judul</h2><p>Paragraf mewarisi warna & font dari body.</p><ul><li>List juga ikut</li></ul></div>', '.body{padding:8px;border:2px dashed #b9b9c6;border-radius:8px}h2{font-family:inherit}');
+  const body = b.root.querySelector('.body'), code = out(); const s = {c:'#17171f', f:'Georgia, serif'};
+  const draw = () => { body.style.color = s.c; body.style.fontFamily = s.f; code.textContent = `body {\n  color: ${s.c};\n  font-family: ${s.f};\n}`; };
+  draw();
+  return viz('Ubah hanya di body, semua anaknya ikut berubah. Itu inheritance.', row(h('span', {class:'mono', text:'color:'}), seg([['#17171f','hitam'],['#7a4dff','ungu'],['#ff5a36','oranye']], '#17171f', v => { s.c = v; draw(); })), row(h('span', {class:'mono', text:'font:'}), seg([['Georgia, serif','Georgia'],['Verdana, sans-serif','Verdana'],['"Courier New", monospace','Courier']], 'Georgia, serif', v => { s.f = v; draw(); })), b.el, code);
+}
+
+// --- Terminal & pipeline ---
+function term(spec){
+  const scr = h('div', {class:'term', 'aria-live':'polite'}), side = h('div', {class:'tside'}), note = h('p', {class:'tnote'});
+  const next = h('div', {class:'tnext'});
+  let i = 0, tree = spec.tree;
+  const paint = hl => {
+    if (!tree) { side.hidden = true; return; }
+    const H = [].concat(hl || []);
+    side.replaceChildren(h('div', {class:'thd', text:spec.title || 'Isi folder'}), ...tree.map(l => h('div', {class:H.some(x => l.includes(x)) ? 'hl' : '', text:l})));
+  };
+  const run = sbtn('Jalankan', () => {
+    const st = spec.steps[i]; if (!st) return;
+    scr.append(h('div', null, h('span', {class:'pr', text:(st.cwd || spec.cwd || '~/proyek') + ' $ '}), h('span', {text:st.c})));
+    if (st.o) scr.append(h('div', {class:'ou', text:st.o}));
+    scr.scrollTop = scr.scrollHeight;
+    if (st.tree) tree = st.tree;
+    paint(st.hl); note.textContent = st.n || '';
+    i++; upd();
+  }, 'primary');
+  const reset = sbtn('Ulang', () => { i = 0; tree = spec.tree; scr.replaceChildren(); note.textContent = ''; paint(); upd(); });
+  const upd = () => { const st = spec.steps[i]; next.textContent = st ? `Berikutnya: ${st.c}` : 'Selesai! Coba ulang dan tebak outputnya tanpa melihat.'; run.disabled = !st; };
+  paint(); upd();
+  return viz('Tebak dulu output perintah berikutnya, baru tekan Jalankan.', h('div', {class:'tgrid'}, scr, side), next, note, h('div', {class:'row'}, run, reset));
+}
+function pipeline(stages, cap){
+  const grid = h('div', {class:'pipe'}); let shown = 1;
+  const draw = () => grid.replaceChildren(...stages.slice(0, shown).flatMap((s, i) => [i ? h('div', {class:'parr', text:'|'}) : null, h('div', {class:'pst'}, h('code', {text:s.c}), ...s.lines.map(l => h('div', {class:'pl', text:l})))]).filter(Boolean));
+  const btn = sbtn('Alirkan ke perintah berikutnya', () => { shown = Math.min(stages.length, shown + 1); draw(); btn.disabled = shown >= stages.length; }, 'primary');
+  draw();
+  return viz(cap, grid, h('div', {class:'row'}, btn, sbtn('Ulang', () => { shown = 1; draw(); btn.disabled = false; })));
+}
+
+// --- Git ---
+function gitGraph(lanes, commits, caps){
+  const W = 40 + commits.length * 64, H = 20 + lanes.length * 62;
+  const wrap = h('div', {class:'scroll'}), cap = h('p', {class:'tnote'});
+  const C = ['#ff3d8b','#2b6cff','#12a35a'];
+  let n = 1;
+  const pos = i => ({x:30 + i * 64, y:36 + commits[i].l * 62});
+  const draw = () => {
+    let s = `<svg class="gg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+    lanes.forEach((l, i) => { s += `<text x="4" y="${14 + i * 62}" class="gl" style="fill:${C[i]}">${esc(l)}</text>`; });
+    for (let i = 0; i < n; i++) {
+      const c = commits[i], p = pos(i);
+      const ps = c.p || (() => { for (let j = i - 1; j >= 0; j--) if (commits[j].l === c.l) return [j]; return []; })();
+      ps.forEach(j => { const q = pos(j); s += `<path d="M${q.x} ${q.y}C${(q.x + p.x) / 2} ${q.y} ${(q.x + p.x) / 2} ${p.y} ${p.x} ${p.y}" stroke="${C[c.l]}" stroke-width="4" fill="none"/>`; });
+    }
+    for (let i = 0; i < n; i++) { const c = commits[i], p = pos(i); s += `<circle cx="${p.x}" cy="${p.y}" r="${i === n - 1 ? 11 : 9}" fill="${C[c.l]}" stroke="var(--ink)" stroke-width="2.5"/><text x="${p.x}" y="${p.y + 24}" class="gt">${esc(c.t)}</text>`; }
+    wrap.innerHTML = s + '</svg>';
+    cap.textContent = caps[n - 1] || '';
+    btn.disabled = n >= commits.length;
+  };
+  const btn = sbtn('Langkah berikutnya', () => { n++; draw(); }, 'primary');
+  draw();
+  return viz(null, wrap, cap, h('div', {class:'row'}, btn, sbtn('Ulang', () => { n = 1; draw(); })));
+}
+function syncPlay(mode){
+  const s = {local:['init','navbar'], remote:['init','navbar']};
+  if (mode === 'pull') s.remote.push('footer (teman)');
+  const L = h('div', {class:'scol'}), Rm = h('div', {class:'scol'}), log = out();
+  const draw = () => {
+    L.replaceChildren(h('div', {class:'shd', text:'Laptop kamu'}), ...s.local.map((c, i) => h('div', {class:'cm' + (s.remote.includes(c) ? '' : ' new'), text:c})));
+    Rm.replaceChildren(h('div', {class:'shd', text:'GitHub (origin)'}), ...s.remote.map(c => h('div', {class:'cm' + (s.local.includes(c) ? '' : ' new'), text:c})));
+  };
+  const acts = mode === 'pull'
+    ? [sbtn('git pull', () => { s.remote.forEach(c => { if (!s.local.includes(c)) s.local.push(c); }); log.textContent = '$ git pull origin main\nUpdating... 1 file changed\n→ commit teman sekarang ada di laptopmu'; draw(); }, 'primary')]
+    : [sbtn('git add + commit', () => { const c = 'commit ' + (s.local.length - 1); s.local.push(c); log.textContent = `$ git add .\n$ git commit -m "${c}"\n→ tersimpan di laptop saja, GitHub belum tahu`; draw(); }, 'primary'),
+       sbtn('git push', () => { const nw = s.local.filter(c => !s.remote.includes(c)); s.remote.push(...nw); log.textContent = nw.length ? `$ git push\n→ ${nw.length} commit terkirim ke GitHub` : '$ git push\nEverything up-to-date'; draw(); })];
+  draw();
+  return viz(mode === 'pull' ? 'Teman kamu sudah push commit "footer". Commit berwarna masih belum ada di laptopmu sampai kamu pull.' : 'Commit = simpan snapshot di laptop. Push = kirim ke GitHub. Commit berwarna artinya belum sinkron.', h('div', {class:'sync'}, L, h('div', {class:'sarr', text:mode === 'pull' ? '⟵' : '⟶'}), Rm), h('div', {class:'row'}, ...acts, sbtn('Ulang', () => { s.local = ['init','navbar']; s.remote = mode === 'pull' ? ['init','navbar','footer (teman)'] : ['init','navbar']; log.textContent = ''; draw(); })), log);
+}
+
+// --- Aksesibilitas ---
+function lum(hex){ const c = [1,3,5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+function contrastPlay(){
+  const s = {fg:'#9a9aa6', bg:'#ffffff'};
+  const fg = h('input', {type:'color', value:s.fg, 'aria-label':'Warna teks'}), bg = h('input', {type:'color', value:s.bg, 'aria-label':'Warna latar'});
+  const sample = h('div', {class:'csample'}, h('b', {text:'Promo akhir tahun'}), h('p', {text:'Diskon 30% untuk semua kelas, sampai 31 Desember.'}));
+  const res = h('div', {class:'cres'});
+  const draw = () => {
+    sample.style.color = s.fg; sample.style.background = s.bg;
+    const a = lum(s.fg), b = lum(s.bg), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    res.replaceChildren(h('b', {class:'ratio', text:r.toFixed(2) + ' : 1'}), h('span', {class:r >= 4.5 ? 'ok' : 'bad', text:(r >= 4.5 ? 'Lolos' : 'Gagal') + ' teks biasa (≥ 4.5)'}), h('span', {class:r >= 3 ? 'ok' : 'bad', text:(r >= 3 ? 'Lolos' : 'Gagal') + ' teks besar (≥ 3)'}));
+  };
+  fg.oninput = () => { s.fg = fg.value; draw(); }; bg.oninput = () => { s.bg = bg.value; draw(); };
+  const preset = (a, b) => { s.fg = a; s.bg = b; fg.value = a; bg.value = b; draw(); };
+  draw();
+  return viz('Abu-abu muda di atas putih terlihat "estetik" tapi sulit dibaca banyak orang. Ubah warnanya sampai lolos.', row(h('label', null, 'teks', fg), h('label', null, 'latar', bg)), h('div', {class:'row'}, sbtn('Abu muda', () => preset('#9a9aa6','#ffffff')), sbtn('Abu gelap', () => preset('#595959','#ffffff')), sbtn('Kuning di putih', () => preset('#ffc21a','#ffffff')), sbtn('Putih di biru', () => preset('#ffffff','#2b6cff'))), sample, res);
+}
+function altPlay(){
+  const s = {broken:false, alt:true};
+  const box = h('div', {class:'altbox'}), sr = h('div', {class:'srb'});
+  const draw = () => {
+    box.replaceChildren(s.broken ? h('div', {class:'broken', text:s.alt ? 'Kucing oranye tidur di sofa' : ''}) : h('img', {src:IMG, alt:s.alt ? 'Kucing oranye tidur di sofa' : '', width:'200'}));
+    sr.textContent = s.alt ? 'Screen reader: "Gambar, Kucing oranye tidur di sofa"' : 'Screen reader: "Gambar, kucing-dot-webp" (cuma nama file!)';
+  };
+  draw();
+  return viz('Alt dibacakan screen reader dan muncul saat gambar gagal dimuat.', row(seg([['on','Pakai alt'],['off','Tanpa alt']], 'on', v => { s.alt = v === 'on'; draw(); }), seg([['ok','Gambar termuat'],['bad','Gambar gagal']], 'ok', v => { s.broken = v === 'bad'; draw(); })), box, sr);
+}
+
+// --- Halaman mini untuk DOM ---
+const MINI = '<h1 id="judul">Toko Kopi</h1><p class="info">Buka jam 8 pagi</p><p class="info">Gratis ongkir</p><button class="btn-utama">Pesan</button><ul><li>Kopi</li><li>Teh</li></ul>';
+const MINICSS = '.hit{outline:3px solid #ffc21a;outline-offset:2px;background:#fff3c4}button{border:2px solid #17171f;border-radius:8px;padding:4px 12px;background:#ff5a36;color:#fff}';
+function selectPlay(kind){
+  const b = browser(MINI, MINICSS), o = out();
+  const presets = {id:['judul'], cls:['info','btn-utama'], qs:['#judul','.info','button','ul li']}[kind];
+  const inp = h('input', {class:'tin', value:presets[0], 'aria-label':'Selector'});
+  const call = {id:'document.getElementById', cls:'document.getElementsByClassName', qs:'document.querySelector'}[kind];
+  const run = () => {
+    b.root.querySelectorAll('.hit').forEach(e => e.classList.remove('hit'));
+    const v = inp.value.trim();
+    try {
+      let res;
+      if (kind === 'id') res = b.root.getElementById(v);
+      else if (kind === 'cls') res = v ? [...b.root.querySelectorAll('.' + CSS.escape(v))] : [];
+      else res = b.root.querySelector(v);
+      if (Array.isArray(res)) { res.forEach(e => e.classList.add('hit')); o.textContent = `${call}("${v}")\n→ HTMLCollection(${res.length})` + res.map((e, i) => `\n  [${i}] ${e.outerHTML.replace(' hit', '').replace(' class=""', '')}`).join(''); }
+      else if (res) { res.classList.add('hit'); o.textContent = `${call}("${v}")\n→ ${res.outerHTML.replace(/ ?hit/, '').replace(' class=""', '')}`; }
+      else o.textContent = `${call}("${v}")\n→ null (tidak ketemu)`;
+    } catch (e) { o.textContent = 'Selector tidak valid.'; }
+  };
+  inp.oninput = run; run();
+  const tips = {id:'Tanpa tanda #. Hanya ada satu elemen per id.', cls:'Tanpa titik. Hasilnya koleksi, ambil satu dengan [0].', qs:'Pakai selector CSS. Yang diambil hanya yang PERTAMA cocok (querySelectorAll untuk semua).'}[kind];
+  return viz(tips, h('div', {class:'row'}, ...presets.map(p => sbtn(p, () => { inp.value = p; run(); }))), h('label', null, call + '("', inp, '")'), b.el, o);
+}
+function domTree(){
+  const b = browser(MINI, MINICSS + 'ul{margin:0}');
+  const tree = h('div', {class:'dtree'}), cont = b.root.querySelector('h1').parentNode;
+  const walk = (el, d) => [...el.children].filter(x => x.tagName !== 'STYLE').flatMap(c => {
+    const lab = c.tagName.toLowerCase() + (c.id ? '#' + c.id : '') + (c.className ? '.' + c.className : '');
+    const t = c.children.length ? '' : ` "${c.textContent}"`;
+    const bt = h('button', {style:`margin-left:${d * 18}px`, text:(d ? '└ ' : '') + lab + t});
+    bt.onclick = () => { b.root.querySelectorAll('.hit').forEach(e => e.classList.remove('hit')); c.classList.add('hit'); tree.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === bt)); };
+    return [bt, ...walk(c, d + 1)];
+  });
+  tree.append(h('div', {class:'thd', text:'document.body'}), ...walk(cont, 0));
+  return viz('Browser mengubah HTML jadi pohon object. Klik cabang pohonnya untuk melihat elemen yang ia wakili.', h('div', {class:'tgrid'}, tree, b.el));
+}
+function textPlay(mode){
+  const b = browser('<h1 id="t">Halo!</h1><p id="pesan">Halo <span style="display:none">rahasia</span>dunia</p>', 'h1{font-size:20px}');
+  const t = b.root.getElementById('t'), p = b.root.getElementById('pesan'), o = out();
+  if (mode === 'inner') return viz('Ada kata "rahasia" yang disembunyikan dengan display: none. innerText hanya membaca yang terlihat; textContent membaca semuanya.', b.el, h('div', {class:'row'}, sbtn('pesan.innerText', () => o.textContent = `pesan.innerText\n→ "${p.innerText}"`, 'primary'), sbtn('pesan.textContent', () => o.textContent = `pesan.textContent\n→ "${p.textContent}"`)), o);
+  const inp = h('input', {class:'tin', value:'<b>Halo</b> dunia', 'aria-label':'Isi baru'});
+  const safe = v => esc(v).replace(/&lt;(\/?)(b|i|em|strong|u|mark)&gt;/g, '<$1$2>');
+  const go = () => { if (mode === 'text') { t.textContent = inp.value; o.textContent = `judul.textContent = ${JSON.stringify(inp.value)}\n→ tag ditampilkan apa adanya sebagai teks`; } else { t.innerHTML = safe(inp.value); o.textContent = `judul.innerHTML = ${JSON.stringify(inp.value)}\n→ tag dibaca sebagai HTML (dirender)`; } };
+  go(); inp.oninput = go;
+  return viz(mode === 'text' ? 'Ketik sesuatu dengan tag HTML: textContent menaruhnya sebagai teks biasa, jadi aman untuk input pengguna.' : 'innerHTML merender tag yang kamu ketik. Praktis, tapi berbahaya kalau isinya dari pengguna (demo ini hanya mengizinkan tag sederhana).', h('label', null, 'Isi baru: ', inp), b.el, o);
+}
+
+// --- Form ---
+function formPlay(mode){
+  const b = browser('<form><label>Email<br><input name="email" value="ani@mail.com"></label><br><label>Nama<br><input name="nama" value="Ani"></label><br><button>Daftar</button></form><div class="flash"></div>', 'form{display:grid;gap:4px}input{font:15px Nunito;border:2px solid #17171f;border-radius:6px;padding:4px 8px;width:100%}button{margin-top:6px;border:2px solid #17171f;border-radius:8px;padding:6px;background:#ffc21a}.flash{margin-top:8px;font:700 14px Fredoka;min-height:1.4em}');
+  const form = b.root.querySelector('form'), flash = b.root.querySelector('.flash'), o = out();
+  let prevent = mode !== 'forms';
+  form.addEventListener('submit', e => {
+    if (mode === 'formdata') { const d = new FormData(form); o.textContent = `const data = new FormData(form)\ndata.get("email") → ${JSON.stringify(d.get('email'))}\ndata.get("nama")  → ${JSON.stringify(d.get('nama'))}`; flash.textContent = 'Data dikumpulkan tanpa reload.'; return; }
+    if (prevent) { flash.textContent = 'JS memproses data, halaman tetap di tempat.'; o.textContent = `submit terpicu\ne.preventDefault() → reload dibatalkan\nemail: ${form.email.value}`; }
+    else { b.el.classList.remove('boom'); void b.el.offsetWidth; b.el.classList.add('boom'); form.reset(); form.email.value = ''; form.nama.value = ''; flash.textContent = 'Halaman reload! Isian hilang, JS kamu tidak sempat memproses.'; o.textContent = 'submit terpicu\n(tanpa preventDefault) → browser mengirim & me-refresh halaman'; }
+  });
+  const extra = mode === 'formdata' ? null : seg([['off','Tanpa preventDefault'],['on','Dengan e.preventDefault()']], prevent ? 'on' : 'off', v => { prevent = v === 'on'; form.email.value = 'ani@mail.com'; form.nama.value = 'Ani'; flash.textContent = ''; });
+  return viz(mode === 'formdata' ? 'Atribut name pada input adalah kunci yang dipakai .get(). Ubah isiannya lalu klik Daftar.' : 'Klik Daftar dengan dan tanpa preventDefault. Bedanya kelihatan dari layar yang berkedip.', extra, b.el, o);
+}
+
+// ---------- Daftar ilustrasi per materi ----------
+const VIZ = {
+ 'Document structure':() => viz('Seperti kotak di dalam kotak: <html> membungkus semuanya, <head> berisi info di balik layar, <body> berisi semua yang tampil.', nv(['<html>', null, K[0], [['<head>', 'tidak tampil di halaman', K[3], [['<title>', 'judul di tab browser', K[3]], ['<link>', 'sambungan ke style.css', K[3]]]], ['<body>', 'yang tampil di layar', K[1], [['<h1>', 'Halo dunia', K[1]], ['<p>', 'paragraf', K[1]]]]]])),
+ 'Core HTML tags':() => labeled(`<h1 data-t="h1">Judul besar</h1><h2 data-t="h2">Sub judul</h2><p data-t="p">Ini paragraf dengan <a href="#">link</a>.</p><img data-t="img" src="${IMG}" alt="Kucing oranye" width="130"><br><button data-t="button">Tombol</button>`, 'img{display:inline-block;margin:6px 0 14px;border-radius:6px}a{color:#2b6cff}'),
+ 'Nesting':() => viz('Tag yang dibuka terakhir ditutup duluan: <strong> ada di dalam <p>, jadi </strong> ditutup sebelum </p>.', nv(['<div class="card">', null, K[0], [['<h2>', 'Nama', K[1]], ['<p>', null, K[1], [['<strong>', 'teks tebal', K[2]]]]]]), browser('<div style="border:2px solid #ff5a36;border-radius:8px;padding:10px"><h2>Nama</h2><p>Belajar <strong>HTML</strong> itu seru</p></div>').el),
+ 'Lists':() => labeled('<div style="display:flex;gap:28px;flex-wrap:wrap"><ul data-t="ul"><li>HTML</li><li>CSS</li><li>JS</li></ul><ol data-t="ol"><li>Belajar</li><li>Latihan</li><li>Bikin proyek</li></ol></div>', 'ul,ol{padding-left:22px}', 'ul = bullet (urutan tidak penting), ol = nomor (urutan penting). Isinya selalu li.'),
+ 'Divs':() => labeled('<div data-t="div.card" class="card"><div data-t="div.foto" class="foto"></div><div data-t="div.info"><h2>Ani Lestari</h2><p>Frontend developer</p></div></div>', '.card{display:flex;gap:12px;border:2px solid #17171f;border-radius:10px;padding:12px}.foto{width:60px;height:60px;border-radius:50%;background:#ffc21a;flex:none}.info p{margin:0}', 'div tidak punya tampilan apa-apa sendiri; ia cuma kotak untuk mengelompokkan supaya bisa ditata.'),
+ 'The <span> tag':() => labeled('<p>Harga sepatu <span data-t="span.promo" class="promo">diskon 50%</span> hanya hari ini.</p><p>Span tidak memutus baris, beda dengan div.</p>', '.promo{background:#ff5a36;color:#fff;padding:0 4px;border-radius:4px}', 'span membungkus sebagian teks di tengah kalimat tanpa memotong barisnya.'),
+ 'Anchor tags':() => anatomy([['<a '], ['href="https://scrimba.com"', K[1], 'href: alamat tujuan link'], [' '], ['target="_blank"', K[2], 'target="_blank": buka di tab baru'], ['>'], ['Belajar di Scrimba', K[0], 'teks yang diklik, harus jelas'], ['</a>']], 'Tiga bagian penting dari sebuah link.'),
+ 'Buttons':() => { const b = browser('<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="bad">Klik</button><button class="good">Simpan perubahan</button></div><p class="msg" style="margin-top:10px;min-height:1.4em"></p>', 'button{border:2px solid #17171f;border-radius:8px;padding:8px 14px;cursor:pointer}.good{background:#12a35a;color:#fff}'); const m = b.root.querySelector('.msg'); b.root.querySelector('.bad').onclick = () => m.textContent = '"Klik"... untuk apa ya?'; b.root.querySelector('.good').onclick = () => m.textContent = 'Jelas: perubahan tersimpan.'; return viz('Coba klik keduanya. Tombol yang baik menyebut aksinya.', b.el); },
+ 'Input field':() => labeled('<div style="display:grid;gap:18px;padding-top:6px"><input data-t="type=text" placeholder="Nama lengkap"><input data-t="type=email" type="email" placeholder="nama@email.com"><input data-t="type=number" type="number" value="3"><input data-t="type=password" type="password" value="rahasia"><input data-t="type=date" type="date"><input data-t="type=color" type="color" value="#ff5a36"></div>', 'input{font:15px Nunito;border:2px solid #17171f;border-radius:6px;padding:5px 8px;max-width:240px}', 'Satu tag input, banyak bentuk: cukup ganti type-nya. Coba ketik dan klik.'),
+ 'Image alt texts':altPlay,
+ 'WebP format':() => viz('Perkiraan ukuran satu foto yang sama di tiga format (kualitas mirip). Makin kecil file, makin cepat halaman muncul.', h('div', {class:'bars'}, [['PNG', 1200, '#b9b9c6'], ['JPG', 420, '#ffc21a'], ['WebP', 190, '#12a35a']].map(([f, kb, c]) => h('div', {class:'brow2'}, h('span', {text:f}), h('div', {class:'btrack'}, h('i', {style:`width:${kb / 12}%;background:${c}`})), h('b', {text:kb + ' KB'}))))),
+ 'CSS syntax':() => anatomy([['h1', K[0], 'selector: elemen mana yang diatur'], [' { '], ['color', K[1], 'properti: apa yang diatur'], [': '], ['tomato', K[2], 'nilai: diatur jadi apa'], [';', K[3], 'titik koma: penutup tiap deklarasi'], [' }']], 'Selector { properti: nilai; }. Kurung kurawal membungkus semua deklarasinya.'),
+ 'Classes':() => labeled('<p data-t="p.intro" class="intro">Paragraf ber-class intro</p><p data-t="p">Paragraf biasa</p><p data-t="p.intro" class="intro">Class bisa dipakai berulang</p>', '.intro{color:#2b6cff;font-weight:700}', 'Aturan .intro { color: blue } hanya kena elemen yang memakai class="intro", sebanyak apa pun.'),
+ 'IDs & utility classes':() => labeled('<div id="hero" data-t="#hero" class="text-center"><h2>Satu-satunya hero</h2></div><p data-t=".text-center" class="text-center">Utility class dipakai ulang</p><p data-t=".text-center .mt-lg" class="text-center mt-lg">Bisa digabung dengan utility lain</p>', '#hero{background:#2b6cff;color:#fff;border-radius:8px;padding:12px}.text-center{text-align:center}.mt-lg{margin-top:26px}', 'id = unik, satu elemen saja. Utility class = tugas kecil yang bisa ditempel di mana saja.'),
+ 'Grouping selector':groupPlay,
+ 'Inheritance':inheritPlay,
+ 'Shorthands':() => boxPlay('short'),
+ ':hover':() => live('<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><button>Arahkan kursor ke sini</button><a href="#">Link juga bisa</a></div>', 'button{border:2px solid #17171f;border-radius:8px;padding:8px 14px;background:#fff;transition:.15s;cursor:pointer}button:hover{background:#17171f;color:#fff;transform:translateY(-2px)}a{color:#2b6cff}a:hover{color:#ff3d8b;text-decoration-thickness:3px}', 'Arahkan kursor (atau tap di HP) ke tombol dan link. Gaya :hover hanya aktif selama kursor di atasnya.'),
+ 'Inline vs block':inlinePlay,
+ 'Margins':() => boxPlay('margin'),
+ 'Padding':() => boxPlay('padding'),
+ 'Borders':() => boxPlay('border'),
+ 'Centering':centerPlay,
+ 'Flexbox':() => flexPlay(['display','justify-content'], {display:'block'}, 'Mulai dari display: block, lalu nyalakan flex: anak-anaknya langsung berjejer. Setelah itu mainkan justify-content.'),
+ 'Flex child containers':() => labeled('<div class="card" data-t="flex row"><div class="pic"></div><div class="info" data-t="flex column"><b>Kopi Susu</b><span>Rp15.000</span><button>Pesan</button></div></div>', '.card{display:flex;gap:12px;align-items:center;border:2px solid #17171f;border-radius:10px;padding:12px}.pic{width:70px;height:70px;border-radius:10px;background:#a0522d;flex:none}.info{display:flex;flex-direction:column;gap:4px}.info button{align-self:flex-start;border:2px solid #17171f;border-radius:6px;background:#ffc21a}', 'Kartu = flex arah row (foto | info). Di dalamnya, .info juga flex tapi arah column. Flex di dalam flex.'),
+ 'flex-direction':() => flexPlay(['flex-direction'], {}, 'Arah sumbu utama menentukan anak-anak berjejer ke samping atau ke bawah.'),
+ 'row-reverse':() => flexPlay(['flex-direction'], {'flex-direction':'row-reverse'}, 'HTML-nya tetap A, B, C, tapi tampilannya terbalik. Berguna untuk gelembung chat milik sendiri.'),
+ 'align-items':() => flexPlay(['align-items'], {}, 'Ketinggian B lebih besar. align-items mengatur semua anak di sumbu silang (atas-bawah kalau arahnya row).'),
+ 'align-self':() => flexPlay(['align-items','align-self'], {'align-items':'flex-start'}, 'align-self hanya untuk B. Ia menimpa align-items dari container, anak lain tidak terpengaruh.'),
+ 'margin: auto on flex children':() => flexPlay(['margin-left'], {}, 'Set margin-left: auto pada C: semua sisa ruang jadi margin kiri, C terdorong ke ujung kanan. Trik klasik tombol Login di navbar.'),
+ 'position: absolute & relative':posPlay,
+ 'position: fixed':fixedPlay,
+ 'Web-safe fonts':() => fontRows([['Arial, sans-serif','Arial (sans-serif)'], ['Verdana, sans-serif','Verdana (sans-serif, lebar)'], ['Georgia, serif','Georgia (serif)'], ['"Times New Roman", serif','Times New Roman (serif)'], ['"Courier New", monospace','Courier New (monospace)']], 'Font-font ini sudah terpasang di hampir semua perangkat, jadi pasti tampil sama. Selalu tutup dengan cadangan generik: serif, sans-serif, atau monospace.'),
+ 'Google Fonts':() => fontRows([['Fredoka, sans-serif','Fredoka (judul di halaman ini)'], ['Nunito, sans-serif','Nunito (teks di halaman ini)'], ['"JetBrains Mono", monospace','JetBrains Mono (kode di halaman ini)']], 'Tiga font ini dimuat halaman ini sendiri dari Google Fonts: link di <head> dulu, baru dipakai lewat font-family.'),
+ 'Color palettes':palettePlay,
+ 'Background images':bgPlay,
+ 'Gradients':gradPlay,
+ 'Text-shadow':shadowPlay,
+ // JavaScript
+ 'script tag':() => { const o = out(); const draw = v => o.textContent = v === 'head' ? '<head>\n  <script src="index.js"> ← dijalankan di sini\n</head>\n<body> <p id="skor"> ... </body>\n\nError: getElementById("skor") → null\nKarena <p id="skor"> belum dibaca browser.' : '<body>\n  <p id="skor">0</p>\n  <script src="index.js"> ← dijalankan di sini\n</body>\n\nBerhasil: semua elemen sudah ada saat JS jalan.'; draw('body'); return viz('Browser membaca HTML dari atas ke bawah. Letak tag script menentukan elemen mana yang sudah ada saat JS berjalan.', h('div', {class:'files'}, h('div', {class:'file'}, h('small', {text:'index.html'}), h('code', {text:'<script src="index.js">'})), h('div', {class:'farr', text:'⟶'}), h('div', {class:'file'}, h('small', {text:'index.js'}), h('code', {text:'console.log("Halo")'}))), seg([['head','Script di <head>'],['body','Sebelum </body>']], 'body', draw), o); },
+ 'variables':() => { let c = 0; const b = vbox('let count', '0'); return viz('Variabel itu kotak berlabel. Nilai di dalamnya boleh diganti kalau pakai let.', b, h('div', {class:'row'}, sbtn('count = count + 1', () => b.set(++c), 'primary'), sbtn('count = 0', () => b.set(c = 0)))); },
+ 'const':() => { const b = vbox('const pajak', '0.11', 'lock'), o = out(); return viz('Kotak const terkunci setelah diisi pertama kali.', b, sbtn('pajak = 0.2', () => { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); o.textContent = 'TypeError: Assignment to constant variable.'; }, 'primary'), o); },
+ 'numbers':() => { const a = h('input', {type:'number', value:'17', class:'tin sm', 'aria-label':'a'}), b = h('input', {type:'number', value:'5', class:'tin sm', 'aria-label':'b'}), o = out(); let op = '+'; const go = () => { const x = +a.value, y = +b.value; const r = {'+':x + y, '-':x - y, '*':x * y, '/':x / y, '%':x % y}[op]; o.textContent = `${x} ${op} ${y} = ${r}` + (op === '%' ? '\n% = sisa bagi (berguna untuk cek genap/ganjil)' : ''); }; a.oninput = go; b.oninput = go; go(); return viz('Ganti angka dan operatornya.', row(a, seg(['+','-','*','/','%'], '+', v => { op = v; go(); }), b), o); },
+ 'strings':() => { const inp = h('input', {class:'tin', value:'Budi', 'aria-label':'nama'}), r = h('div', {class:'cells'}), o = out(); const go = () => { const res = 'Halo, ' + inp.value; r.replaceChildren(h('span', {class:'cellx', text:'"Halo, "'}), h('span', {class:'op', text:'+'}), h('span', {class:'cellx', text:JSON.stringify(inp.value)}), h('span', {class:'op', text:'='}), h('span', {class:'cellx hl', text:JSON.stringify(res)})); o.textContent = `sapa.length → ${res.length} karakter (spasi dan koma ikut dihitung)`; }; inp.oninput = go; go(); return viz('String digabung dengan +. Perhatikan spasi setelah koma: itu bagian dari string.', h('label', null, 'nama = ', inp), r, o); },
+ 'template strings':() => { const n = h('input', {class:'tin', value:'Budi', 'aria-label':'nama'}), s = h('input', {class:'tin sm', type:'number', value:'90', 'aria-label':'skor'}), o = out(); const tpl = h('div', {class:'anat'}); const go = () => { tpl.replaceChildren(h('span', {text:'`Halo '}), h('span', {class:'ap', style:`--k:${K[1]}`, 'data-n':'1', text:'${nama}'}), h('span', {text:', skor kamu '}), h('span', {class:'ap', style:`--k:${K[0]}`, 'data-n':'2', text:'${skor}'}), h('span', {text:'`'})); o.textContent = `→ "Halo ${n.value}, skor kamu ${s.value}"`; }; n.oninput = go; s.oninput = go; go(); return viz('Backtick + ${...} = slot yang otomatis diisi nilai variabel. Tidak perlu repot dengan + dan tanda kutip.', row(h('label', null, 'nama', n), h('label', null, 'skor', s)), tpl, o); },
+ 'booleans':() => { const ui = h('div', {class:'bool'}), o = out(); const draw = v => { const on = v === 'true'; ui.replaceChildren(h('div', {class:'lamp' + (on ? ' on' : '')}), h('div', null, h('b', {text:on ? 'Halo, Ani!' : 'Kamu belum masuk'}), h('div', {class:'row'}, h('button', {class:'btn sm', text:on ? 'Logout' : 'Login'})))); o.textContent = `let sudahLogin = ${v}\nif (sudahLogin) → ${on ? 'tampilkan tombol Logout' : 'tampilkan tombol Login'}`; }; draw('false'); return viz('Boolean cuma punya dua nilai, seperti saklar. Tampilan berubah total mengikuti saklarnya.', seg(['false','true'], 'false', draw), ui, o); },
+ 'console.log()':() => { const c = h('div', {class:'cons'}); const log = (lab, v) => { c.append(h('div', null, h('span', {class:'cl', text:'> console.log(' + lab + ')'}), h('div', {text:fmt(v)}))); c.scrollTop = c.scrollHeight; }; return viz('Console adalah jendela untuk "mengintip" isi variabel. Klik untuk mencetak beberapa tipe data.', h('div', {class:'row'}, sbtn('"skor:", 10', () => log('"skor:", skor', 'skor: 10')), sbtn('skills', () => log('skills', ['HTML','CSS','JS'])), sbtn('user', () => log('user', {nama:'Ani', umur:21})), sbtn('typeof 5', () => log('typeof 5', 'number'))), c); },
+ 'if else statements':() => { const r = h('div', {class:'flow'}), o = out(); let u = 15; const draw = () => { const ok = u >= 17; r.replaceChildren(h('div', {class:'fq', text:`umur >= 17 ?  (umur = ${u})`}), h('div', {class:'fbr'}, h('div', {class:'fb' + (ok ? ' on' : ''), text:'true → "Boleh bikin KTP"'}), h('div', {class:'fb' + (!ok ? ' on' : ''), text:'false → else: "Belum"'}))); o.textContent = ok ? 'Boleh bikin KTP' : 'Belum'; }; draw(); return viz('Geser umurnya dan lihat jalur mana yang dipilih. Hanya satu cabang yang dijalankan.', slider('umur', 5, 30, 15, v => { u = v; draw(); }, ''), r, o); },
+ 'comparison operators':() => { const t = h('div', {class:'cmp'}); const P = {'5 vs "5"':[5, '5'], '3 vs 7':[3, 7], '10 vs 10':[10, 10], '"a" vs "b"':['a', 'b']}; const draw = k => { const [a, b] = P[k]; const ops = [['===', a === b], ['!==', a !== b], ['>', a > b], ['<', a < b], ['>=', a >= b], ['<=', a <= b]]; t.replaceChildren(...ops.map(([op, v]) => h('div', {class:'cmpr'}, h('code', {text:`${fmt(a)} ${op} ${fmt(b)}`}), h('span', {class:v ? 'ok' : 'bad', text:String(v)})))); }; draw('5 vs "5"'); return viz('=== mengecek nilai DAN tipe. Itu sebabnya 5 === "5" hasilnya false.', seg(Object.keys(P), '5 vs "5"', draw), t); },
+ 'logical operators':() => { const s = {a:true, b:false}; const t = h('div', {class:'cmp'}); const draw = () => { const {a, b} = s; t.replaceChildren(...[['punyaTiket && umurCukup', a && b, 'dua-duanya harus true'], ['punyaTiket || umurCukup', a || b, 'salah satu true sudah cukup'], ['!punyaTiket', !a, 'membalik nilai']].map(([e, v, n]) => h('div', {class:'cmpr'}, h('code', {text:e}), h('span', {class:v ? 'ok' : 'bad', text:String(v)}), h('small', {text:n})))); }; draw(); return viz('Nyalakan dan matikan kedua kondisi.', row(h('span', {class:'mono', text:'punyaTiket'}), seg(['true','false'], 'true', v => { s.a = v === 'true'; draw(); })), row(h('span', {class:'mono', text:'umurCukup'}), seg(['true','false'], 'false', v => { s.b = v === 'true'; draw(); })), t); },
+ 'for loops':() => { let i = 0, phase = 0; const cells = h('div', {class:'cells'}), st = h('div', {class:'anat'}), o = out(); const draw = () => { cells.replaceChildren(...[0,1,2,3,4].map(k => h('span', {class:'cellx' + (k < i ? ' done' : k === i && i < 5 ? ' hl' : ''), text:String(k)}))); }; const step = () => { if (i >= 5) { st.textContent = `i = 5 → 5 < 5 false → loop selesai`; btn.disabled = true; return; } st.textContent = `i = ${i} → ${i} < 5 true → console.log(${i}) → i++`; o.textContent += (o.textContent ? '\n' : '') + i; i++; draw(); }; const btn = sbtn('Satu putaran', step, 'primary'); st.textContent = 'for (let i = 0; i < 5; i++)'; draw(); return viz('Setiap putaran: cek kondisi → jalankan isi → i++. Berhenti saat kondisi false.', st, cells, h('div', {class:'row'}, btn, sbtn('Ulang', () => { i = 0; o.textContent = ''; st.textContent = 'for (let i = 0; i < 5; i++)'; btn.disabled = false; draw(); })), o); },
+ 'for of':() => { const A = ['Apel','Mangga','Jeruk','Pisang']; let i = -1; const cells = h('div', {class:'cells'}), o = out(); const draw = () => cells.replaceChildren(...A.map((a, k) => h('span', {class:'cellx' + (k === i ? ' hl' : k < i ? ' done' : ''), text:a}))); const btn = sbtn('Putaran berikutnya', () => { i++; o.textContent = `buah = "${A[i]}"\nconsole.log(buah) → ${A[i]}`; draw(); btn.disabled = i >= A.length - 1; }, 'primary'); draw(); return viz('for...of langsung memberikan isi tiap item. Tidak ada index i yang perlu diurus.', cells, h('div', {class:'row'}, btn, sbtn('Ulang', () => { i = -1; o.textContent = ''; btn.disabled = false; draw(); })), o); },
+ 'functions':() => { let n = 0; const o = out('function sapa() didefinisikan.\nBelum ada yang terjadi sampai dipanggil...'); return viz('Definisikan sekali, panggil berkali-kali.', h('div', {class:'mach'}, h('code', {text:'function sapa() {\n  console.log("Halo!")\n}'})), sbtn('sapa()', () => { n++; o.textContent = Array.from({length:n}, (_, k) => `sapa() #${k + 1} → Halo!`).join('\n'); }, 'primary'), o); },
+ 'function parameters':() => { const a = h('input', {type:'number', value:'2', class:'tin sm', 'aria-label':'a'}), b = h('input', {type:'number', value:'3', class:'tin sm', 'aria-label':'b'}), o = out(); const go = () => o.textContent = `tambah(${a.value}, ${b.value})\n  a = ${a.value}   ← argument pertama masuk parameter a\n  b = ${b.value}   ← argument kedua masuk parameter b\n→ ${+a.value + +b.value}`; a.oninput = go; b.oninput = go; go(); return viz('Parameter = slot input di definisi. Argument = nilai yang kamu masukkan saat memanggil.', h('div', {class:'mach'}, h('code', {text:'function tambah(a, b) {\n  return a + b\n}'})), row('tambah(', a, ',', b, ')'), o); },
+ 'return statements':() => { const s = {p:4, l:5, ret:true}; const box = vbox('const hasil', '20'), o = out(); const draw = () => { const v = s.ret ? s.p * s.l : undefined; box.set(String(v)); o.textContent = s.ret ? `luas(${s.p}, ${s.l}) mengembalikan ${v}\n→ nilainya bisa disimpan dan dipakai lagi` : `function tanpa return cuma mencetak,\ntidak mengembalikan apa pun → hasil = undefined`; }; draw(); return viz('return mengirim nilai keluar dari function supaya bisa disimpan di variabel.', row(slider('p', 1, 10, 4, v => { s.p = v; draw(); }, ''), slider('l', 1, 10, 5, v => { s.l = v; draw(); }, '')), seg([['y','Dengan return'],['n','Tanpa return']], 'y', v => { s.ret = v === 'y'; draw(); }), box, o); },
+ 'arrays':() => { const A = ['HTML','CSS']; const cells = h('div', {class:'cells'}), o = out(), inp = h('input', {class:'tin sm', value:'JS', 'aria-label':'item baru'}); const draw = (hi) => { cells.replaceChildren(...A.map((a, i) => { const c = h('button', {class:'cellx' + (i === hi ? ' hl' : ''), text:a}); c.prepend(h('small', {text:'[' + i + ']'})); c.onclick = () => { draw(i); o.textContent = `skills[${i}] → "${a}"`; }; return c; })); }; draw(); return viz('Index dimulai dari 0. Klik kotak untuk mengaksesnya.', cells, row(inp, sbtn('push()', () => { A.push(inp.value || 'baru'); draw(A.length - 1); o.textContent = `skills.push("${inp.value}")\nskills.length → ${A.length}`; }, 'primary'), sbtn('pop()', () => { const x = A.pop(); draw(); o.textContent = x === undefined ? 'Array sudah kosong.' : `skills.pop() → "${x}"\nskills.length → ${A.length}`; })), o); },
+ 'objects':() => { const U = {nama:'Ani', umur:21}; const t = h('div', {class:'obj'}), o = out(); const draw = () => t.replaceChildren(h('div', {class:'ohd', text:'const user = {'}), ...Object.entries(U).map(([k, v]) => { const b = h('button', {class:'okv'}, h('span', {text:k}), h('b', {text:fmt(v)})); b.onclick = () => o.textContent = `user.${k} → ${fmt(v)}`; return b; }), h('div', {class:'ohd', text:'}'})); draw(); return viz('Object = satu hal dengan banyak keterangan. Klik key untuk mengakses nilainya.', t, sbtn('user.kota = "Bandung"', () => { U.kota = 'Bandung'; draw(); o.textContent = 'Key baru ditambahkan ke object.'; }, 'primary'), o); },
+ 'objects in arrays':() => { const M = [{nama:'Kopi', harga:15000}, {nama:'Teh', harga:8000}, {nama:'Roti', harga:12000}]; const t = h('div', {class:'cells'}), o = out(); const draw = i => { t.replaceChildren(...M.map((m, k) => h('div', {class:'mcard' + (k === i ? ' hl' : '')}, h('small', {text:`menu[${k}]`}), h('b', {text:m.nama}), h('span', {text:'harga: ' + m.harga})))); o.textContent = `menu[${i}].nama  → "${M[i].nama}"\nmenu[${i}].harga → ${M[i].harga}`; }; draw(1); return viz('Pertama pilih object-nya lewat index [ ], lalu ambil key-nya lewat titik.', slider('index', 0, 2, 1, draw, ''), t, o); },
+ 'The Math object':() => { const die = h('div', {class:'die'}), o = out(); const roll = () => { const r = Math.random(), x = r * 6, f = Math.floor(x), d = f + 1; o.textContent = `Math.random()      → ${r.toFixed(4)}\n× 6                → ${x.toFixed(4)}\nMath.floor(...)    → ${f}\n+ 1                → ${d}`; die.replaceChildren(...Array.from({length:9}, (_, i) => h('i', {class:({1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]})[d].includes(i) ? 'on' : ''}))); }; roll(); return viz('Angka acak 0–0.99 dikali 6, dibulatkan ke bawah, ditambah 1 = dadu 1 sampai 6.', h('div', {class:'row'}, die, sbtn('Lempar dadu', roll, 'primary')), o); },
+ '.includes()':() => { const A = ['kopi','teh','susu','coklat']; const cells = h('div', {class:'cells'}), inp = h('input', {class:'tin', value:'teh', 'aria-label':'cari'}), o = out(); const go = () => { const v = inp.value; cells.replaceChildren(...A.map(a => h('span', {class:'cellx' + (a === v ? ' hl' : ''), text:a}))); o.textContent = `menu.includes("${v}") → ${A.includes(v)}` + (v && !A.includes(v) && A.includes(v.toLowerCase()) ? '\n(huruf besar/kecil berpengaruh!)' : ''); }; inp.oninput = go; go(); return viz('Ketik sesuatu. includes() hanya menjawab ada atau tidak (true/false), dan peka huruf besar/kecil.', h('label', null, 'cari: ', inp), cells, o); },
+ '.filter()':() => { const M = [['Kopi', 15000], ['Teh', 8000], ['Air', 4000], ['Roti', 12000], ['Es jeruk', 9000]]; let max = 10000; const t = h('div', {class:'cells'}), o = out(); const draw = () => { t.replaceChildren(...M.map(([n, p]) => h('div', {class:'mcard' + (p < max ? ' hl' : ' dim')}, h('b', {text:n}), h('span', {text:p})))); o.textContent = `menu.filter(item => item.harga < ${max})\n→ [${M.filter(m => m[1] < max).map(m => '"' + m[0] + '"').join(', ')}]\nArray asli tetap ${M.length} item.`; }; draw(); return viz('Setiap item dites oleh function. Yang true masuk array baru, yang false ditinggal.', slider('harga <', 3000, 16000, 10000, v => { max = v; draw(); }, ''), t, o); },
+ 'The JSON object':() => { let isStr = false; const o = out(); const box = h('div', {class:'jbox'}); const data = {nama:'Ani', skills:['HTML','CSS']}; const draw = () => { box.replaceChildren(h('small', {text:isStr ? 'typeof → "string"' : 'typeof → "object"'}), h('code', {text:isStr ? JSON.stringify(JSON.stringify(data)) : JSON.stringify(data, null, 2)})); box.classList.toggle('str', isStr); }; draw(); return viz('stringify membungkus data jadi teks (bisa disimpan/dikirim). parse membukanya lagi jadi data.', box, h('div', {class:'row'}, sbtn('JSON.stringify()', () => { isStr = true; draw(); o.textContent = 'object → string'; }, 'primary'), sbtn('JSON.parse()', () => { isStr = false; draw(); o.textContent = 'string → object (bisa diakses .nama lagi)'; })), o); },
+ 'localStorage':() => { const s = {v:0, ls:null}; const a = vbox('let leads (variabel)', '[]'), b = vbox('localStorage "leads"', '(kosong)'), o = out(); const draw = () => { a.set(JSON.stringify(Array(s.v).fill('x').map((_, i) => 'lead' + (i + 1)))); b.set(s.ls === null ? '(kosong)' : JSON.stringify(s.ls)); }; draw(); return viz('Simulasi: variabel hilang saat halaman di-refresh, localStorage tetap ada di browser.', h('div', {class:'row'}, a, b), h('div', {class:'row'}, sbtn('Tambah lead + simpan', () => { s.v++; s.ls = JSON.stringify(Array(s.v).fill(0).map((_, i) => 'lead' + (i + 1))); o.textContent = 'localStorage.setItem("leads", JSON.stringify(leads))'; draw(); }, 'primary'), sbtn('Refresh halaman', () => { s.v = 0; o.textContent = 'Halaman di-refresh: variabel kembali kosong.\nJSON.parse(localStorage.getItem("leads")) mengembalikan datanya.'; draw(); }), sbtn('Muat dari storage', () => { if (s.ls) { s.v = JSON.parse(s.ls).length; draw(); o.textContent = 'Data dipulihkan dari localStorage.'; } })), o); },
+ 'import/export':() => { const o = out(); const draw = v => o.textContent = v === 'ok' ? 'import { menu } from "./data.js"\n→ berhasil, menu bisa dipakai di index.js' : 'import { menuu } from "./data.js"\n→ SyntaxError: The requested module does not provide an export named "menuu"'; draw('ok'); return viz('Nama yang di-import harus sama persis dengan yang di-export. Tag script juga perlu type="module".', h('div', {class:'files'}, h('div', {class:'file'}, h('small', {text:'data.js'}), h('code', {text:'export const menu = [...]'})), h('div', {class:'farr', text:'⟶'}), h('div', {class:'file'}, h('small', {text:'index.js'}), h('code', {text:'import { menu }\n  from "./data.js"'}))), seg([['ok','Nama cocok'],['bad','Nama salah ketik']], 'ok', draw), o); },
+ 'The DOM':domTree,
+ 'getElementById()':() => selectPlay('id'),
+ 'getElementsByClassName':() => selectPlay('cls'),
+ 'querySelector':() => selectPlay('qs'),
+ 'innerText':() => textPlay('inner'),
+ 'textContent':() => textPlay('text'),
+ 'innerHTML':() => textPlay('html'),
+ 'element.style':() => { const s = {bg:'tomato', r:'8px'}; const b = h('div', {class:'sbox', text:'box'}), o = out(); const draw = () => { b.style.backgroundColor = s.bg; b.style.borderRadius = s.r; o.textContent = `box.style.backgroundColor = "${s.bg}"\nbox.style.borderRadius = "${s.r}"\n→ jadi style="background-color: ${s.bg}; border-radius: ${s.r}"`; }; draw(); return viz('Properti CSS ditulis camelCase di JS: background-color → backgroundColor.', row(seg(['tomato','gold','teal'], 'tomato', v => { s.bg = v; draw(); })), row(seg(['0px','8px','50%'], '8px', v => { s.r = v; draw(); })), b, o); },
+ 'toggling classes':() => { const c = h('div', {class:'tcard'}, h('b', {text:'Profil Ani'}), h('p', {text:'Mode gelap hanya dengan satu class.'})), o = out(); const draw = () => o.textContent = `<div class="${c.className}">`; draw(); return viz('Klik berkali-kali: class "dark" muncul lalu hilang lagi.', sbtn('card.classList.toggle("dark")', () => { c.classList.toggle('dark'); draw(); }, 'primary'), c, o); },
+ 'classList.remove':() => { const m = h('div', {class:'modal hidden'}, h('b', {text:'Yakin hapus?'}), h('p', {text:'Modal ini muncul karena class "hidden" dihapus.'})), o = out(); const draw = () => o.textContent = `<div class="${m.className}">`; draw(); return viz('Class "hidden" berisi display: none. Hapus class-nya → modal muncul. Tambah lagi → hilang.', h('div', {class:'row'}, sbtn('classList.remove("hidden")', () => { m.classList.remove('hidden'); draw(); }, 'primary'), sbtn('classList.add("hidden")', () => { m.classList.add('hidden'); draw(); })), h('div', {class:'mstage'}, m), o); },
+ 'setTimeout':() => { const t = h('div', {class:'toastd'}), bar = h('i'), o = out(); let tm; const go = () => { clearTimeout(tm); t.textContent = 'Tersimpan!'; t.classList.add('on'); bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth; bar.style.transition = 'width 3s linear'; bar.style.width = '0%'; o.textContent = '0 ms: setTimeout dipasang, kode lain tetap jalan...'; tm = setTimeout(() => { t.classList.remove('on'); o.textContent += '\n3000 ms: function dijalankan → pesan dihapus'; }, 3000); }; return viz('Tombol memasang "alarm" 3 detik. Function di dalamnya baru jalan saat alarm berbunyi.', sbtn('Simpan', go, 'primary'), t, h('div', {class:'tbar'}, bar), o); },
+ 'addEventListener()':() => { let n = 0, on = true; const b = h('button', {class:'btn', text:'Klik aku'}), o = out(); const fn = () => { n++; o.textContent = `event "click" #${n} → function dijalankan`; }; b.addEventListener('click', fn); return viz('Listener seperti telinga yang menunggu event. Lepas listener-nya, klik tidak lagi didengar.', b, seg([['on','Listener terpasang'],['off','removeEventListener']], 'on', v => { if (v === 'on' && !on) b.addEventListener('click', fn); if (v === 'off' && on) b.removeEventListener('click', fn); on = v === 'on'; o.textContent = on ? 'Listener dipasang lagi.' : 'Listener dilepas. Coba klik tombolnya.'; }), o); },
+ 'input.value':() => { const i = h('input', {class:'tin', placeholder:'Ketik URL lead...', 'aria-label':'input'}), o = out('inputEl.value → ""'); i.oninput = () => o.textContent = `inputEl.value → ${JSON.stringify(i.value)}`; return viz('Ketik apa saja: .value selalu berisi isi terbaru. Set ke "" untuk mengosongkan.', i, sbtn('inputEl.value = ""', () => { i.value = ''; o.textContent = 'inputEl.value → ""  (dikosongkan)'; }), o); },
+ 'forms':() => formPlay('forms'),
+ 'event.preventDefault':() => formPlay('prevent'),
+ 'formData & .get()':() => formPlay('formdata'),
+ 'radio & checkbox inputs':() => { const f = h('div', {class:'rc'}), o = out(); f.innerHTML = '<fieldset><legend>Mood (radio, name="mood")</legend><label><input type="radio" name="moodx" value="senang" checked> senang</label><label><input type="radio" name="moodx" value="capek"> capek</label><label><input type="radio" name="moodx" value="lapar"> lapar</label></fieldset><fieldset><legend>Topping (checkbox)</legend><label><input type="checkbox" value="keju"> keju</label><label><input type="checkbox" value="coklat" checked> coklat</label><label><input type="checkbox" value="kacang"> kacang</label></fieldset>'; const go = () => { const r = f.querySelector('input[type=radio]:checked'); const c = [...f.querySelectorAll('input[type=checkbox]')]; o.textContent = `radio terpilih → "${r.value}"  (cuma bisa satu)\n` + c.map(x => `${x.value}.checked → ${x.checked}`).join('\n'); }; f.onchange = go; go(); return viz('Radio dengan name sama saling mengunci: pilih satu. Checkbox bebas, cek masing-masing lewat .checked.', f, o); },
+ '\'disabled\' attribute':() => { const c = h('input', {type:'checkbox', id:'agree'}), b = h('button', {class:'btn primary', text:'Kirim', disabled:''}), o = out('btn.disabled → true'); c.onchange = () => { b.disabled = !c.checked; o.textContent = `btn.disabled → ${b.disabled}`; }; return viz('Tombol baru aktif setelah kotak dicentang.', h('label', {for:'agree', style:'display:flex;gap:8px;align-items:center'}, c, 'Saya setuju dengan syaratnya'), b, o); },
+ // Accessibility
+ 'Text contrast':contrastPlay,
+ 'Alternative text for images':altPlay,
+ 'Semantic HTML':() => { const wf = h('div', {class:'wf'}), sr = out(); const draw = v => { const sem = v === 'sem'; wf.replaceChildren(...[['header','Logo & judul'],['nav','Menu'],['main','Konten utama'],['footer','Kontak']].map(([t, d]) => h('div', {class:'wfb ' + t}, h('code', {text:sem ? `<${t}>` : '<div>'}), h('span', {text:d})))); sr.textContent = sem ? 'Screen reader menemukan landmark:\n• banner (header)\n• navigation (nav)\n• main\n• contentinfo (footer)\n→ pengguna bisa langsung lompat ke bagian mana saja' : 'Screen reader: "tidak ada landmark"\n→ pengguna harus mendengar halaman dari atas sampai bawah'; }; draw('div'); return viz('Tampilannya bisa sama persis, tapi maknanya beda bagi browser dan screen reader.', seg([['div','Semua <div>'],['sem','Semantic HTML']], 'div', draw), wf, sr); },
+ 'Font-size: rem':() => { const a = h('div', {class:'remt', text:'Judul 32px'}), b = h('div', {class:'remt', text:'Judul 2rem'}), o = out(); const draw = r => { a.style.fontSize = '32px'; b.style.fontSize = 2 * r + 'px'; o.textContent = `ukuran font browser = ${r}px\n32px  → tetap 32px (tidak peduli setelan user)\n2rem  → 2 × ${r} = ${2 * r}px`; }; draw(16); return viz('Bayangkan kamu pengguna dengan mata minus yang membesarkan font di setelan browser.', slider('font browser', 12, 28, 16, draw), a, b, o); },
+ 'Accessible links':() => { const o = out(); const draw = v => o.textContent = v === 'bad' ? 'Daftar link yang dibacakan screen reader:\n1. klik di sini\n2. klik di sini\n3. selengkapnya\n→ ke mana saja ini?' : 'Daftar link yang dibacakan screen reader:\n1. Lihat daftar harga\n2. Unduh silabus (PDF)\n3. Baca kisah alumni\n→ jelas tanpa membaca teks di sekitarnya'; draw('bad'); return viz('Pengguna screen reader sering melompat dari link ke link. Teks link harus bisa berdiri sendiri.', seg([['bad','"klik di sini"'],['good','Teks deskriptif']], 'bad', draw), o); },
+ 'Accessible form fields':() => { const b = browser('<div class="g"><label for="em">Email</label><input id="em" type="email"></div><div class="g"><input id="x" type="email" placeholder="Email"></div>', '.g{margin-bottom:12px}label{display:block;font:600 14px Fredoka;cursor:pointer}input{font:15px Nunito;border:2px solid #17171f;border-radius:6px;padding:5px 8px;width:100%}'); const o = out('Klik teks "Email" atau fokus ke kolom.'); b.root.getElementById('em').onfocus = () => o.textContent = 'Kolom 1 → screen reader: "Email, kolom teks"\nKlik label juga ikut memfokuskan kolom.'; b.root.getElementById('x').onfocus = () => o.textContent = 'Kolom 2 → screen reader: "kolom teks"\nPlaceholder hilang saat mulai mengetik: user lupa ini kolom apa.'; return viz('Kolom atas punya label (for = id). Kolom bawah cuma pakai placeholder.', b.el, o); },
+ 'Skip navigation link':() => { let step = 0; const pg = h('div', {class:'skp'}); const draw = () => { pg.replaceChildren(h('a', {class:'sk' + (step === 1 ? ' show' : ''), href:'#', text:'Langsung ke konten'}), h('div', {class:'nav'}, ...['Beranda','Kelas','Harga','Blog','Kontak'].map(t => h('span', {text:t}))), h('div', {class:'mn' + (step === 2 ? ' on' : ''), text:'<main id="main"> Konten utama'})); }; const o = out(); draw(); return viz('Pengguna keyboard menekan Tab untuk berpindah. Tanpa skip link, ia harus melewati semua menu dulu.', pg, h('div', {class:'row'}, sbtn('Tekan Tab', () => { step = 1; draw(); o.textContent = 'Tab pertama → skip link muncul (tadinya tersembunyi)'; }, 'primary'), sbtn('Tekan Enter', () => { if (step) { step = 2; draw(); o.textContent = 'Enter → fokus lompat langsung ke <main>. Hemat 5 kali Tab.'; } }), sbtn('Ulang', () => { step = 0; draw(); o.textContent = ''; })), o); },
+ // Command line
+ 'Demystifying the command line':() => term({cwd:'~', steps:[{c:'whoami', o:'budi', n:'whoami: siapa user yang sedang login.'}, {c:'date', o:'Rab 2 Des 2026 09:41:07 WIB', n:'date: tanggal dan jam sekarang.'}, {c:'echo "Halo terminal"', o:'Halo terminal', n:'Polanya selalu: perintah + argumen → Enter → baca output.'}]}),
+ 'Inspect the file tree':() => term({tree:['proyek/','  .gitignore','  images/','    logo.png','  index.html','  style.css'], steps:[{c:'ls', o:'images  index.html  style.css', n:'.gitignore tidak muncul: file yang diawali titik itu tersembunyi.'}, {c:'ls -a', o:'.  ..  .gitignore  images  index.html  style.css', hl:'.gitignore', n:'-a = all, termasuk yang tersembunyi.'}, {c:'ls -l', o:'drwxr-xr-x  3 budi  96  2 Des images\n-rw-r--r--  1 budi 1.2K 2 Des index.html\n-rw-r--r--  1 budi 640  2 Des style.css', n:'-l = long: izin, pemilik, ukuran, tanggal. d di depan = folder.'}, {c:'tree', o:'.\n├── images\n│   └── logo.png\n├── index.html\n└── style.css', hl:'logo.png', n:'tree menampilkan isi bertingkat sekaligus.'}]}),
+ 'Rules of navigation':() => term({title:'Posisi kamu', tree:['/Users/budi/','  Desktop/','  projects/','    web/','      index.html','    game/'], steps:[{c:'pwd', cwd:'~', o:'/Users/budi', hl:'/Users/budi/', n:'pwd = print working directory: aku di mana?'}, {c:'cd projects/web', cwd:'~', hl:'web/', n:'Path relatif: dihitung dari folder sekarang.'}, {c:'pwd', cwd:'~/projects/web', o:'/Users/budi/projects/web', hl:'web/'}, {c:'cd ..', cwd:'~/projects/web', hl:'projects/', n:'.. = naik satu level ke folder induk.'}, {c:'cd ~', cwd:'~/projects', hl:'/Users/budi/', n:'~ = folder home, bisa dipanggil dari mana saja.'}]}),
+ 'Create & delete files':() => term({tree:['proyek/','  style.css'], steps:[{c:'touch index.html', tree:['proyek/','  index.html','  style.css'], hl:'index.html', n:'touch membuat file kosong.'}, {c:'touch catatan.txt', tree:['proyek/','  catatan.txt','  index.html','  style.css'], hl:'catatan.txt'}, {c:'rm catatan.txt', tree:['proyek/','  index.html','  style.css'], n:'rm langsung menghapus, tidak lewat recycle bin. Hati-hati!'}]}),
+ 'Create & delete directories':() => term({tree:['proyek/','  folder-lama/','    draft.txt','  index.html'], steps:[{c:'mkdir -p src/css', tree:['proyek/','  folder-lama/','    draft.txt','  index.html','  src/','    css/'], hl:['src/','css/'], n:'-p membuat folder induk (src) sekalian.'}, {c:'rmdir folder-lama', o:'rmdir: folder-lama: Directory not empty', n:'rmdir hanya bisa menghapus folder kosong.'}, {c:'rm -r folder-lama', tree:['proyek/','  index.html','  src/','    css/'], n:'-r = recursive: hapus folder beserta seluruh isinya.'}]}),
+ 'Write to files':() => term({title:'isi catatan.txt', tree:['(file belum ada)'], steps:[{c:'echo "Halo" > catatan.txt', tree:['Halo'], hl:'Halo', n:'> membuat file (kalau belum ada) dan menulis isinya.'}, {c:'echo "Baris 2" >> catatan.txt', tree:['Halo','Baris 2'], hl:'Baris 2', n:'>> menambah di akhir, isi lama aman.'}, {c:'echo "Baru" > catatan.txt', tree:['Baru'], hl:'Baru', n:'> menimpa SEMUA isi lama. Halo dan Baris 2 hilang!'}, {c:'cat catatan.txt', o:'Baru'}]}),
+ 'Read from files':() => term({title:'log.txt', tree:['08:00 server start','08:01 GET /','08:02 GET /about','08:05 ERROR db timeout','08:06 GET /','08:09 server stop'], steps:[{c:'cat log.txt', o:'08:00 server start\n08:01 GET /\n08:02 GET /about\n08:05 ERROR db timeout\n08:06 GET /\n08:09 server stop', n:'cat mencetak semuanya. Untuk file panjang ini bikin banjir.'}, {c:'head -n 2 log.txt', o:'08:00 server start\n08:01 GET /', hl:['server start','08:01'], n:'head = bagian kepala (awal).'}, {c:'tail -n 2 log.txt', o:'08:06 GET /\n08:09 server stop', hl:['08:06','server stop'], n:'tail = bagian ekor (akhir), cocok untuk log terbaru.'}, {c:'less log.txt', o:'(tampilan yang bisa di-scroll, tekan q untuk keluar)', n:'less untuk membaca file panjang pelan-pelan.'}]}),
+ 'Options (flags)':() => term({steps:[{c:'ls', o:'images  index.html  style.css'}, {c:'ls -l -a', o:'drwxr-xr-x  .\ndrwxr-xr-x  ..\n-rw-r--r--  .gitignore\ndrwxr-xr-x  images\n-rw-r--r--  index.html\n-rw-r--r--  style.css', n:'Dua flag sekaligus: -l (long) dan -a (all).'}, {c:'ls -la', o:'(hasilnya sama persis)', n:'Flag satu huruf bisa digabung jadi satu.'}, {c:'ls --help', o:'Usage: ls [OPTION]... [FILE]...\n  -a, --all     jangan sembunyikan file berawalan .\n  -l            format panjang', n:'Lupa flag? --help atau man ls.'}]}),
+ 'Find files & directories':() => term({tree:['proyek/','  index.html','  css/','    style.css','    reset.css','  images/','    logo.png'], steps:[{c:'find . -name "*.css"', o:'./css/style.css\n./css/reset.css', hl:['style.css','reset.css'], n:'. = mulai dari folder ini. * = cocok dengan apa saja.'}, {c:'find . -type d', o:'.\n./css\n./images', hl:['css/','images/','proyek/'], n:'-type d = hanya folder (directory). -type f = hanya file.'}]}),
+ 'Kill a process':() => term({steps:[{c:'npm run dev', o:'Server jalan di http://localhost:5173\n(terminal "terkunci", menunggu...)', n:'Program ini terus berjalan.'}, {c:'^C', o:'(server berhenti)', n:'Ctrl+C menghentikan program yang sedang jalan di terminal ini.'}, {c:'ps aux | grep node', o:'budi  12345  0.3  node server.js', n:'Kalau programnya jalan di tempat lain, cari PID-nya (12345).'}, {c:'kill 12345', o:'', n:'kill mengirim sinyal berhenti ke PID itu. Masih bandel? kill -9 12345.'}]}),
+ 'Rename, move & copy':() => term({tree:['proyek/','  lama.txt','  src/','    app.js'], steps:[{c:'mv lama.txt baru.txt', tree:['proyek/','  baru.txt','  src/','    app.js'], hl:'baru.txt', n:'mv ke nama baru di folder yang sama = rename.'}, {c:'cp -r src backup', tree:['proyek/','  backup/','    app.js','  baru.txt','  src/','    app.js'], hl:'backup/', n:'cp menyalin. -r wajib untuk folder.'}, {c:'mv baru.txt src/', tree:['proyek/','  backup/','    app.js','  src/','    app.js','    baru.txt'], hl:'baru.txt', n:'mv ke folder lain = pindah.'}]}),
+ 'Search in files (grep)':() => term({steps:[{c:'grep -rn "TODO" src/', o:'src/app.js:12: // TODO: validasi email\nsrc/ui.js:40: // TODO: dark mode', n:'-r cari ke semua file di folder, -n tampilkan nomor baris.'}, {c:'grep -rni "todo" src/', o:'src/app.js:12: // TODO: validasi email\nsrc/ui.js:40: // TODO: dark mode\nsrc/ui.js:51: // todo kecil: rapikan', n:'-i abaikan huruf besar/kecil, jadi "todo" juga ketemu.'}, {c:'grep -c "TODO" src/app.js', o:'1', n:'-c hanya menghitung jumlah baris yang cocok.'}]}),
+ 'Replace content (sed)':() => term({title:'style.css', tree:['h1 { color: merah; }','p  { color: hitam; }','a  { color: merah; }'], steps:[{c:"sed 's/merah/biru/g' style.css", o:'h1 { color: biru; }\np  { color: hitam; }\na  { color: biru; }', n:'Tanpa -i hasilnya hanya ditampilkan. Lihat panel kanan: file asli belum berubah.'}, {c:"sed -i 's/merah/biru/g' style.css", tree:['h1 { color: biru; }','p  { color: hitam; }','a  { color: biru; }'], hl:'biru', n:'Dengan -i file langsung diubah. s = substitute, g = semua kemunculan. (macOS: sed -i \'\')'}]}),
+ 'Count values (wc)':() => term({title:'data.csv', tree:['nama,kota','Ani,Bandung','Budi,Medan','Citra,Bali'], steps:[{c:'wc -l data.csv', o:'4 data.csv', n:'-l = jumlah baris (lines).'}, {c:'wc -w data.csv', o:'4 data.csv', n:'-w = jumlah kata. Tidak ada spasi, jadi 1 kata per baris.'}, {c:'wc -c data.csv', o:'44 data.csv', n:'-c = jumlah karakter (bytes), termasuk karakter baris baru.'}, {c:'wc data.csv', o:'4  4  44 data.csv', n:'Tanpa flag: baris, kata, karakter sekaligus.'}]}),
+ 'Sort file contents':() => pipeline([{c:'cat nama.txt', lines:['Budi','Ani','Budi','Citra','Ani','Budi']}, {c:'sort', lines:['Ani','Ani','Budi','Budi','Budi','Citra']}, {c:'uniq -c', lines:['2 Ani','3 Budi','1 Citra']}, {c:'sort -nr', lines:['3 Budi','2 Ani','1 Citra']}], 'uniq hanya membuang duplikat yang bersebelahan, makanya harus sort dulu. sort -nr = urut angka, terbesar dulu.'),
+ 'Pipes |':() => pipeline([{c:'cat log.txt', lines:['GET /','ERROR db','GET /about','GET /','ERROR auth','GET /blog']}, {c:'grep ERROR', lines:['ERROR db','ERROR auth']}, {c:'wc -l', lines:['2']}], 'Output perintah kiri jadi input perintah kanan. Data menyusut di tiap tahap sampai tersisa jawabannya.'),
+ // Git
+ 'GitHub Desktop & repo':() => { const s = {committed:false, pushed:false}; const app = h('div', {class:'gd'}); const o = out(); const draw = () => { app.replaceChildren(h('div', {class:'gdh'}, h('span', {text:'Repository: proyek-web'}), h('span', {text:'Branch: main'})), h('div', {class:'gdb'}, h('div', {class:'gdl'}, h('small', {text:s.committed ? '0 changed files' : '2 changed files'}), ...(s.committed ? [] : [h('div', {class:'gdf', text:'M  index.html'}), h('div', {class:'gdf', text:'A  style.css'})])), h('div', {class:'gdr'}, h('input', {class:'tin', value:'Tambah navbar', 'aria-label':'Summary'}), h('div', {class:'row'}, sbtn('Commit to main', () => { s.committed = true; draw(); o.textContent = 'Commit tersimpan di laptop.'; }, s.committed ? '' : 'primary'), sbtn(s.pushed ? 'Up to date' : 'Push origin', () => { if (!s.committed) { o.textContent = 'Belum ada commit untuk dikirim.'; return; } s.pushed = true; draw(); o.textContent = 'Push selesai: perubahan ada di GitHub.'; }, s.committed && !s.pushed ? 'primary' : ''))))); }; draw(); return viz('Alur di GitHub Desktop: lihat file yang berubah → tulis ringkasan → Commit → Push. Sama dengan git add, commit, push.', app, o); },
+ 'Commit & push':() => syncPlay('push'),
+ 'Deployment':() => { const steps = ['Folder proyek','Repo GitHub','GitHub Pages / Netlify','budi.github.io/web']; let n = 0; const f = h('div', {class:'dflow'}); const draw = () => f.replaceChildren(...steps.flatMap((s, i) => [i ? h('span', {class:'farr' + (i <= n ? ' on' : ''), text:'⟶'}) : null, h('div', {class:'dst' + (i <= n ? ' on' : ''), text:s})]).filter(Boolean)); draw(); const b = sbtn('Langkah berikutnya', () => { n = Math.min(3, n + 1); draw(); b.disabled = n >= 3; }, 'primary'); return viz('Kode di laptop → push ke GitHub → layanan hosting membangun situsnya → kamu dapat link untuk dibagikan.', f, h('div', {class:'row'}, b, sbtn('Ulang', () => { n = 0; draw(); b.disabled = false; }))); },
+ 'Issues':() => { let open = true; const c = h('div', {class:'issue'}); const draw = () => c.replaceChildren(h('div', {class:'ish'}, h('span', {class:'ist ' + (open ? 'op' : 'cl'), text:open ? 'Open' : 'Closed'}), h('b', {text:'Tombol Daftar tidak bisa diklik di HP #12'})), h('div', {class:'row'}, h('span', {class:'lab bug', text:'bug'}), h('span', {class:'lab', text:'mobile'})), h('p', {text:open ? 'Langkah: buka di HP, tekan Daftar, tidak terjadi apa-apa.' : 'Ditutup otomatis oleh PR #13: "Fixes #12".'})); draw(); return viz('Issue = kartu tugas atau laporan bug. Tulis "Fixes #12" di pull request, issue tertutup otomatis saat PR di-merge.', c, sbtn('Merge PR "Fixes #12"', () => { open = !open; draw(); }, 'primary')); },
+ 'Branch':() => gitGraph(['main','fitur-login'], [{l:0, t:'init'}, {l:0, t:'navbar'}, {l:1, t:'form', p:[1]}, {l:1, t:'validasi'}, {l:0, t:'fix typo'}], ['Semua kerja dimulai di main.', 'Commit kedua di main.', 'git switch -c fitur-login: cabang baru bercabang dari commit "navbar".', 'Commit di branch fitur tidak menyentuh main sama sekali.', 'Main tetap bisa jalan sendiri. Dua jalur paralel, aman.']),
+ 'Pull request':() => gitGraph(['main','fitur-login'], [{l:0, t:'init'}, {l:1, t:'form', p:[0]}, {l:1, t:'validasi'}, {l:1, t:'review ✓'}, {l:0, t:'merge PR', p:[0, 3]}], ['Mulai dari main.', 'Kerja di branch fitur-login, lalu push.', 'Buka pull request: "tolong gabungkan fitur-login ke main".', 'Rekan tim me-review, kasih komentar, kamu perbaiki, lalu approve.', 'Merge: semua commit fitur masuk ke main lewat merge commit.']),
+ 'Merge conflicts':() => { const f = h('div', {class:'conf'}), o = out(); const draw = r => { if (!r) { f.replaceChildren(h('div', {class:'cf a', text:'<<<<<<< HEAD\ncolor: red;'}), h('div', {class:'cf sep', text:'======='}), h('div', {class:'cf b', text:'color: blue;\n>>>>>>> fitur'})); o.textContent = 'CONFLICT: dua branch mengubah baris yang sama.'; return; } f.replaceChildren(h('div', {class:'cf ok', text:r})); o.textContent = 'Tanda konflik dihapus.\n$ git add style.css\n$ git commit -m "Selesaikan konflik"'; }; draw(); return viz('Git tidak tahu mana yang benar, jadi kamu yang memutuskan.', f, h('div', {class:'row'}, sbtn('Pakai HEAD (red)', () => draw('color: red;')), sbtn('Pakai fitur (blue)', () => draw('color: blue;')), sbtn('Gabung manual', () => draw('color: purple; /* hasil diskusi */')), sbtn('Ulang', () => draw())), o); },
+ 'Pulling':() => syncPlay('pull'),
+ 'SSH/GPG keys':() => { const o = out(); const f = h('div', {class:'keys'}, h('div', {class:'kcol'}, h('small', {text:'Laptop kamu'}), h('div', {class:'kk priv', text:'Kunci privat\nid_ed25519'}), h('p', {text:'Rahasia. Jangan pernah dibagikan.'})), h('div', {class:'farr', text:'⟷'}), h('div', {class:'kcol'}, h('small', {text:'GitHub'}), h('div', {class:'kk pub', text:'Gembok publik\nid_ed25519.pub'}), h('p', {text:'Ditempel di Settings > SSH keys.'}))); return viz('Gembok (publik) dipasang di GitHub, kuncinya (privat) tetap di laptop. Hanya kunci yang cocok yang bisa membuka.', f, sbtn('git push', () => o.textContent = '$ git push\nGitHub: "buktikan kamu pemilik gembok ini"\nLaptop: menjawab dengan kunci privat\n→ cocok ✓ push diterima tanpa password', 'primary'), o); },
+ 'Frequent contributions':() => { const g = h('div', {class:'contrib'}); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; const L = ['#ebedf0','#9be9a8','#40c463','#30a14e','#216e39']; for (let i = 0; i < 7 * 18; i++) { let v = rnd() < .45 ? 0 : Math.ceil(rnd() * 3); const c = h('button', {'aria-label':'hari ' + (i + 1), style:`background:${L[v]}`}); c.onclick = () => { v = Math.min(4, v + 1); c.style.background = L[v]; }; g.append(c); } return viz('Grafik kontribusi GitHub: satu kotak = satu hari. Klik kotak untuk menambah commit. Rutin sedikit-sedikit lebih bagus daripada sekali banyak.', h('div', {class:'scroll'}, g)); }
+};
+function makeViz(n){
+  try { const f = VIZ[n.name]; if (f) return f(); } catch (e) { console.error(e); }
+  return viz('Contoh singkat:', codeBlock(n.code));
+}
+
 function openLeaf(n, quiz){
   let changed = false;
   if (!n.parent.parent.open) { n.parent.parent.open = true; changed = true; }
@@ -661,16 +1369,17 @@ function renderPanel(n, quiz, keepScroll){
   const statusRow = h('div', {class:'status', role:'group', 'aria-label':'Seberapa nempel?'},
     ['Belum ingat','Masih ragu','Udah nempel'].map((t, i) => h('button', {'data-s':i, 'aria-pressed':String(st(n) === i), text:t, onclick:() => setStatus(n, i)})));
   const kilatBody = [h('p', {text:n.def}), codeBlock(n.code)];
+  const ill = makeViz(n);
   let kilat;
   if (quiz) {
     const box = h('div');
     const cover = h('div', {class:'cover'},
       h('p', {text:`Kuis: jelaskan "${n.name}" dengan kata-katamu sendiri. Apa itu, kapan dipakai, dan bagaimana contoh kodenya?`}),
       h('p', {class:'muted', text:'Ucapkan atau tulis di kertas dulu, baru intip.'}),
-      h('button', {class:'btn primary', text:'Intip jawabannya', onclick:() => box.replaceChildren(...kilatBody)}));
+      h('button', {class:'btn primary', text:'Intip jawabannya', onclick:() => box.replaceChildren(h('h3', {text:'Ilustrasi'}), ill, h('h3', {text:'Ringkasan kilat', style:'margin-top:14px'}), ...kilatBody)}));
     box.append(cover);
-    kilat = h('section', {style:'border-top:0;margin-top:14px;padding-top:0'}, h('h3', {text:'Ringkasan kilat'}), box);
-  } else kilat = h('section', {style:'border-top:0;margin-top:14px;padding-top:0'}, h('h3', {text:'Ringkasan kilat'}), ...kilatBody);
+    kilat = h('section', {style:'border-top:0;margin-top:14px;padding-top:0'}, h('h3', {text:'Ilustrasi & ringkasan'}), box);
+  } else kilat = [h('section', {style:'border-top:0;margin-top:14px;padding-top:0'}, h('h3', {text:'Ilustrasi'}), ill), h('section', null, h('h3', {text:'Ringkasan kilat'}), ...kilatBody)];
 
   const cardBox = h('div', {id:'cardBox'});
   const ai = h('section', null, h('h3', {text:'Kartu recall + challenge'}));
@@ -692,7 +1401,7 @@ function renderPanel(n, quiz, keepScroll){
   const nav = h('div', {class:'pnav'},
     quiz ? h('button', {class:'btn', text:'Kuis lagi', onclick:randomQuiz}) : h('button', {class:'btn', text:'← Sebelumnya', disabled:i === 0 ? '' : null, onclick:() => openLeaf(leaves[i - 1])}),
     h('button', {class:'btn', text:'Berikutnya →', disabled:i === leaves.length - 1 ? '' : null, onclick:() => openLeaf(leaves[i + 1])}));
-  pbody.replaceChildren(h('h2', {text:n.name}), statusRow, kilat, ai, chat, nav);
+  pbody.replaceChildren(h('h2', {text:n.name}), statusRow, ...[].concat(kilat), ai, chat, nav);
   pbody.scrollTop = keepScroll ? top : 0;
 }
 function setStatus(n, s){
