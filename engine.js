@@ -101,6 +101,8 @@ function buildDoc(files, key = 'x'){
     blobs[key].push(u); urls[name] = u; fm[u] = name; return u;
   };
   Object.keys(files).filter(n => n.endsWith('.js')).forEach(n => jsUrl(n));
+  // Font Awesome versi CSS dari CDN diganti versi JS-nya (SVG), agar ikon tetap tampil di pratinjau.
+  html = html.replace(/<link\b[^>]*href=["'](https:\/\/(?:cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/[\d.]+|cdn\.jsdelivr\.net\/npm\/@fortawesome\/fontawesome-free@[\d.]+))\/css\/(?:all|fontawesome)(?:\.min)?\.css["'][^>]*>/gi, (m, base) => `<script>window.FontAwesomeConfig={autoReplaceSvg:'nest'}<\/script><script src="${base}/js/all.min.js"><\/script>`);
   html = html.replace(/<link\b[^>]*href=["']\.?\/?([\w.\/-]+\.css)["'][^>]*>/g, (m, f) => files[f] != null ? `<style>\n${swapAssets(files[f])}</style>` : m);
   html = html.replace(/(<script\b[^>]*\bsrc=["'])\.?\/?([\w.\/-]+\.js)(["'])/g, (m, a, f, b) => urls[f] ? a + urls[f] + b : m);
   html = html.replace(/(<script\b(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(<\/script>)/gi, (m, a, b, c) => a + guard(b) + c);
@@ -237,79 +239,440 @@ function hlSH(src){
 const HL = {html:hlHTML, css:hlCSS, js:hlJS, sh:hlSH};
 E.hl = (lang, s) => (HL[lang] || esc)(s);
 const langOf = n => /\.html?$/.test(n) ? 'html' : /\.css$/.test(n) ? 'css' : /\.js$/.test(n) ? 'js' : 'sh';
-const ICON = {html:['<>', 'ih'], css:['#', 'ic'], js:['JS', 'ij'], sh:['$', 'is']};
+const ICON = {html:['<>', 'ih'], css:['#', 'ic'], js:['JS', 'ij'], sh:['$', 'is'], img:['▣', 'ii']};
 const LANGNAME = {html:'HTML', css:'CSS', js:'JavaScript', sh:'Shell Script'};
 const CMT = {html:['<!-- ', ' -->'], css:['/* ', ' */'], js:['// ', ''], sh:['# ', '']};
 
-function pane(name, value, opts, onChange, onCaret){
+// ---------- Saran kode (IntelliSense + Emmet sederhana) ----------
+const VOID = new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
+const TAGS = 'a abbr article aside audio b blockquote body br button canvas code dd details div dl dt em fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hr html i iframe img input label legend li link main meta nav ol option p pre script section select small source span strong style summary table tbody td textarea th thead title tr ul video'.split(' ');
+const EMMET = {
+  '!':'<!DOCTYPE html>\n<html lang="id">\n<head>\n\t<meta charset="UTF-8">\n\t<meta name="viewport" content="width=device-width, initial-scale=1.0">\n\t<title>${Dokumen}</title>\n</head>\n<body>\n\t\n</body>\n</html>',
+  a:'<a href="$0"></a>', img:'<img src="$0" alt="">', link:'<link rel="stylesheet" href="$0">', input:'<input type="$0">',
+  script:'<script src="$0"></script>', label:'<label for="$0"></label>', textarea:'<textarea name="$0" rows="4"></textarea>',
+  form:'<form action="$0"></form>', button:'<button>$0</button>', select:'<select name="$0"></select>', option:'<option value="$0"></option>',
+  meta:'<meta $0>', br:'<br>$0', hr:'<hr>$0', i:'<i class="$0"></i>'
+};
+const emmetOf = ab => {
+  if (EMMET[ab]) return EMMET[ab];
+  const m = ab.match(/^([a-z][a-z0-9]*)?((?:[.#][\w-]+)+)$/);
+  if (m) {
+    const tag = m[1] || 'div', cls = [...m[2].matchAll(/\.([\w-]+)/g)].map(x => x[1]), id = (m[2].match(/#([\w-]+)/) || [])[1];
+    const at = (id ? ` id="${id}"` : '') + (cls.length ? ` class="${cls.join(' ')}"` : '');
+    return VOID.has(tag) ? `<${tag}${at}>$0` : `<${tag}${at}>$0</${tag}>`;
+  }
+  return VOID.has(ab) ? `<${ab}>$0` : `<${ab}>$0</${ab}>`;
+};
+const ATTRS = 'class id href src alt type name value placeholder rows cols for rel style title target lang charset content action method maxlength min max step width height aria-label tabindex autocomplete onclick'.split(' ');
+const BOOLA = 'disabled checked required readonly autofocus selected multiple hidden defer'.split(' ');
+const AVALS = {type:'text email password number checkbox radio submit button reset range date tel search file color'.split(' '), rel:['stylesheet', 'icon', 'noopener'], target:['_blank', '_self'], method:['get', 'post'], lang:['id', 'en'], autocomplete:['on', 'off', 'name', 'email'], charset:['UTF-8']};
+const CCOL = 'white black red blue green orange gray transparent currentColor #ffffff #000000 #2b6cff'.split(' ');
+const SIZES = '0 8px 16px 24px 1rem 2rem 50% 100% auto'.split(' ');
+const CSSP = {
+  display:'block inline inline-block flex inline-flex grid none', position:'static relative absolute fixed sticky',
+  'justify-content':'flex-start center flex-end space-between space-around space-evenly', 'align-items':'stretch flex-start center flex-end baseline',
+  'align-self':'auto flex-start center flex-end stretch', 'flex-direction':'row column row-reverse column-reverse', 'flex-wrap':'nowrap wrap',
+  flex:'1 auto none', 'flex-grow':'0 1', gap:'8px 12px 16px 1rem', 'grid-template-columns':'repeat(3,_1fr) 1fr_1fr repeat(auto-fit,_minmax(200px,_1fr))',
+  'text-align':'left center right justify', 'font-weight':'normal bold 400 500 600 700', 'font-style':'normal italic',
+  'font-size':'1rem 1.25rem 1.5rem 2rem 14px 16px 18px', 'font-family':'Arial,_sans-serif system-ui,_sans-serif Georgia,_serif monospace',
+  'line-height':'1.2 1.5 1.6 normal', 'letter-spacing':'0.5px 1px normal', 'text-decoration':'none underline line-through',
+  'text-transform':'uppercase lowercase capitalize none', color:CCOL.join(' '), background:CCOL.join(' '), 'background-color':CCOL.join(' '),
+  'background-image':'url() linear-gradient()', 'background-size':'cover contain', 'background-position':'center',
+  width:SIZES.join(' '), height:SIZES.join(' '), 'max-width':'100% 600px 960px none', 'min-height':'100vh 200px', 'aspect-ratio':'1_/_1 16_/_9',
+  margin:'0 auto 0_auto 8px 16px', 'margin-top':'0 8px 16px auto', 'margin-bottom':'0 8px 16px auto', 'margin-left':'0 auto', 'margin-right':'0 auto',
+  padding:'0 8px 16px 8px_16px', 'padding-top':'0 8px 16px', 'padding-bottom':'0 8px 16px', 'padding-left':'0 8px 16px', 'padding-right':'0 8px 16px',
+  border:'none 1px_solid_#ccc 2px_solid_black', 'border-radius':'4px 8px 12px 50% 999px', 'border-bottom':'1px_solid_#eee', 'box-shadow':'none 0_4px_12px_rgba(0,_0,_0,_0.1)',
+  'box-sizing':'border-box content-box', overflow:'visible hidden auto scroll', 'object-fit':'cover contain fill', 'white-space':'normal nowrap pre pre-wrap',
+  cursor:'pointer default not-allowed text wait', resize:'none both horizontal vertical block inline', outline:'none 2px_solid_#2b6cff', 'outline-offset':'2px',
+  opacity:'0 0.5 1', visibility:'visible hidden', 'z-index':'1 10 100', top:'0 50%', right:'0', bottom:'0', left:'0 50% -9999px', inset:'0',
+  transform:'translateX(-50%) translate(-50%,_-50%) scale(1.1) rotate(45deg)', transition:'all_0.3s background_0.2s none', 'list-style':'none disc',
+  'vertical-align':'middle top baseline', float:'none left right', content:'""', 'user-select':'none', 'pointer-events':'none auto', accent:'', 'accent-color':CCOL.join(' ')
+};
+const PSEUDO = 'hover focus active focus-visible first-child last-child nth-child() checked disabled placeholder-shown :placeholder :before :after'.split(' ');
+const JSKW = 'const let var function return if else for of in while break continue true false null undefined new class import export default from async await try catch typeof this'.split(' ');
+const JSGLOB = {document:'object', console:'object', window:'object', Math:'object', JSON:'object', localStorage:'object', Number:'function', String:'function', Array:'object', Object:'object', parseInt:'function', parseFloat:'function', setTimeout:'function', setInterval:'function', clearTimeout:'function', alert:'function', prompt:'function', confirm:'function', fetch:'function', FormData:'class', Date:'class'};
+const MEMBERS = {
+  document:'getElementById getElementsByClassName querySelector querySelectorAll createElement addEventListener body title head documentElement',
+  console:'log error warn info table clear', Math:'random floor ceil round max min abs pow sqrt trunc PI',
+  JSON:'parse stringify', localStorage:'getItem setItem removeItem clear', sessionStorage:'getItem setItem removeItem clear',
+  classList:'add remove toggle contains replace', style:'color backgroundColor display width height fontSize fontWeight margin padding border borderRadius opacity transform',
+  Number:'isNaN isInteger parseFloat', Array:'isArray from', Object:'keys values entries assign', window:'addEventListener innerWidth location scrollY',
+  event:'preventDefault target key type currentTarget', e:'preventDefault target key type currentTarget', target:'value checked id textContent classList dataset',
+  _:'length push pop shift unshift includes indexOf filter forEach map find some every reduce join slice splice sort reverse concat toLowerCase toUpperCase trim split replace replaceAll startsWith endsWith toFixed toString textContent innerText innerHTML value style classList checked disabled addEventListener appendChild append remove querySelector querySelectorAll setAttribute getAttribute children parentElement closest focus dataset src href id className reset requestSubmit get'
+};
+const METHODS = new Set('getElementById getElementsByClassName querySelector querySelectorAll createElement addEventListener removeEventListener log error warn info table clear random floor ceil round max min abs pow sqrt trunc parse stringify getItem setItem removeItem add remove toggle contains replace replaceAll isNaN isInteger parseFloat isArray from keys values entries assign preventDefault push pop shift unshift includes indexOf filter forEach map find some every reduce join slice splice sort reverse concat toLowerCase toUpperCase trim split startsWith endsWith toFixed toString appendChild append setAttribute getAttribute closest focus reset requestSubmit get'.split(' '));
+const JSSNIP = [
+  ['log', 'console.log($0);', 'Log ke konsol'],
+  ['for', 'for (let ${i} = 0; i < array.length; i++) {\n\t\n}', 'Perulangan for'],
+  ['forof', 'for (const ${item} of array) {\n\t\n}', 'Perulangan for...of'],
+  ['foreach', '${array}.forEach((item) => {\n\t\n});', 'Perulangan forEach'],
+  ['if', 'if (${kondisi}) {\n\t\n}', 'Pernyataan if'],
+  ['ifelse', 'if (${kondisi}) {\n\t\n} else {\n\t\n}', 'Pernyataan if/else'],
+  ['function', 'function ${nama}() {\n\t\n}', 'Deklarasi fungsi'],
+  ['settimeout', 'setTimeout(() => {\n\t$0\n}, 1000);', 'Jalankan setelah jeda'],
+  ['addeventlistener', 'addEventListener("${click}", function (event) {\n\t\n});', 'Pasang event listener']
+];
+const EVENTS = 'click input change submit keydown keyup dblclick mouseover mouseout focus blur scroll load DOMContentLoaded'.split(' ');
+const SHCMD = {ls:'daftar isi folder', cd:'pindah folder', pwd:'folder aktif', mkdir:'buat folder', rmdir:'hapus folder kosong', touch:'buat berkas kosong', rm:'hapus berkas', echo:'cetak teks', cat:'tampilkan isi berkas', less:'baca berkas panjang', head:'baris awal', tail:'baris akhir', mv:'pindah/ganti nama', cp:'salin', find:'cari berkas', grep:'cari teks', sed:'ganti teks', wc:'hitung baris/kata', sort:'urutkan', uniq:'buang duplikat', ps:'daftar proses', kill:'hentikan proses', tree:'struktur folder', whoami:'nama pengguna', date:'tanggal', clear:'bersihkan layar', man:'manual', git:'Git', gh:'GitHub CLI', ssh:'koneksi SSH', 'ssh-keygen':'buat kunci SSH', npm:'paket Node'};
+const SHSUB = {git:'init clone status add commit log branch switch checkout merge pull push remote fetch diff config', gh:'issue pr ssh-key', 'gh issue':'create list close view', 'gh pr':'create list merge view', 'gh ssh-key':'add'};
+
+const uniqBy = a => { const s = new Set(); return a.filter(x => !s.has(x.label) && s.add(x.label)); };
+const it = (label, kind, detail, insert, extra) => ({label, kind, detail, insert:insert ?? label, ...extra});
+
+function suggest(lang, text, pos, all, forced){
+  const before = text.slice(0, pos), line = before.slice(before.lastIndexOf('\n') + 1);
+  const wordM = line.match(/[\w$-]*$/), word = wordM[0], from = pos - word.length;
+  const html = Object.entries(all).filter(([n]) => /\.html$/.test(n)).map(x => x[1]).join('\n');
+  const css = Object.entries(all).filter(([n]) => /\.css$/.test(n)).map(x => x[1]).join('\n') + '\n' + (html.match(/<style[\s\S]*?<\/style>/gi) || []).join('\n');
+  const ids = [...new Set([...html.matchAll(/\sid\s*=\s*["']([^"']+)["']/g)].map(m => m[1]))];
+  const classes = [...new Set([...[...html.matchAll(/\sclass\s*=\s*["']([^"']+)["']/g)].flatMap(m => m[1].split(/\s+/)), ...[...css.matchAll(/\.([a-zA-Z_][\w-]*)/g)].map(m => m[1])].filter(Boolean))];
+  const R = (items, f = from) => ({items:uniqBy(items), from:f, word:text.slice(f, pos)});
+
+  if (lang === 'html') {
+    const lt = before.lastIndexOf('<'), gt = before.lastIndexOf('>');
+    if (lt > gt) {
+      const inTag = before.slice(lt);
+      let m;
+      if ((m = inTag.match(/^<\/?([\w-]*)$/))) return R(TAGS.map(t => it(t, 'tag', 'elemen HTML')));
+      if ((m = inTag.match(/\s([\w-]+)\s*=\s*["']([^"']*)$/))) {
+        const a = m[1].toLowerCase(), cur = m[2], vf = pos - (cur.match(/[\w#.\/-]*$/)[0].length);
+        if (a === 'class') return R(classes.map(c => it(c, 'class', 'kelas di CSS/HTML')), pos - cur.match(/[\w-]*$/)[0].length);
+        if (a === 'for' || a === 'aria-labelledby') return R(ids.map(c => it(c, 'id', 'id di HTML')), pos - cur.match(/[\w-]*$/)[0].length);
+        if (a === 'href' || a === 'src') return R(Object.keys(all).filter(n => n !== 'index.html').concat(Object.keys(ASSETS)).map(f => it(f, 'file', 'berkas proyek')), vf);
+        return R((AVALS[a] || []).map(v => it(v, 'value', a)), vf);
+      }
+      if (/^<[a-zA-Z][\w-]*\s(?:[^"'<>]|"[^"]*"|'[^']*')*$/.test(inTag)) return R([...ATTRS.map(a => it(a, 'attr', 'atribut', a + '="$0"', {re:true})), ...BOOLA.map(a => it(a, 'attr', 'atribut boolean'))]);
+      return null;
+    }
+    const ab = line.match(/[\w.#!-]*$/)[0];
+    if (!ab) return null;
+    const items = TAGS.filter(t => t.startsWith(ab.toLowerCase())).map(t => it(t, 'emmet', 'Emmet', emmetOf(t)));
+    if (ab === '!') items.unshift(it('!', 'emmet', 'Kerangka HTML5', EMMET['!']));
+    if (/[.#]/.test(ab) && /^([a-z][a-z0-9]*)?((?:[.#][\w-]+)+)$/.test(ab)) items.unshift(it(ab, 'emmet', 'Emmet', emmetOf(ab)));
+    return R(items, pos - ab.length);
+  }
+
+  if (lang === 'css') {
+    const ob = before.lastIndexOf('{'), cb = before.lastIndexOf('}');
+    if (ob > cb) {
+      const decl = before.slice(Math.max(ob, before.lastIndexOf(';')) + 1);
+      const c = decl.indexOf(':');
+      if (c >= 0) {
+        const prop = decl.slice(0, c).trim(), vals = (CSSP[prop] || '').split(' ').filter(Boolean).map(v => v.replace(/_/g, ' '));
+        const vw = decl.slice(c + 1).match(/[\w#.%()-]*$/)[0];
+        return R([...vals, 'inherit', 'initial'].map(v => it(v, 'value', prop)), pos - vw.length);
+      }
+      return R(Object.keys(CSSP).filter(p => p !== 'accent').map(p => it(p, 'prop', 'properti CSS', p + ': $0;', {re:true})));
+    }
+    const sw = line.match(/[\w.#:-]*$/)[0];
+    if (sw.includes(':')) { const k = sw.lastIndexOf(':'); return R(PSEUDO.map(p => it(p, 'value', 'pseudo-class')), pos - (sw.length - k - 1)); }
+    return R([...classes.map(c => it('.' + c, 'class', 'kelas di HTML')), ...ids.map(i => it('#' + i, 'id', 'id di HTML')), ...TAGS.map(t => it(t, 'tag', 'selektor elemen'))], pos - sw.length);
+  }
+
+  if (lang === 'js') {
+    let m;
+    if ((m = line.match(/(getElementById|getElementsByClassName|querySelector(?:All)?|classList\.(?:add|remove|toggle|contains)|addEventListener)\(\s*(["'`])([^"'`]*)$/))) {
+      const fn = m[1], cur = m[3];
+      if (fn === 'getElementById') return R(ids.map(i => it(i, 'id', 'id di HTML')), pos - cur.length);
+      if (fn === 'getElementsByClassName' || fn.startsWith('classList')) return R(classes.map(c => it(c, 'class', 'kelas')), pos - cur.length);
+      if (fn === 'addEventListener') return R(EVENTS.map(e => it(e, 'value', 'event')), pos - cur.length);
+      const sw = cur.match(/[\w.#-]*$/)[0];
+      return R([...ids.map(i => it('#' + i, 'id', 'id')), ...classes.map(c => it('.' + c, 'class', 'kelas')), ...TAGS.map(t => it(t, 'tag', 'elemen'))], pos - sw.length);
+    }
+    const q = (line.match(/(?<!\\)["'`]/g) || []).length;
+    if (q % 2) return null;
+    const jw = line.match(/[\w$]*$/)[0], jf = pos - jw.length;
+    const pre = line.slice(0, line.length - jw.length);
+    if (/\.\s*$/.test(pre)) {
+      if (/\d\.\s*$/.test(pre) && !/[\w$]\d*\.\s*$/.test(pre.replace(/\b\d+\.$/, ''))) return null;
+      const obj = (pre.match(/([\w$]+)\s*\.\s*$/) || [])[1] || '_';
+      const list = (MEMBERS[obj] || (/style$/.test(obj) ? MEMBERS.style : /classList$/.test(obj) ? MEMBERS.classList : MEMBERS._)).split(' ');
+      return R(list.map(n => it(n, METHODS.has(n) ? 'method' : 'prop', MEMBERS[obj] ? obj : '')), jf);
+    }
+    if (!jw && !forced) return null;
+    const src = Object.entries(all).filter(([n]) => /\.js$/.test(n)).map(x => x[1]).join('\n');
+    const decl = [...new Set([...src.matchAll(/\b(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)/g)].map(x => x[1]))];
+    const words = [...new Set(src.match(/\b[A-Za-z_$][\w$]{3,}\b/g) || [])].filter(w => w !== jw && !decl.includes(w) && !JSKW.includes(w));
+    return R([
+      ...JSSNIP.map(([l, s, d]) => it(l, 'snippet', d, s)),
+      ...decl.filter(d => d !== jw).map(d => it(d, 'var', 'variabel')),
+      ...Object.entries(JSGLOB).map(([g, k]) => it(g, k === 'function' ? 'method' : k === 'class' ? 'class' : 'var', g)),
+      ...JSKW.map(k => it(k, 'kw', 'kata kunci')),
+      ...words.map(w => it(w, 'text', ''))
+    ], jf);
+  }
+
+  if (lang === 'sh') {
+    if (/^\s*#/.test(line)) return null;
+    const seg = line.split(/\||&&|;/).pop().replace(/^\s+/, '');
+    const parts = seg.split(/\s+/);
+    if (parts.length === 1) return R(Object.entries(SHCMD).map(([c, d]) => it(c, 'method', d)));
+    const key = parts.slice(0, -1).join(' ');
+    if (SHSUB[key]) return R(SHSUB[key].split(' ').map(s => it(s, 'method', key)));
+    return null;
+  }
+  return null;
+}
+
+const KICON = {tag:['<>', '#e8833a'], emmet:['⚡', '#f5de19'], attr:['@', '#9cdcfe'], value:['◇', '#4fc1ff'], class:['.', '#ee9d28'], id:['#', '#ee9d28'], file:['▤', '#c5c5c5'], prop:['◆', '#75beff'], method:['ƒ', '#b180d7'], var:['𝑥', '#75beff'], kw:['▢', '#c5c5c5'], snippet:['▭', '#c5c5c5'], text:['abc', '#8b8b8b'], object:['{}', '#ee9d28']};
+
+function pane(name, value, opts, cb){
   const lang = langOf(name);
-  const ta = el('textarea', {spellcheck:'false', autocapitalize:'off', autocomplete:'off', autocorrect:'off', wrap:'off', 'aria-label':'Kode ' + name});
+  const ta = el('textarea', {spellcheck:'false', autocapitalize:'off', autocomplete:'off', autocorrect:'off', wrap:'off', 'aria-label':'Kode ' + name, 'aria-autocomplete':'list'});
   if (opts.editable === false) ta.readOnly = true;
   const pre = el('pre', {class:'vhl', 'aria-hidden':'true'});
   const gut = el('div', {class:'vgut', 'aria-hidden':'true'});
   const cur = el('div', {class:'vcur', 'aria-hidden':'true', hidden:''});
-  const body = el('div', {class:'vbody'}, gut, el('div', {class:'vcode'}, cur, pre, ta));
-  const tab = el('div', {class:'vtab'}, el('span', {class:'vico ' + ICON[lang][1], text:ICON[lang][0]}), el('span', {text:name}), el('span', {class:'vdirty', text:'●', hidden:''}));
-  const box = el('div', {class:'vpane'}, tab, body);
+  const meas = el('span', {class:'vmeas', 'aria-hidden':'true', text:'0'.repeat(40)});
+  const pop = el('div', {class:'vsug', role:'listbox', hidden:'', 'aria-label':'Saran kode'});
+  const code = el('div', {class:'vcode'}, cur, pre, ta, meas, pop);
+  const body = el('div', {class:'vbody'}, gut, code);
+  const head = el('div', {class:'vph'}, el('span', {class:'vico ' + ICON[lang][1], text:ICON[lang][0]}), el('span', {text:name}));
+  const box = el('div', {class:'vpane', 'data-file':name}, head, body);
   let initial = value;
   const paint = () => {
     const v = ta.value;
     pre.innerHTML = E.hl(lang, v) + (v.endsWith('\n') || !v ? ' ' : '');
     const n = v.split('\n').length;
     gut.textContent = Array.from({length:n}, (_, i) => i + 1).join('\n');
-    tab.querySelector('.vdirty').hidden = v === initial;
   };
   const caret = () => {
     const before = ta.value.slice(0, ta.selectionStart).split('\n');
     cur.style.top = (10 + (before.length - 1) * 20) + 'px';
     cur.hidden = document.activeElement !== ta;
-    onCaret && onCaret(name, lang, before.length, before[before.length - 1].length + 1);
+    if (document.activeElement === ta) {
+      cb.caret(name, lang, before.length, before[before.length - 1].length + 1);
+      const y = 10 + (before.length - 1) * 20;
+      if (y < body.scrollTop) body.scrollTop = y - 10;
+      else if (y + 34 > body.scrollTop + body.clientHeight) body.scrollTop = y + 34 - body.clientHeight;
+      const cw = meas.getBoundingClientRect().width / 40 || 7.8, x = 4 + before[before.length - 1].replace(/\t/g, '  ').length * cw, vis = body.clientWidth - gut.offsetWidth;
+      if (x < body.scrollLeft + 10) body.scrollLeft = Math.max(0, x - 40);
+      else if (x > body.scrollLeft + vis - 20) body.scrollLeft = x - vis + 60;
+    }
   };
   ta.value = value; paint();
   const insert = text => { if (!document.execCommand('insertText', false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } };
   const lineRange = () => { const v = ta.value; const s = v.lastIndexOf('\n', ta.selectionStart - 1) + 1; let e = v.indexOf('\n', ta.selectionEnd - (ta.selectionEnd > ta.selectionStart && v[ta.selectionEnd - 1] === '\n' ? 1 : 0)); if (e < 0) e = v.length; return [s, e]; };
   const editLines = fn => { const [s, e] = lineRange(); const old = ta.value.slice(s, e); const nw = fn(old.split('\n')).join('\n'); ta.setSelectionRange(s, e); insert(nw); ta.setSelectionRange(s, s + nw.length); };
+
+  // ---- popup saran ----
+  let sug = null, sel = 0;
+  const close = () => { sug = null; pop.hidden = true; ta.removeAttribute('aria-activedescendant'); };
+  const rank = (items, w) => {
+    const lw = w.toLowerCase();
+    if (!lw) return items.slice(0, 60);
+    const pre1 = [], cont = [], fuzzy = [];
+    items.forEach(x => { const l = x.label.toLowerCase(); if (l.startsWith(lw)) pre1.push(x); else if (l.includes(lw)) cont.push(x); else { let i = 0; for (const ch of l) if (ch === lw[i]) i++; if (i === lw.length && lw.length > 1) fuzzy.push(x); } });
+    return [...pre1, ...cont, ...fuzzy].slice(0, 60);
+  };
+  const render = () => {
+    pop.replaceChildren(...sug.list.map((x, i) => {
+      const [g, c] = KICON[x.kind] || KICON.text, w = sug.word, l = x.label, k = w && l.toLowerCase().startsWith(w.toLowerCase()) ? w.length : 0;
+      return el('div', {class:'vsi' + (i === sel ? ' on' : ''), role:'option', id:`${box.dataset.uid}-s${i}`, 'aria-selected':String(i === sel), onmousedown:e => { e.preventDefault(); sel = i; accept(); }},
+        el('span', {class:'vsk', style:`color:${c}`, text:g}), el('span', {class:'vsl'}, el('b', {text:l.slice(0, k)}), l.slice(k)), el('span', {class:'vsd', text:i === sel ? x.detail || '' : ''}));
+    }));
+    ta.setAttribute('aria-activedescendant', `${box.dataset.uid}-s${sel}`);
+    const on = pop.children[sel]; if (on) { const t = on.offsetTop, b = t + on.offsetHeight; if (t < pop.scrollTop) pop.scrollTop = t; else if (b > pop.scrollTop + pop.clientHeight) pop.scrollTop = b - pop.clientHeight; }
+  };
+  const place = () => {
+    const before = ta.value.slice(0, sug.from), lines = before.split('\n'), col = lines[lines.length - 1].replace(/\t/g, '  ').length;
+    const cw = meas.getBoundingClientRect().width / 40 || 7.8, ln = lines.length;
+    pop.hidden = false;
+    const ph = pop.offsetHeight, below = 10 + ln * 20 + 2;
+    const top = below + ph > body.scrollTop + body.clientHeight && 10 + (ln - 1) * 20 - ph > body.scrollTop ? 10 + (ln - 1) * 20 - ph - 2 : below;
+    const maxL = body.scrollLeft + body.clientWidth - gut.offsetWidth - pop.offsetWidth - 6;
+    pop.style.top = top + 'px'; pop.style.left = Math.max(0, Math.min(4 + col * cw - 34, maxL)) + 'px';
+  };
+  const open = forced => {
+    if (ta.readOnly) return;
+    const r = suggest(lang, ta.value, ta.selectionStart, cb.all(), forced);
+    if (!r) return close();
+    const list = rank(r.items, r.word);
+    if (!list.length || (list.length === 1 && list[0].label === r.word && list[0].insert === r.word)) return close();
+    if (!forced && !r.word && !/[<.:"'`(\s]$/.test(ta.value.slice(0, ta.selectionStart))) return close();
+    sug = {list, from:r.from, word:r.word}; sel = 0; render(); place();
+  };
+  const accept = () => {
+    const x = sug.list[sel], from = sug.from, to = ta.selectionStart;
+    close();
+    const v = ta.value, ls = v.lastIndexOf('\n', from - 1) + 1, ind = v.slice(ls).match(/^[ \t]*/)[0];
+    let s = x.insert.replace(/\t/g, '  ').replace(/\n/g, '\n' + ind);
+    if (x.kind === 'prop' && v[to] === ';') s = s.replace(/;$/, '');
+    if (x.kind === 'attr' && /^=/.test(v.slice(to))) s = x.label;
+    let a = -1, b = -1;
+    const ph = s.match(/\$\{([^}]*)\}/);
+    if (ph) { a = ph.index; b = a + ph[1].length; s = s.replace(ph[0], ph[1]); }
+    s = s.replace(/\$\{([^}]*)\}/g, '$1');
+    const c = s.indexOf('$0'); if (c >= 0) { s = s.replace('$0', ''); if (a < 0) a = b = c; }
+    ta.focus(); ta.setSelectionRange(from, to); insert(s);
+    if (a >= 0) ta.setSelectionRange(from + a, from + b);
+    caret();
+    if (x.re) setTimeout(() => open(true));
+  };
+
+  const PAIR = {'(':')', '[':']', '{':'}', '"':'"', "'":"'", '`':'`'};
+  const unclosed = () => {
+    const st = []; const re = /<(\/?)([a-zA-Z][\w-]*)(?:[^<>"']|"[^"]*"|'[^']*')*?(\/?)>/g; const src = ta.value.slice(0, ta.selectionStart).replace(/<!--[\s\S]*?-->/g, ''); let m;
+    while ((m = re.exec(src))) { const t = m[2].toLowerCase(); if (VOID.has(t) || m[3]) continue; if (m[1]) { const i = st.lastIndexOf(t); if (i >= 0) st.splice(i); } else st.push(t); }
+    return st.pop();
+  };
   ta.addEventListener('keydown', e => {
     if (ta.readOnly) return;
     const mod = e.ctrlKey || e.metaKey;
+    if (sug) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % sug.list.length; render(); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + sug.list.length) % sug.list.length; render(); return; }
+      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); accept(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+    }
+    if (mod && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); open(true); return; }
+    const s = ta.selectionStart, en = ta.selectionEnd, v = ta.value, prev = v[s - 1] || '', next = v[en] || '';
+    if (!mod && !e.altKey && e.key.length === 1) {
+      if (PAIR[e.key] && s !== en) { e.preventDefault(); const t = v.slice(s, en); insert(e.key + t + PAIR[e.key]); ta.setSelectionRange(s + 1, s + 1 + t.length); return; }
+      if (')]}"\'`'.includes(e.key) && next === e.key && s === en) { e.preventDefault(); ta.setSelectionRange(s + 1, s + 1); caret(); return; }
+      if (PAIR[e.key] && s === en && (!next || /[\s;:.,=)\]}>]/.test(next))) {
+        const q = '"\'`'.includes(e.key);
+        const okQ = !q || (!/[\w$\\]/.test(prev) && (lang !== 'html' || /<[^<>]*$/.test(v.slice(0, s))));
+        if (okQ) { e.preventDefault(); insert(e.key + PAIR[e.key]); ta.setSelectionRange(s + 1, s + 1); caret(); setTimeout(() => open()); return; }
+      }
+      if (lang === 'html' && e.key === '>' && s === en) {
+        const m = v.slice(0, s).match(/<([a-zA-Z][\w-]*)(?:[^<>"']|"[^"]*"|'[^']*')*$/);
+        if (m && !VOID.has(m[1].toLowerCase()) && prev !== '/') { e.preventDefault(); insert('></' + m[1] + '>'); ta.setSelectionRange(s + 1, s + 1); caret(); close(); return; }
+      }
+      if (lang === 'html' && e.key === '/' && prev === '<' && s === en) {
+        const t = unclosed(); if (t) { e.preventDefault(); insert('/' + t + '>'); close(); return; }
+      }
+    }
+    if (e.key === 'Backspace' && s === en && PAIR[prev] && PAIR[prev] === next) { e.preventDefault(); ta.setSelectionRange(s - 1, s + 1); insert(''); return; }
     if (e.key === 'Tab') {
       e.preventDefault();
-      const multi = ta.value.slice(ta.selectionStart, ta.selectionEnd).includes('\n');
+      const multi = v.slice(s, en).includes('\n');
       if (e.shiftKey) editLines(L => L.map(l => l.replace(/^ {1,2}/, '')));
       else if (multi) editLines(L => L.map(l => '  ' + l));
+      else if (lang === 'html' && /(^|[\s>])([a-z][a-z0-9]*(?:[.#][\w-]+)*|!)$/.test(v.slice(0, s)) && s === en) {
+        const ab = v.slice(0, s).match(/([a-z][a-z0-9]*(?:[.#][\w-]+)*|!)$/)[0];
+        if ((TAGS.includes(ab.split(/[.#]/)[0]) || /^[.#]/.test(ab) || ab === '!') && !/<[^<>]*$/.test(v.slice(0, s))) { sug = {list:[it(ab, 'emmet', '', emmetOf(ab))], from:s - ab.length, word:ab}; sel = 0; accept(); }
+        else insert('  ');
+      }
       else insert('  ');
     } else if (e.key === 'Enter' && !mod && !e.shiftKey && !e.altKey) {
       e.preventDefault();
-      const v = ta.value, s = ta.selectionStart;
       const line = v.slice(v.lastIndexOf('\n', s - 1) + 1, s);
       const ind = line.match(/^\s*/)[0];
-      const prevCh = v.slice(0, s).trimEnd().slice(-1), nextCh = v[ta.selectionEnd] || '';
       const opens = /[{([]$/.test(line.trimEnd()) || (lang === 'html' && /<([a-z][\w-]*)(\s[^<>]*)?>\s*$/i.test(line) && !/<\/[^>]+>\s*$/.test(line) && !/<(img|br|hr|input|meta|link|!DOCTYPE)\b/i.test(line.match(/<[^<]*$/)?.[0] || ''));
-      if (opens && (/[})\]]/.test(nextCh) || (lang === 'html' && v.slice(ta.selectionEnd).startsWith('</')))) { insert('\n' + ind + '  \n' + ind); const p = ta.selectionStart - ind.length - 1; ta.setSelectionRange(p, p); caret(); }
+      if (opens && (/[})\]]/.test(next) || (lang === 'html' && v.slice(en).startsWith('</')))) { insert('\n' + ind + '  \n' + ind); const p = ta.selectionStart - ind.length - 1; ta.setSelectionRange(p, p); caret(); }
       else insert('\n' + ind + (opens ? '  ' : ''));
-      void prevCh;
     } else if (mod && e.key === '/') {
       e.preventDefault();
       const [a, b] = CMT[lang];
       editLines(L => { const all = L.filter(l => l.trim()).every(l => l.trim().startsWith(a.trim())); return L.map(l => { if (!l.trim()) return l; if (all) { let x = l.replace(a.trim() + ' ', '').replace(a.trim(), ''); if (b) x = x.replace(' ' + b.trim(), '').replace(b.trim(), ''); return x; } const ind = l.match(/^\s*/)[0]; return ind + a + l.slice(ind.length) + b; }); });
-    }
+    } else if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key) || (!sug && ['ArrowUp', 'ArrowDown'].includes(e.key))) close();
   });
-  ta.addEventListener('input', () => { paint(); caret(); onChange(); });
+  ta.addEventListener('input', e => {
+    paint(); caret(); cb.change();
+    if (e.isComposing) return;
+    const ch = ta.value[ta.selectionStart - 1] || '';
+    if (/^delete/.test(e.inputType || '')) { if (sug) open(); return; }
+    if (e.inputType === 'insertFromPaste' || e.inputType === 'historyUndo' || e.inputType === 'historyRedo') return close();
+    if (/[\w$!-]/.test(ch) || (ch === '.' ) || (ch === '<' && lang === 'html') || (ch === ':' && lang === 'css') || (ch === ' ' && (lang === 'html' || lang === 'sh' || sug)) || '"\'#'.includes(ch)) open(); else close();
+  });
+  ta.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ta) close(); }, 100));
   ['keyup', 'click', 'focus', 'blur', 'select'].forEach(ev => ta.addEventListener(ev, () => setTimeout(caret)));
-  return {el:box, ta, name, get:() => ta.value, set:v => { ta.value = v; paint(); }, base:v => { initial = v; paint(); }};
+  ta.addEventListener('mousedown', close);
+  body.addEventListener('scroll', () => { if (sug) place(); });
+  return {el:box, ta, name, lang, get:() => ta.value, dirty:() => ta.value !== initial, set:v => { ta.value = v; paint(); close(); }, base:v => { initial = v; }, focus:() => ta.focus()};
 }
 
+const SVG = (d, extra = '') => { const s = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${extra}`; const w = el('span'); w.innerHTML = s; return w.firstChild; };
+const IC = {
+  files:'<path d="M14 3H7a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/><path d="M4 7v13a1 1 0 0 0 1 1h9"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/>',
+  git:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.2 7.5"/>',
+  run:'<path d="M8 5v14l11-7z"/>',
+  split:'<rect x="3.5" y="4.5" width="17" height="15" rx="1"/><path d="M12 4.5v15"/>'
+};
+let edSeq = 0;
+
 function editor(files, order, opts){
+  const uid = 've' + (++edSeq), project = opts.project || 'proyek';
+  const panes = {};
+  const cb = {all:() => { order.forEach(n => files[n] = panes[n].get()); return files; }, change:() => { order.forEach(n => files[n] = panes[n].get()); refresh(); opts.onEdit && opts.onEdit(files); }, caret:(n, lang, ln, col) => setStatus(lang, ln, col)};
+  order.forEach(n => { panes[n] = pane(n, files[n], opts, cb); panes[n].el.dataset.uid = uid + '-' + order.indexOf(n); });
+  const imgs = () => [...new Set(Object.values(files).join('\n').match(/images\/[\w.-]+/g) || [])].filter(k => ASSETS[k]).sort();
+  const imgPanes = {};
+  const imgPane = k => imgPanes[k] || (imgPanes[k] = {name:k, img:true, el:el('div', {class:'vpane vimg', 'data-file':k}, el('div', {class:'vph'}, el('span', {class:'vico ii', text:'▣'}), el('span', {text:k})), el('div', {class:'vimgb'}, el('img', {src:ASSETS[k], alt:'Pratinjau ' + k})))});
+  const pick = () => order.find(n => /TODO/.test(files[n])) || (order.includes('index.html') ? 'index.html' : order[0]);
+  let tabs = [...order], active = opts.active || pick(), split = false, side = 'files';
+
   const status = el('div', {class:'vstatus'});
-  const setStatus = (name, lang, ln, col) => status.replaceChildren(el('span', {text:'⎇ main'}), el('span', {class:'vgrow'}), el('span', {text:`Ln ${ln}, Col ${col}`}), el('span', {text:'Spasi: 2'}), el('span', {text:'UTF-8'}), el('span', {text:LANGNAME[lang]}));
-  const onChange = () => { order.forEach((n, i) => files[n] = panes[i].get()); opts.onEdit && opts.onEdit(files); };
-  const panes = order.map(n => pane(n, files[n], opts, onChange, setStatus));
-  setStatus(order[0], langOf(order[0]), 1, 1);
-  const grid = el('div', {class:'vpanes n' + order.length}, ...panes.map(p => p.el));
-  const title = el('div', {class:'vtitle'}, el('span', {class:'vdots'}, el('i'), el('i'), el('i')), el('span', {text:(opts.project || 'proyek') + ' — Editor'}), el('span', {class:'vhint', text:opts.editable === false ? '' : 'Ctrl+S jalankan · Ctrl+/ komentar'}));
-  const root = el('div', {class:'vsc'}, title, grid, status);
+  const setStatus = (lang, ln, col) => status.replaceChildren(...[el('span', {class:'vrem', text:'><'}), el('span', {text:'⎇ main'}), el('span', {class:'vgrow'}), el('span', {text:`Ln ${ln}, Col ${col}`}), el('span', {class:'vhide', text:'Spasi: 2'}), el('span', {class:'vhide', text:'UTF-8'}), el('span', {class:'vhide', text:'LF'}), el('span', {text:LANGNAME[lang] || 'Teks'}), order.some(n => /\.html$/.test(n)) ? el('span', {class:'vhide', text:'⦿ Port : 5500'}) : null].filter(Boolean));
+
+  const tabBar = el('div', {class:'vtabs', role:'tablist', 'aria-label':'Berkas terbuka'});
+  const crumb = el('div', {class:'vcrumb'});
+  const stack = el('div', {class:'vstack'}, ...order.map(n => panes[n].el));
+  const empty = el('div', {class:'vempty'}, el('div', {class:'vlogo', text:'⟨/⟩'}), el('p', {text:'Buka berkas dari Explorer di sebelah kiri.'}));
+  const splitBtn = el('button', {class:'vact2', type:'button', title:'Pisahkan editor (tampilkan berkas berdampingan)', 'aria-label':'Pisahkan editor', 'aria-pressed':'false', onclick:() => { split = !split; refresh(); }}, SVG(IC.split));
+  const runBtn = el('button', {class:'vact2', type:'button', title:'Jalankan (Ctrl+S)', 'aria-label':'Jalankan', onclick:() => opts.onSave && opts.onSave()}, SVG(IC.run));
+  const edArea = el('div', {class:'veditor'}, el('div', {class:'vtabrow'}, tabBar, el('div', {class:'vtabact'}, splitBtn, runBtn)), crumb, stack, empty);
+
+  const sideBox = el('div', {class:'vside'});
+  const actBtn = (k, label, badge) => el('button', {class:'vab', type:'button', 'data-k':k, title:label, 'aria-label':label, onclick:() => { if (side === k && !sideBox.hidden) sideBox.hidden = true; else { side = k; sideBox.hidden = false; } refresh(); }}, SVG(IC[k]), badge || null);
+  const badge = el('span', {class:'vbadge', hidden:''});
+  const acts = el('div', {class:'vacts'}, actBtn('files', 'Explorer'), actBtn('search', 'Cari'), actBtn('git', 'Source Control', badge));
+  const main = el('div', {class:'vmain'}, acts, sideBox, edArea);
+  const title = el('div', {class:'vtitle'}, el('span', {class:'vdots'}, el('i'), el('i'), el('i')), el('span', {class:'vmenu', text:'File  Edit  Selection  View  Go  Run  Terminal  Help'}), el('span', {class:'vcmd', text:'⌕ ' + project}), el('span', {class:'vhint', text:opts.editable === false ? '' : 'Ctrl+Space saran · Ctrl+S jalankan'}));
+  const root = el('div', {class:'vsc' + (opts.editable === false ? ' ro' : '')}, title, main, status);
+
+  const openFile = n => { if (!tabs.includes(n)) tabs.push(n); active = n; refresh(); const p = panes[n]; if (p) setTimeout(() => p.focus()); };
+  const closeTab = n => { const i = tabs.indexOf(n); tabs.splice(i, 1); if (active === n) active = tabs[Math.min(i, tabs.length - 1)] || null; refresh(); };
+  const row = (n, depth, extra) => {
+    const lang = n.startsWith('images/') ? 'img' : langOf(n);
+    return el('button', {class:'vfile' + (n === active ? ' on' : ''), type:'button', style:`padding-left:${10 + depth * 12}px`, onclick:() => { if (n.startsWith('images/')) imgPane(n); openFile(n); }},
+      el('span', {class:'vico ' + ICON[lang][1], text:ICON[lang][0]}), el('span', {class:'vfn', text:n.split('/').pop()}), extra || null);
+  };
+  let q = '';
+  const searchIn = el('input', {class:'vsearch', type:'search', placeholder:'Cari', 'aria-label':'Cari di semua berkas', oninput:() => { q = searchIn.value; drawSide(); }});
+  const drawSide = () => {
+    const hd = t => el('div', {class:'vsh', text:t});
+    if (side === 'files') {
+      const im = imgs();
+      sideBox.replaceChildren(...[hd('EXPLORER'), el('div', {class:'vproj', text:'⌄ ' + project.toUpperCase()}), ...order.map(n => row(n, 1, panes[n].dirty() ? el('span', {class:'vm', text:'M'}) : null)),
+        im.length ? el('div', {class:'vfold', style:'padding-left:22px', text:'⌄ images'}) : null, ...im.map(k => row(k, 2))].filter(Boolean));
+    } else if (side === 'search') {
+      const res = [];
+      if (q) order.forEach(n => panes[n].get().split('\n').forEach((l, i) => { const k = l.toLowerCase().indexOf(q.toLowerCase()); if (k >= 0) res.push([n, i, k, l]); }));
+      const list = el('div', {class:'vres'}, ...res.slice(0, 40).map(([n, i, k, l]) => el('button', {class:'vfile', type:'button', onclick:() => { openFile(n); const p = panes[n], off = p.get().split('\n').slice(0, i).join('\n').length + (i ? 1 : 0) + k; setTimeout(() => { p.ta.focus(); p.ta.setSelectionRange(off, off + q.length); const b = p.el.querySelector('.vbody'); b.scrollTop = Math.max(0, i * 20 - 60); }); }},
+        el('span', {class:'vico ' + ICON[langOf(n)][1], text:ICON[langOf(n)][0]}), el('span', {class:'vfn'}, el('small', {text:n + ':' + (i + 1) + '  '}), l.trim().slice(0, 40)))));
+      sideBox.replaceChildren(hd('CARI'), searchIn, el('div', {class:'vnote', text:q ? `${res.length} hasil` : 'Ketik kata untuk mencari di semua berkas.'}), list);
+    } else {
+      const ch = order.filter(n => panes[n].dirty());
+      sideBox.replaceChildren(hd('SOURCE CONTROL'), el('div', {class:'vnote', text:ch.length ? 'Perubahan dibanding kode awal:' : 'Belum ada perubahan dari kode awal.'}), ...ch.map(n => row(n, 0, el('span', {class:'vm', text:'M'}))));
+    }
+  };
+  const refresh = () => {
+    const nd = order.filter(n => panes[n].dirty()).length;
+    badge.hidden = !nd; badge.textContent = nd;
+    acts.querySelectorAll('.vab').forEach(b => { b.classList.toggle('on', b.dataset.k === side && !sideBox.hidden); b.setAttribute('aria-pressed', String(b.dataset.k === side && !sideBox.hidden)); });
+    if (!sideBox.hidden && !(side === 'search' && sideBox.contains(document.activeElement))) drawSide();
+    tabBar.replaceChildren(...tabs.map(n => {
+      const lang = n.startsWith('images/') ? 'img' : langOf(n), dirty = panes[n] && panes[n].dirty();
+      return el('div', {class:'vtb' + (n === active ? ' on' : '') + (dirty ? ' dirty' : ''), role:'tab', 'aria-selected':String(n === active), tabindex:'0', title:n, onclick:() => openFile(n), onkeydown:e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFile(n); } }},
+        el('span', {class:'vico ' + ICON[lang][1], text:ICON[lang][0]}), el('span', {text:n.split('/').pop()}),
+        el('button', {class:'vx', type:'button', 'aria-label':'Tutup ' + n, title:'Tutup', onclick:e => { e.stopPropagation(); closeTab(n); }}, el('span', {class:'vxd', text:'●'}), el('span', {class:'vxx', text:'×'})));
+    }));
+    [...Object.values(imgPanes)].forEach(p => { if (!stack.contains(p.el)) stack.append(p.el); });
+    stack.classList.toggle('split', split && tabs.length > 1);
+    splitBtn.setAttribute('aria-pressed', String(split)); splitBtn.classList.toggle('on', split);
+    stack.querySelectorAll('.vpane').forEach(p => { const n = p.dataset.file; p.hidden = split && tabs.length > 1 ? !tabs.includes(n) : n !== active; p.classList.toggle('on', n === active); });
+    empty.hidden = !!active; stack.hidden = !active;
+    crumb.replaceChildren(...(active ? [el('span', {text:project}), el('span', {class:'vsep', text:'›'}), el('span', {class:'vico ' + ICON[active.startsWith('images/') ? 'img' : langOf(active)][1], text:ICON[active.startsWith('images/') ? 'img' : langOf(active)][0]}), el('span', {text:active})] : []));
+  };
+  stack.addEventListener('focusin', e => { const p = e.target.closest('.vpane'); if (p && p.dataset.file !== active) { active = p.dataset.file; refresh(); } });
   root.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); opts.onSave && opts.onSave(); } });
-  return {el:root, get:() => { order.forEach((n, i) => files[n] = panes[i].get()); return files; }, set:f => { order.forEach((n, i) => { files[n] = f[n] ?? ''; panes[i].set(files[n]); panes[i].base(files[n]); }); }};
+  new ResizeObserver(([en]) => { const w = en.contentRect.width; root.classList.toggle('narrow', w < 640); if (!root.dataset.sized && w) { root.dataset.sized = '1'; if (w < 640) { sideBox.hidden = true; refresh(); } } }).observe(root);
+  refresh();
+  setStatus(langOf(active || order[0]), 1, 1);
+  return {el:root, get:() => cb.all(), set:f => { order.forEach(n => { files[n] = f[n] ?? ''; panes[n].set(files[n]); panes[n].base(files[n]); }); refresh(); }, open:openFile};
 }
 
 // ---------- Tampilan (iframe + konsol) ----------

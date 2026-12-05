@@ -114,25 +114,82 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 .chal{border:2px solid var(--ink)!important;border-radius:16px;padding:14px 16px 16px!important;box-shadow:5px 5px 0 var(--c)}
 /* editor bergaya VS Code */
 .vsc{background:#1e1e1e;border:2px solid var(--ink);border-radius:12px;overflow:hidden;color:#d4d4d4;margin-top:8px}
-.vtitle{background:#323233;color:#ccc;font:12.5px/1.3 system-ui,sans-serif;display:flex;gap:12px;align-items:center;padding:6px 12px}
-.vdots{display:flex;gap:6px}.vdots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.vdots i:nth-child(2){background:#febc2e}.vdots i:nth-child(3){background:#28c840}
-.vhint{margin-left:auto;color:#8b8b8b;font-size:11.5px}
-.vpanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:1px;background:#3c3c3c}
-.vpane{background:#1e1e1e;display:flex;flex-direction:column;background-image:linear-gradient(#252526 0 34px,transparent 0)}
-.vtab{height:34px;width:max-content;max-width:100%;display:flex;align-items:center;gap:7px;padding:0 14px;background:#1e1e1e;color:#fff;font:13px/1 system-ui,sans-serif;border-top:2px solid #0078d4;flex:none}
-.vsc.ro .vtab{border-top-color:#555}
-.vico{font:700 11px/1 "JetBrains Mono",monospace}.ih{color:#e8833a}.ic{color:#42a5f5}.ij{color:#f5de19;font-size:9.5px}.is{color:#89e051}
-.vdirty{color:#cfcfcf;font-size:11px;margin-left:2px}
-.vbody{display:flex;overflow:auto;max-height:430px;flex:1;font:13px/20px "JetBrains Mono",ui-monospace,monospace;scrollbar-color:#555 #1e1e1e}
-.vgut{position:sticky;left:0;z-index:2;flex:none;background:#1e1e1e;color:#6e7681;text-align:right;padding:10px 10px 10px 6px;min-width:3.1em;white-space:pre;user-select:none;-webkit-user-select:none}
+.vtitle{background:#323233;color:#ccc;font:12.5px/1.3 system-ui,sans-serif;display:flex;gap:12px;align-items:center;padding:6px 12px;min-height:22px}
+.vdots{display:flex;gap:6px;flex:none}.vdots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.vdots i:nth-child(2){background:#febc2e}.vdots i:nth-child(3){background:#28c840}
+.vmenu{white-space:pre;color:#bbb;font-size:12px;overflow:hidden}
+.vcmd{flex:0 1 240px;margin:0 auto;background:#3c3c3c;border:1px solid #4a4a4a;border-radius:6px;padding:2px 10px;text-align:center;color:#bbb;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vhint{color:#8b8b8b;font-size:11.5px;white-space:nowrap}
+.vtab{height:34px;width:max-content;max-width:100%;display:flex;align-items:center;gap:7px;padding:0 14px;background:#1e1e1e;color:#fff;font:13px/1 system-ui,sans-serif;border-top:2px solid #555;flex:none}
+.vico{font:700 11px/1 "JetBrains Mono",monospace;flex:none}.ih{color:#e8833a}.ic{color:#42a5f5}.ij{color:#f5de19;font-size:9.5px}.is{color:#89e051}.ii{color:#a074c4}
+.vmain{display:flex;height:380px;position:relative;background:#1e1e1e}
+.vacts{flex:none;width:44px;background:#333;display:flex;flex-direction:column;align-items:center}
+.vab{position:relative;width:44px;height:46px;display:grid;place-items:center;color:#858585;background:none;border:0;border-left:2px solid transparent;cursor:pointer;padding:0;box-shadow:none;min-height:0}
+.vab:hover{color:#ccc}.vab.on{color:#fff;border-left-color:#fff}
+.vab:focus-visible,.vact2:focus-visible,.vx:focus-visible{outline:1px solid #0078d4;outline-offset:-2px}
+.vab svg{width:24px;height:24px}
+.vbadge{position:absolute;right:5px;bottom:7px;background:#0078d4;color:#fff;font:600 9px/14px system-ui,sans-serif;min-width:14px;height:14px;border-radius:7px;padding:0 3px;box-sizing:border-box;text-align:center}
+.vside{flex:none;width:190px;background:#252526;color:#ccc;font:13px/1.4 system-ui,sans-serif;overflow:auto;border-right:1px solid #2b2b2b}
+.vsh{font-size:11px;letter-spacing:.4px;padding:10px 12px 6px;color:#bbb}
+.vproj{font:700 11px/22px system-ui,sans-serif;padding:0 8px;color:#ccc}
+.vfold{color:#ccc;font-size:13px;line-height:22px}
+.vfile{display:flex;align-items:center;gap:6px;width:100%;min-height:0;background:none;border:0;border-radius:0;box-shadow:none;color:#ccc;font:13px/22px system-ui,sans-serif;text-align:left;padding:0 8px;cursor:pointer}
+.vfile:hover{background:#2a2d2e}.vfile.on{background:#37373d;color:#fff}
+.vfile:focus-visible{outline:1px solid #0078d4;outline-offset:-1px}
+.vfn{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vfn small{color:#8b8b8b;font-size:11px}
+.vm{color:#e2c08d;font-size:11px;font-weight:700;margin-right:4px}
+.vsearch{display:block;margin:2px 10px 6px;width:calc(100% - 20px);box-sizing:border-box;background:#3c3c3c;border:1px solid #3c3c3c;color:#ddd;font:13px system-ui,sans-serif;padding:4px 6px;border-radius:2px}
+.vsearch:focus{outline:1px solid #0078d4}
+.vnote{font-size:12px;color:#8b8b8b;padding:2px 12px 6px}
+.veditor{flex:1;min-width:0;display:flex;flex-direction:column;background:#1e1e1e}
+.vtabrow{display:flex;background:#252526;flex:none;height:35px}
+.vtabs{display:flex;overflow-x:auto;overflow-y:hidden;flex:1;scrollbar-width:none}
+.vtb{display:flex;align-items:center;gap:6px;padding:0 5px 0 12px;height:35px;box-sizing:border-box;background:#2d2d2d;color:#969696;font:13px/1 system-ui,sans-serif;border-right:1px solid #252526;border-top:1px solid transparent;cursor:pointer;white-space:nowrap;flex:none}
+.vtb.on{background:#1e1e1e;color:#fff;border-top-color:#0078d4}
+.vtb:focus-visible{outline:1px solid #0078d4;outline-offset:-1px}
+.vx{width:20px;height:20px;min-height:0;display:grid;place-items:center;background:none;border:0;border-radius:4px;box-shadow:none;color:inherit;cursor:pointer;padding:0;font:16px/1 system-ui,sans-serif}
+.vx:hover{background:#3c3c3c}
+.vxd{display:none;font-size:11px}.vxx{visibility:hidden}
+.vtb.on .vxx,.vtb:hover .vxx{visibility:visible}
+.vtb.dirty .vxd{display:block}.vtb.dirty .vxx{display:none}
+.vtb.dirty .vx:hover .vxd{display:none}.vtb.dirty .vx:hover .vxx{display:block;visibility:visible}
+.vtabact{display:flex;align-items:center;gap:2px;padding:0 6px}
+.vact2{width:26px;height:26px;min-height:0;display:grid;place-items:center;background:none;border:0;border-radius:4px;box-shadow:none;color:#c5c5c5;cursor:pointer;padding:0}
+.vact2 svg{width:16px;height:16px}.vact2:hover,.vact2.on{background:#3c3c3c}
+.vcrumb{display:flex;gap:6px;align-items:center;font:12.5px/22px system-ui,sans-serif;color:#a9a9a9;padding:0 14px;flex:none;white-space:nowrap;overflow:hidden;min-height:22px}
+.vsep{color:#6e6e6e}
+.vstack{flex:1;min-height:0;display:flex}
+.vstack>.vpane{flex:1;min-width:0}
+.vstack.split>.vpane:not([hidden])~.vpane{border-left:1px solid #3c3c3c}
+.vpane{display:flex;flex-direction:column;min-height:0;background:#1e1e1e}
+.vph{display:none}
+.vstack.split .vph{display:flex;align-items:center;gap:6px;font:12px/24px system-ui,sans-serif;color:#969696;padding:0 10px;background:#252526;flex:none}
+.vstack.split .vpane.on .vph{color:#fff;box-shadow:inset 0 1px 0 #0078d4}
+.vempty{flex:1;display:grid;place-content:center;text-align:center;color:#6e6e6e;font:13px system-ui,sans-serif}
+.vlogo{font:700 56px/1 "JetBrains Mono",monospace;color:#3a3a3a}
+.vimgb{flex:1;display:grid;place-items:center;overflow:auto;background:repeating-conic-gradient(#2a2a2a 0 25%,#232323 0 50%) 0 0/16px 16px}
+.vimgb img{max-width:90%;max-height:90%}
+.vbody{display:flex;overflow:auto;flex:1;min-height:0;font:13px/20px "JetBrains Mono",ui-monospace,monospace;scrollbar-color:#555 #1e1e1e}
+.vgut{position:sticky;left:0;z-index:2;flex:none;background:#1e1e1e;color:#6e7681;text-align:right;padding:10px 10px 10px 6px;min-width:3.1em;white-space:pre;user-select:none;-webkit-user-select:none;height:max-content;min-height:100%;box-sizing:border-box}
 .vcode{position:relative;flex:1 0 auto;min-width:max-content}
 .vsc pre.vhl,.vcode textarea{margin:0;padding:10px 32px 14px 4px;font:inherit;line-height:20px;white-space:pre;tab-size:2;border:0;border-radius:0;background:none;letter-spacing:normal;word-spacing:normal}
-.vsc pre.vhl{color:#d4d4d4;pointer-events:none;min-height:100%;overflow:visible}
+.vsc pre.vhl{color:#d4d4d4;pointer-events:none;min-height:100%;overflow:visible;box-sizing:border-box}
 .vcode textarea{position:absolute;inset:0;width:100%;height:100%;color:transparent;caret-color:#aeafad;resize:none;outline:none;overflow:hidden;z-index:1;-webkit-text-fill-color:transparent}
 .vcode textarea::selection{background:#264f78;color:transparent;-webkit-text-fill-color:transparent}
 .vcur{position:absolute;left:0;right:0;height:20px;background:rgba(255,255,255,.04);box-shadow:inset 0 1px 0 #282828,inset 0 -1px 0 #282828;pointer-events:none}
-.vstatus{background:#007acc;color:#fff;font:12px/1.4 system-ui,sans-serif;display:flex;gap:14px;padding:3px 12px;flex-wrap:wrap}
+.vmeas{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none}
+.vsug{position:absolute;z-index:6;width:min(330px,70vw);max-height:198px;overflow-y:auto;background:#252526;border:1px solid #454545;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.55);font:13px/22px "JetBrains Mono",ui-monospace,monospace;scrollbar-color:#555 #252526}
+.vsi{display:flex;gap:6px;align-items:center;padding:0 6px;cursor:pointer;white-space:nowrap;color:#ccc}
+.vsi:hover{background:#2a2d2e}
+.vsi.on{background:#04395e;color:#fff;box-shadow:inset 0 0 0 1px #0078d4}
+.vsk{width:22px;text-align:center;font:600 11px system-ui,sans-serif;flex:none}
+.vsl{flex:1;overflow:hidden;text-overflow:ellipsis}.vsl b{color:#2aaaff;font-weight:600}
+.vsd{color:#9d9d9d;font:11.5px system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;max-width:48%}
+.vstatus{background:#007acc;color:#fff;font:12px/1.4 system-ui,sans-serif;display:flex;gap:14px;padding:3px 12px;align-items:center;overflow:hidden;white-space:nowrap}
+.vrem{background:#16825d;margin:-3px 0 -3px -12px;padding:3px 9px}
 .vgrow{flex:1}
+.vsc.narrow .vmenu,.vsc.narrow .vhint,.vsc.narrow .vhide{display:none}
+.vsc.narrow .vmain{height:340px}
+.vsc.narrow .vside{position:absolute;left:44px;top:0;bottom:0;z-index:7;width:min(220px,72%);box-shadow:6px 0 14px rgba(0,0,0,.5)}
 .vsc pre.vro{margin:0;border:0;border-radius:0;background:#1e1e1e;color:#d4d4d4;padding:10px 14px;font:13px/20px "JetBrains Mono",monospace;max-height:360px;overflow:auto}
 .sol{display:grid;gap:8px}
 .tc{color:#6a9955}.ts{color:#ce9178}.tn{color:#b5cea8}.tk{color:#569cd6}.tx{color:#c586c0}.tf{color:#dcdcaa}.tv{color:#9cdcfe}.tt{color:#4ec9b0}.tk2{color:#4fc1ff}.tg{color:#808080}.tp{color:#d4d4d4}.tsel{color:#d7ba7d}
@@ -206,7 +263,7 @@ textarea.plain{font-size:13px}
   </div>
   <div class="prog" title="Hijau: udah nempel. Kuning: masih ragu.">
     <div class="bar" aria-hidden="true"><i id="barOk" style="width:0"></i><b id="barMid" style="width:0"></b></div>
-    <span id="progText">0/114 nempel</span>
+    <span id="progText">0/117 nempel</span>
   </div>
   <div class="actions">
     <button class="btn primary" id="quizBtn">Kuis acak</button>
@@ -260,8 +317,10 @@ const TREE = [
    ['Anchor tags','Tag a membuat tautan; href berisi tujuan, target="_blank" membuka tab baru.','<a href="https://scrimba.com" target="_blank">Belajar di Scrimba</a>'],
    ['Buttons','Elemen button yang bisa diklik untuk memicu aksi; teksnya harus jelas menyebut aksinya.','<button>Simpan</button>'],
    ['Input field','input menerima ketikan; type menentukan jenisnya (text, email, number), placeholder memberi contoh isi.','<input type="email" placeholder="nama@email.com">'],
+   ['The <textarea> tag','Kolom teks multi-baris (ulasan, alamat). Isi awal ditulis di antara tag; di CSS atur resize, font: inherit, dan width.','<textarea name="pesan" rows="4"></textarea>\ntextarea { resize: vertical; font: inherit; }'],
    ['Image alt texts','Atribut alt mendeskripsikan gambar untuk pembaca layar dan tampil saat gambar gagal dimuat.','<img src="logo.png" alt="Logo Kopi Senja">'],
-   ['WebP format','Format gambar modern yang ukurannya jauh lebih kecil dari JPG/PNG dengan kualitas mirip, jadi halaman lebih cepat dimuat.','<img src="hero.webp" alt="Pemandangan gunung">']]}]},
+   ['WebP format','Format gambar modern yang ukurannya jauh lebih kecil dari JPG/PNG dengan kualitas mirip, jadi halaman lebih cepat dimuat.','<img src="hero.webp" alt="Pemandangan gunung">'],
+   ['Font Awesome icons','Pustaka ikon lewat CDN: pasang link CSS di head, lalu tulis <i class="fa-solid fa-nama">; ukuran ikut font-size, warna ikut color.','<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">\n<i class="fa-solid fa-house" aria-hidden="true"></i>']]}]},
  {id:'css', name:'CSS', c:'#2b6cff', t:'#ffffff', s:'#2b6cff', side:-1, lang:'CSS (boleh disertai sedikit HTML)', kids:[
   {name:'Fondasi', kids:[
    ['CSS syntax','Satu aturan = selector { properti: nilai; }. Selector memilih elemen, deklarasi di dalam kurung kurawal mengatur tampilannya.','h1 {\n  color: tomato;\n  font-size: 32px;\n}'],
@@ -321,6 +380,7 @@ const TREE = [
    ['The Math object','Kumpulan fungsi matematika bawaan. Math.random() dan Math.floor() dipakai untuk angka acak.','const dadu = Math.floor(Math.random() * 6) + 1'],
    ['.includes()','Mengecek apakah array atau string mengandung suatu nilai; hasilnya true atau false.','["a", "b"].includes("b") // true'],
    ['.filter()','Membuat array baru berisi item yang lolos tes di function callback.','const murah = menu.filter(item => item.harga < 10000)'],
+   ['forEach()','Menjalankan function untuk setiap item array (atau NodeList), dengan parameter item dan index; tidak menghasilkan array baru.','menu.forEach((item, i) => {\n  console.log(i + 1, item.nama)\n})'],
    ['The JSON object','JSON.stringify() mengubah data jadi teks, JSON.parse() mengubah teks itu kembali jadi data.','const teks = JSON.stringify(["a", "b"])\nconst arr = JSON.parse(teks)'],
    ['localStorage','Penyimpanan key-value di browser yang tetap ada walau halaman di-refresh; isinya selalu string.','localStorage.setItem("leads", JSON.stringify(leads))\nconst data = JSON.parse(localStorage.getItem("leads"))'],
    ['import/export','Memecah kode ke beberapa file (module): export dari satu file, import di file lain. Tag script-nya perlu type="module".','// data.js\nexport const menu = []\n\n// index.js\nimport { menu } from "./data.js"']]},

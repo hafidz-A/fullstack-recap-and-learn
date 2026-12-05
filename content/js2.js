@@ -2073,4 +2073,97 @@ centang.addEventListener("change", function () {
     ]
   }
 };
+
+C['forEach()'] = {
+  teori: [
+    'Metode `forEach()` menjalankan sebuah fungsi satu kali untuk setiap elemen array, berurutan dari indeks 0. Fungsi tersebut menerima elemen yang sedang diproses sebagai parameter pertama dan indeksnya sebagai parameter kedua: `daftar.forEach((item, i) => { ... })`.',
+    'Berbeda dengan `filter()` yang menghasilkan array baru, `forEach()` tidak mengembalikan apa pun (`undefined`). Metode ini dipakai ketika tujuannya adalah melakukan sesuatu untuk setiap elemen, misalnya menampilkannya ke halaman atau menjumlahkan nilai ke sebuah variabel. Perulangan `forEach()` juga tidak dapat dihentikan di tengah jalan dengan `break`; bila perlu berhenti lebih awal, gunakan `for...of`.',
+    '`forEach()` juga tersedia pada NodeList hasil `querySelectorAll()`, sehingga sangat praktis untuk memasang event listener ke banyak tombol sekaligus: `document.querySelectorAll(".tombol").forEach(btn => btn.addEventListener("click", ...))`. HTMLCollection hasil `getElementsByClassName()` tidak memiliki metode ini.'
+  ],
+  poin: [
+    'Bentuk: `array.forEach((item, indeks) => { ... })`.',
+    'Tidak menghasilkan array baru dan tidak dapat di-`break`.',
+    'Berlaku juga untuk hasil `querySelectorAll()`.'
+  ],
+  contoh: {
+    ket: 'Papan peringkat yang disusun dengan `forEach`, memanfaatkan parameter indeks untuk nomor urut. Tombol suka memakai `forEach` pada NodeList.',
+    html: `<ol id="peringkat"></ol>`,
+    css: `${UI}
+li { margin: 4px 0; }
+li button { padding: 2px 8px; font-size: 13px; margin-left: 6px; }`,
+    js: `const pemain = ["Rina", "Dimas", "Sari"];
+
+pemain.forEach((nama, i) => {
+  document.getElementById("peringkat").innerHTML +=
+    \`<li>\${nama} · \${300 - i * 50} poin <button class="suka">♥</button></li>\`;
+  console.log("Indeks", i, "→", nama);
+});
+
+document.querySelectorAll(".suka").forEach((tombol) => {
+  tombol.addEventListener("click", () => {
+    tombol.textContent = "♥ Disukai";
+  });
+});`,
+    console: true
+  },
+  tantangan: {
+    judul: 'Ringkasan keranjang belanja',
+    latar: 'Halaman keranjang toko daring menerima data keranjang dalam bentuk array objek. Pembeli perlu melihat setiap barang beserta subtotalnya, jumlah barang yang dibeli, dan total yang harus dibayar sebelum menekan tombol bayar.',
+    tugas: [
+      'Dengan `forEach`, tambahkan satu `<li>` per barang ke `#daftar` berformat `1. Kopi Susu × 2 = Rp36000` (nomor urut dari indeks + 1, subtotal = harga × jumlah).',
+      'Di dalam perulangan yang sama, jumlahkan total harga dan total jumlah barang.',
+      'Tampilkan total harga di `#total` dan total barang di `#jumlah-barang`.'
+    ],
+    awal: {
+      html: `<h3>Keranjang Anda</h3>
+<ul id="daftar"></ul>
+<p>Jumlah barang: <b id="jumlah-barang">0</b></p>
+<p>Total: Rp<b id="total">0</b></p>`,
+      css: `${UI}
+#daftar { list-style: none; padding: 0; }
+#daftar li { border-bottom: 1px dashed #ccd; padding: 6px 0; }`,
+      js: `const keranjang = [
+  { nama: "Kopi Susu", harga: 18000, jumlah: 2 },
+  { nama: "Roti Bakar", harga: 15000, jumlah: 1 },
+  { nama: "Air Mineral", harga: 5000, jumlah: 3 }
+];
+
+let total = 0;
+let jumlahBarang = 0;
+
+// TODO 1 & 2: gunakan forEach untuk menampilkan setiap barang dan menjumlahkan total
+
+
+// TODO 3: tampilkan total dan jumlah barang
+`
+    },
+    solusi: {
+      js: `const keranjang = [
+  { nama: "Kopi Susu", harga: 18000, jumlah: 2 },
+  { nama: "Roti Bakar", harga: 15000, jumlah: 1 },
+  { nama: "Air Mineral", harga: 5000, jumlah: 3 }
+];
+
+let total = 0;
+let jumlahBarang = 0;
+
+keranjang.forEach((barang, i) => {
+  const subtotal = barang.harga * barang.jumlah;
+  document.getElementById("daftar").innerHTML +=
+    \`<li>\${i + 1}. \${barang.nama} × \${barang.jumlah} = Rp\${subtotal}</li>\`;
+  total += subtotal;
+  jumlahBarang += barang.jumlah;
+});
+
+document.getElementById("total").textContent = total;
+document.getElementById("jumlah-barang").textContent = jumlahBarang;`
+    },
+    cek: [
+      ['Terdapat 3 butir barang bernomor urut 1 sampai 3.', T => { const l = T.$$('#daftar li').map(x => x.textContent.trim()); return l.length === 3 && /^1\./.test(l[0]) && /^2\./.test(l[1]) && /^3\./.test(l[2]); }],
+      ['Setiap butir memuat nama, jumlah, dan subtotal yang benar.', T => { const l = T.$$('#daftar li').map(x => x.textContent.replace(/(\d)\.(\d)/g, '$1$2').replace(/\s+/g, ' ')); return l.length === 3 && /Kopi Susu × 2 = Rp\s?36000/.test(l[0]) && /Roti Bakar × 1 = Rp\s?15000/.test(l[1]) && /Air Mineral × 3 = Rp\s?15000/.test(l[2]); }],
+      ['Total 66000 dan jumlah barang 6.', T => T.num('#total') === 66000 && T.num('#jumlah-barang') === 6],
+      ['Perulangan memakai `forEach`.', T => /\.forEach\s*\(/.test(T.files['index.js'])]
+    ]
+  }
+};
 })();

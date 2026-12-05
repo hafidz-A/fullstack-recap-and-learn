@@ -769,4 +769,251 @@ img { border-radius: 10px; display: block; }`
     ]
   }
 };
+
+C['The <textarea> tag'] = {
+  teori: [
+    'Elemen `<textarea>` menerima teks yang terdiri atas beberapa baris, seperti ulasan, alamat, atau pesan. Berbeda dengan `<input>`, elemen ini memiliki tag pembuka dan penutup, dan isi awalnya ditulis di antara keduanya, bukan melalui atribut `value`. Atribut yang sering dipakai: `name`, `rows` (tinggi dalam jumlah baris), `cols` (lebar dalam jumlah karakter), `placeholder`, `maxlength`, dan `required`.',
+    'Textarea memiliki beberapa sifat bawaan yang perlu diatur dengan CSS. Pertama, pengguna dapat mengubah ukurannya dengan menarik pegangan di pojok kanan bawah. Sifat ini diatur dengan `resize`: `none` (tidak dapat diubah), `vertical` (hanya tinggi), `horizontal`, atau `both`. Pilihan yang paling aman untuk tata letak adalah `vertical`.',
+    'Kedua, textarea tidak mewarisi font halaman: browser memakai font monospace bawaan, sehingga perlu `font: inherit` agar serasi dengan teks lain. Ketiga, ukuran sebaiknya diatur dengan CSS, misalnya `width: 100%` dan `min-height`, ditambah `box-sizing: border-box` agar padding tidak membuat lebarnya melebihi wadah. Dari JavaScript, isinya dibaca melalui `.value`, dan setiap baris baru menjadi karakter `\\n`.'
+  ],
+  poin: [
+    'Isi awal ditulis di antara `<textarea>` dan `</textarea>`.',
+    '`resize: vertical` agar hanya tingginya yang dapat diubah.',
+    '`font: inherit`, `width: 100%`, dan `box-sizing: border-box` agar serasi dengan kolom lain.'
+  ],
+  contoh: {
+    ket: 'Textarea bawaan dibandingkan dengan textarea yang sudah ditata. Coba tarik pojok kanan bawah keduanya, lalu ubah nilai `resize` di `style.css`.',
+    html: `<label for="bawaan">Bawaan browser</label>
+<textarea id="bawaan" rows="3" cols="30">Font monospace dan ukurannya bebas diubah ke segala arah.</textarea>
+
+<label for="ulasan">Sudah ditata</label>
+<textarea id="ulasan" class="rapi" rows="3" placeholder="Tulis ulasan Anda..."></textarea>`,
+    css: `body {
+  font-family: Arial, sans-serif;
+  padding: 12px 16px;
+}
+label {
+  display: block;
+  margin: 10px 0 4px;
+  font-weight: bold;
+}
+.rapi {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 80px;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #aab;
+  border-radius: 8px;
+  resize: vertical;
+}`
+  },
+  tantangan: {
+    judul: 'Kolom alamat pengiriman yang terpotong',
+    latar: 'Pada halaman checkout toko daring, kolom alamat memakai `<input>` satu baris. Alamat yang panjang (nama jalan, RT/RW, kelurahan, patokan) terpotong dan sulit diperiksa, sehingga beberapa paket salah kirim. Kolom ini harus diganti dengan textarea yang tampil serasi dengan kolom lain.',
+    tugas: [
+      'Ganti `<input>` alamat dengan `<textarea>` ber-`name="alamat"`, `rows="3"`, wajib diisi, dan maksimal 200 karakter. Pertahankan `id="alamat"` agar label tetap terhubung.',
+      'Di CSS, buat textarea selebar kolom nama, memakai font yang sama dengan halaman, dan tinggi minimal 80px.',
+      'Izinkan pengguna mengubah tingginya saja, bukan lebarnya.'
+    ],
+    awal: {
+      html: `<form class="checkout">
+  <label for="nama">Nama penerima</label>
+  <input id="nama" name="nama" required>
+
+  <label for="alamat">Alamat lengkap</label>
+  <!-- TODO 1: ganti input berikut dengan textarea -->
+  <input id="alamat" name="alamat">
+
+  <button>Bayar sekarang</button>
+</form>`,
+      css: `body {
+  font-family: Georgia, serif;
+  padding: 12px 16px;
+}
+.checkout { width: 320px; }
+label { display: block; margin: 10px 0 4px; font-weight: bold; }
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid #aab;
+  border-radius: 6px;
+}
+button { margin-top: 12px; padding: 9px 14px; border: 0; border-radius: 8px; background: #12a35a; color: white; font: inherit; }
+
+/* TODO 2 & 3: tata textarea di sini */
+`
+    },
+    solusi: {
+      html: `<form class="checkout">
+  <label for="nama">Nama penerima</label>
+  <input id="nama" name="nama" required>
+
+  <label for="alamat">Alamat lengkap</label>
+  <textarea id="alamat" name="alamat" rows="3" maxlength="200" required placeholder="Jalan, RT/RW, kelurahan, patokan"></textarea>
+
+  <button>Bayar sekarang</button>
+</form>`,
+      css: `body {
+  font-family: Georgia, serif;
+  padding: 12px 16px;
+}
+.checkout { width: 320px; }
+label { display: block; margin: 10px 0 4px; font-weight: bold; }
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid #aab;
+  border-radius: 6px;
+}
+button { margin-top: 12px; padding: 9px 14px; border: 0; border-radius: 8px; background: #12a35a; color: white; font: inherit; }
+
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 80px;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid #aab;
+  border-radius: 6px;
+  resize: vertical;
+}`
+    },
+    cek: [
+      ['Alamat memakai textarea (name="alamat", rows="3") dan input alamat sudah tidak ada.', T => { const t = T.$('textarea[name=alamat]'); return !!t && t.id === 'alamat' && t.getAttribute('rows') === '3' && !T.$('input[name=alamat]'); }],
+      ['Textarea wajib diisi dan dibatasi 200 karakter.', T => { const t = T.$('textarea'); return !!t && t.required && t.maxLength === 200; }],
+      ['Lebarnya sama dengan kolom nama.', T => { const a = T.box('textarea'), b = T.box('#nama'); return !!a && Math.abs(a.width - b.width) < 1.5; }],
+      ['Font sama dengan halaman dan tinggi minimal 80px.', T => !!T.$('textarea') && T.css('textarea', 'font-family') === T.css('body', 'font-family') && T.box('textarea').height >= 79.5],
+      ['Hanya tingginya yang dapat diubah pengguna.', T => T.css('textarea', 'resize') === 'vertical']
+    ]
+  }
+};
+
+const FA = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">';
+
+C['Font Awesome icons'] = {
+  teori: [
+    'Font Awesome adalah pustaka ikon yang sangat populer. Cara tercepat memakainya adalah melalui CDN (Content Delivery Network), yaitu server publik yang menyediakan berkas pustaka sehingga Anda tidak perlu mengunduhnya ke proyek. Cukup tambahkan satu baris di `<head>`: `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">`.',
+    'Ikon ditulis dengan elemen `<i>` yang diberi dua kelas: kelas gaya dan kelas nama ikon, misalnya `<i class="fa-solid fa-house"></i>`. Gaya yang tersedia gratis adalah `fa-solid` (padat), `fa-regular` (garis, untuk sebagian ikon), dan `fa-brands` (logo merek seperti `fa-github`, `fa-whatsapp`, `fa-instagram`). Nama setiap ikon dapat dicari di fontawesome.com/icons.',
+    'Ikon diperlakukan seperti teks: ukurannya mengikuti `font-size` dan warnanya mengikuti `color`, sehingga dapat ditata dengan CSS biasa. Untuk aksesibilitas, beri `aria-hidden="true"` pada `<i>` agar pembaca layar tidak membacanya, dan bila sebuah tautan atau tombol hanya berisi ikon, beri `aria-label` yang menjelaskan fungsinya.'
+  ],
+  poin: [
+    'Pasang `<link>` CDN di `<head>` satu kali.',
+    '`<i class="fa-solid fa-nama">`; logo merek memakai `fa-brands`.',
+    'Ukuran = `font-size`, warna = `color`; tambahkan `aria-hidden="true"` dan `aria-label` pada tombol ikon.'
+  ],
+  contoh: {
+    ket: 'Navigasi dengan ikon dari CDN Font Awesome. Ubah `font-size` atau `color` di `style.css` dan perhatikan ikonnya ikut berubah. Ikon dimuat dari internet, sehingga memerlukan koneksi.',
+    head: FA,
+    html: `<nav class="menu">
+  <a href="#"><i class="fa-solid fa-house" aria-hidden="true"></i> Beranda</a>
+  <a href="#"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Keranjang</a>
+  <a href="#"><i class="fa-regular fa-user" aria-hidden="true"></i> Akun</a>
+</nav>
+<p class="besar">
+  <i class="fa-solid fa-star" aria-hidden="true"></i>
+  <i class="fa-solid fa-heart" aria-hidden="true"></i>
+  <i class="fa-brands fa-github" aria-hidden="true"></i>
+</p>`,
+    css: `body {
+  font-family: Arial, sans-serif;
+  padding: 12px 16px;
+}
+.menu {
+  display: flex;
+  gap: 18px;
+}
+.menu a {
+  color: #1f2330;
+  text-decoration: none;
+}
+.menu i { color: #2b6cff; }
+.besar {
+  font-size: 32px;
+  color: #ff3d8b;
+  display: flex;
+  gap: 16px;
+}`
+  },
+  tantangan: {
+    judul: 'Ikon media sosial di footer portofolio',
+    latar: 'Footer situs portofolio Anda masih berisi tiga tautan kosong menuju GitHub, LinkedIn, dan email. Anda ingin menampilkannya sebagai ikon berukuran 24px berwarna kuning, tanpa teks, tetapi tetap dapat dipahami oleh pengguna pembaca layar.',
+    tugas: [
+      'Pasang CSS Font Awesome dari CDN di `<head>`.',
+      'Isi setiap tautan dengan ikon yang sesuai: `fa-brands fa-github`, `fa-brands fa-linkedin`, dan `fa-solid fa-envelope`. Beri setiap `<i>` atribut `aria-hidden="true"`.',
+      'Beri setiap tautan `aria-label` yang menjelaskan tujuannya, lalu buat ikon berukuran 24px dan berwarna `#ffd24a`.'
+    ],
+    awal: {
+      head: '<!-- TODO 1: pasang CSS Font Awesome dari CDN di sini -->',
+      html: `<footer class="kaki">
+  <p>© 2026 Budi · Web Developer</p>
+  <div class="sosial">
+    <!-- TODO 2 & 3: isi ikon dan aria-label pada setiap tautan -->
+    <a href="https://github.com/budi"></a>
+    <a href="https://linkedin.com/in/budi"></a>
+    <a href="mailto:budi@example.com"></a>
+  </div>
+</footer>`,
+      css: `body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+}
+.kaki {
+  background: #1b1442;
+  color: white;
+  padding: 16px;
+  text-align: center;
+}
+.sosial {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+/* TODO 3: ukuran dan warna ikon */
+`
+    },
+    solusi: {
+      head: FA,
+      html: `<footer class="kaki">
+  <p>© 2026 Budi · Web Developer</p>
+  <div class="sosial">
+    <a href="https://github.com/budi" aria-label="GitHub Budi"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+    <a href="https://linkedin.com/in/budi" aria-label="LinkedIn Budi"><i class="fa-brands fa-linkedin" aria-hidden="true"></i></a>
+    <a href="mailto:budi@example.com" aria-label="Kirim email ke Budi"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a>
+  </div>
+</footer>`,
+      css: `body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+}
+.kaki {
+  background: #1b1442;
+  color: white;
+  padding: 16px;
+  text-align: center;
+}
+.sosial {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.sosial a {
+  font-size: 24px;
+  color: #ffd24a;
+}`
+    },
+    cek: [
+      ['CSS Font Awesome dari CDN terpasang di `<head>`.', T => /<head[\s\S]*<link[^>]+href=["']https:\/\/[^"']*(font-awesome|fontawesome)[^"']*\.css["'][\s\S]*<\/head>/i.test(T.files['index.html'])],
+      ['Ketiga tautan berisi ikon yang sesuai.', T => { const a = T.$$('.sosial a'); const has = (x, pre, ic) => !!x && (!!x.querySelector('i' + (pre ? '.' + pre : '') + '.fa-' + ic) || !!x.querySelector('svg[data-icon="' + ic + '"]' + (pre === 'fa-brands' ? '[data-prefix="fab"]' : ''))); return a.length === 3 && has(a[0], 'fa-brands', 'github') && has(a[1], 'fa-brands', 'linkedin') && has(a[2], '', 'envelope'); }],
+      ['Setiap ikon memakai `aria-hidden="true"` dan setiap tautan memiliki `aria-label`.', T => { const a = T.$$('.sosial a'); return a.length === 3 && a.every(x => (x.getAttribute('aria-label') || '').trim().length > 2 && x.querySelector('i')?.getAttribute('aria-hidden') === 'true'); }],
+      ['Ikon berukuran 24px dan berwarna #ffd24a.', T => { const i = T.$$('.sosial i'); return i.length === 3 && i.every(x => T.css(x, 'font-size') === '24px' && T.css(x, 'color') === 'rgb(255, 210, 74)'); }]
+    ]
+  }
+};
 })();
