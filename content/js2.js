@@ -2166,4 +2166,147 @@ document.getElementById("jumlah-barang").textContent = jumlahBarang;`
     ]
   }
 };
+
+C['data attributes'] = {
+  teori: [
+    'Atribut `data-*` dipakai untuk menyimpan informasi tambahan pada elemen HTML, misalnya `<button data-id="12" data-harga="18000">`. Bagian setelah `data-` boleh dinamai bebas dengan huruf kecil dan tanda hubung. Browser tidak menampilkan atribut ini dan tidak mengubah perilaku elemen karenanya, sehingga aman dipakai sebagai "catatan" untuk JavaScript dan CSS.',
+    'Aturan penamaan: di HTML, nama yang terdiri dari beberapa kata dipisahkan dengan tanda hubung (kebab-case) dan ditulis huruf kecil, misalnya `data-nama-produk` atau `data-filter-kategori`. Jangan memakai camelCase di HTML. Nama atribut HTML tidak membedakan huruf besar dan kecil, sehingga browser mengubah `data-namaProduk` menjadi `data-namaproduk`. Akibatnya `el.dataset.namaProduk` bernilai `undefined`, sedangkan yang tersedia justru `el.dataset.namaproduk`.',
+    'Di JavaScript, semua atribut `data-*` dibaca melalui properti `dataset` dengan nama tanpa awalan `data-`, dan setiap tanda hubung beserta huruf sesudahnya diubah menjadi huruf besar (camelCase): `data-harga` → `el.dataset.harga`, `data-nama-produk` → `el.dataset.namaProduk`, `data-filter-kategori` → `el.dataset.filterKategori`. Arah sebaliknya juga berlaku: `el.dataset.namaProduk = "Kopi"` menghasilkan atribut `data-nama-produk="Kopi"`. Bila ingin memakai nama aslinya yang bertanda hubung, gunakan `el.getAttribute("data-nama-produk")`, dan di selektor CSS maupun `querySelector` tulis `[data-nama-produk]`. Nilai `dataset` selalu berupa string, sehingga angka perlu diubah dengan `Number()`; `delete el.dataset.status` menghapus atribut `data-status`.',
+    'CSS juga dapat memakai atribut ini melalui selektor atribut, misalnya `[data-status="selesai"] { opacity: .5; }`, atau menampilkan nilainya dengan `content: attr(data-label)` pada `::before`/`::after`. Pola yang umum adalah memasang satu event listener yang sama ke banyak tombol, lalu membaca `dataset` untuk mengetahui tombol mana yang diklik dan data apa yang dibawanya.'
+  ],
+  poin: [
+    'HTML pakai tanda hubung huruf kecil: `data-nama-produk`, bukan `data-namaProduk`.',
+    'JS pakai camelCase tanpa `data-`: `el.dataset.namaProduk`; atau `getAttribute("data-nama-produk")`.',
+    'Selektor CSS/`querySelector` memakai nama HTML: `[data-nama-produk]`. Nilai `dataset` selalu string.',
+    'CSS: selektor `[data-status="aktif"]` dan `attr(data-…)`.'
+  ],
+  contoh: {
+    ket: 'Pemilih ukuran kaos. Setiap tombol membawa ukuran dan stoknya sendiri dalam atribut `data-*`. CSS mencoret ukuran yang stoknya 0, dan JavaScript menandai pilihan dengan `data-dipilih`. Perhatikan tombol XL: atribut `data-nama-panjang` dibaca sebagai `dataset.namaPanjang`. Klik XL lalu lihat konsol.',
+    html: `<p>Pilih ukuran:</p>
+<div class="ukuran">
+  <button data-ukuran="S" data-stok="4">S</button>
+  <button data-ukuran="M" data-stok="0">M</button>
+  <button data-ukuran="L" data-stok="12">L</button>
+  <button data-ukuran="XL" data-stok="2" data-nama-panjang="Extra Large">XL</button>
+</div>
+<p id="info">Belum ada ukuran dipilih.</p>`,
+    css: `${UI}
+.ukuran { display: flex; gap: 8px; }
+.ukuran button { min-width: 48px; }
+.ukuran button[data-stok="0"] { background: #c9ccd6; text-decoration: line-through; cursor: not-allowed; }
+.ukuran button[data-dipilih] { outline: 3px solid #ffd24a; outline-offset: 2px; }`,
+    js: `document.querySelectorAll(".ukuran button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const stok = Number(btn.dataset.stok);
+    // data-nama-panjang di HTML  →  dataset.namaPanjang di JS
+    const nama = btn.dataset.namaPanjang || btn.dataset.ukuran;
+    console.log("dataset:", JSON.stringify({ ...btn.dataset }));
+    console.log('getAttribute("data-nama-panjang"):', btn.getAttribute("data-nama-panjang"));
+
+    if (stok === 0) {
+      document.getElementById("info").textContent = \`Ukuran \${nama} sedang habis.\`;
+      return;
+    }
+
+    document.querySelectorAll("[data-dipilih]").forEach((b) => delete b.dataset.dipilih);
+    btn.dataset.dipilih = "";
+    document.getElementById("info").textContent = \`Ukuran \${nama} dipilih · sisa stok \${stok}.\`;
+  });
+});`,
+    console: true
+  },
+  tantangan: {
+    judul: 'Filter kategori menu kafe',
+    latar: 'Menu digital sebuah kafe semakin panjang, dan pelanggan kesulitan menemukan minuman atau makanan yang mereka cari. Pemilik kafe ingin ada tombol filter per kategori. Setiap menu sudah diberi atribut `data-kategori`, kecuali dua menu yang baru ditambahkan, dan setiap tombol filter membawa atribut `data-filter-kategori`.',
+    tugas: [
+      'Di HTML, beri atribut `data-kategori` yang sesuai pada "Es Teh Lemon" (`teh`) dan "Roti Bakar Cokelat" (`makanan`). Lencana di samping menu akan menampilkan kategorinya.',
+      'Di JavaScript, baca nilai `data-filter-kategori` dari tombol yang diklik (ingat aturan penamaan di `dataset`). Tampilkan hanya menu yang `data-kategori`-nya sama dengan nilai itu; tombol "Semua" menampilkan seluruh menu.',
+      'Tandai hanya tombol yang diklik dengan `data-aktif="ya"` agar tampil menyala, dan lepaskan tanda itu dari tombol lain.'
+    ],
+    awal: {
+      html: `<h3>Menu Kafe Senja</h3>
+<div class="filter">
+  <button data-filter-kategori="semua" data-aktif="ya">Semua</button>
+  <button data-filter-kategori="kopi">Kopi</button>
+  <button data-filter-kategori="teh">Teh</button>
+  <button data-filter-kategori="makanan">Makanan</button>
+</div>
+<ul id="menu">
+  <li data-kategori="kopi">Kopi Susu Gula Aren <b>Rp18.000</b></li>
+  <li data-kategori="kopi">Americano <b>Rp15.000</b></li>
+  <li data-kategori="teh">Teh Melati <b>Rp10.000</b></li>
+  <!-- TODO 1: beri data-kategori yang sesuai pada dua menu berikut -->
+  <li>Es Teh Lemon <b>Rp12.000</b></li>
+  <li>Roti Bakar Cokelat <b>Rp16.000</b></li>
+  <li data-kategori="makanan">Pisang Goreng <b>Rp12.000</b></li>
+</ul>`,
+      css: `${UI}
+.filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.filter button { background: #eef1f8; color: #1f2330; }
+.filter button[data-aktif="ya"] { background: #2b6cff; color: white; }
+#menu { list-style: none; padding: 0; margin: 0; }
+#menu li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed #ccd; }
+#menu li b { margin-left: auto; }
+/* lencana kategori, diambil dari nilai data-kategori */
+#menu li::after { content: attr(data-kategori); order: -1; font-size: 11px; background: #ffe9a8; border-radius: 6px; padding: 2px 6px; min-width: 52px; text-align: center; }
+/* atribut hidden harus tetap menyembunyikan li walaupun li memakai display: flex */
+#menu li[hidden] { display: none; }`,
+      js: `const tombol = document.querySelectorAll(".filter button");
+const menu = document.querySelectorAll("#menu li");
+
+tombol.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    // TODO 2a: ganti "" dengan nilai atribut data-filter-kategori milik tombol ini
+    const pilihan = "";
+
+    // TODO 2b: tampilkan hanya menu yang data-kategori-nya sama dengan pilihan
+    //         ("semua" menampilkan seluruh menu). Petunjuk: item.hidden = true / false
+
+
+    // TODO 3: tandai hanya tombol yang diklik dengan data-aktif="ya"
+
+  });
+});`
+    },
+    solusi: {
+      html: `<h3>Menu Kafe Senja</h3>
+<div class="filter">
+  <button data-filter-kategori="semua" data-aktif="ya">Semua</button>
+  <button data-filter-kategori="kopi">Kopi</button>
+  <button data-filter-kategori="teh">Teh</button>
+  <button data-filter-kategori="makanan">Makanan</button>
+</div>
+<ul id="menu">
+  <li data-kategori="kopi">Kopi Susu Gula Aren <b>Rp18.000</b></li>
+  <li data-kategori="kopi">Americano <b>Rp15.000</b></li>
+  <li data-kategori="teh">Teh Melati <b>Rp10.000</b></li>
+  <li data-kategori="teh">Es Teh Lemon <b>Rp12.000</b></li>
+  <li data-kategori="makanan">Roti Bakar Cokelat <b>Rp16.000</b></li>
+  <li data-kategori="makanan">Pisang Goreng <b>Rp12.000</b></li>
+</ul>`,
+      js: `const tombol = document.querySelectorAll(".filter button");
+const menu = document.querySelectorAll("#menu li");
+
+tombol.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const pilihan = btn.dataset.filterKategori;
+
+    menu.forEach((item) => {
+      item.hidden = pilihan !== "semua" && item.dataset.kategori !== pilihan;
+    });
+
+    tombol.forEach((b) => {
+      b.dataset.aktif = b === btn ? "ya" : "tidak";
+    });
+  });
+});`
+    },
+    cek: [
+      ['Keenam menu memiliki `data-kategori` yang benar.', T => { const k = T.$$('#menu li').map(x => x.dataset.kategori); return k.join() === 'kopi,kopi,teh,teh,makanan,makanan'; }],
+      ['Filter "Kopi" hanya menampilkan 2 menu kopi.', T => { const vis = () => T.$$('#menu li').filter(x => x.getClientRects().length && T.css(x, 'visibility') !== 'hidden'); T.click('[data-filter-kategori="kopi"]'); const v = vis(); return v.length === 2 && v.every(x => /Kopi Susu|Americano/.test(x.textContent)); }],
+      ['Filter "Teh" dan "Makanan" bekerja, dan "Semua" menampilkan kembali 6 menu.', T => { const vis = () => T.$$('#menu li').filter(x => x.getClientRects().length && T.css(x, 'visibility') !== 'hidden'); T.click('[data-filter-kategori="teh"]'); const a = vis(); T.click('[data-filter-kategori="makanan"]'); const b = vis(); T.click('[data-filter-kategori="semua"]'); const c = vis(); return a.length === 2 && a.every(x => /Teh/.test(x.textContent)) && b.length === 2 && b.every(x => /Roti|Pisang/.test(x.textContent)) && c.length === 6; }],
+      ['Hanya tombol yang diklik bertanda `data-aktif="ya"`.', T => { T.click('[data-filter-kategori="teh"]'); const on = T.$$('.filter button').filter(b => b.getAttribute('data-aktif') === 'ya'); const ok1 = on.length === 1 && on[0].dataset.filterKategori === 'teh'; T.click('[data-filter-kategori="kopi"]'); const on2 = T.$$('.filter button').filter(b => b.getAttribute('data-aktif') === 'ya'); return ok1 && on2.length === 1 && on2[0].dataset.filterKategori === 'kopi'; }]
+    ]
+  }
+};
 })();

@@ -274,7 +274,7 @@ textarea.plain{font-size:13px}
   </div>
   <div class="prog" title="Hijau: udah nempel. Kuning: masih ragu.">
     <div class="bar" aria-hidden="true"><i id="barOk" style="width:0"></i><b id="barMid" style="width:0"></b></div>
-    <span id="progText">0/117 nempel</span>
+    <span id="progText">0/118 nempel</span>
   </div>
   <div class="actions">
     <button class="btn primary" id="quizBtn">Kuis acak</button>
@@ -406,6 +406,7 @@ const TREE = [
    ['element.style','Mengubah CSS inline elemen langsung dari JS; nama properti ditulis camelCase.','box.style.backgroundColor = "tomato"'],
    ['toggling classes','classList.toggle() menambah class kalau belum ada dan menghapusnya kalau sudah ada; cocok untuk dark mode atau menu.','document.body.classList.toggle("dark")'],
    ['classList.remove','Menghapus class dari elemen; pasangannya classList.add().','modal.classList.remove("hidden")'],
+   ['data attributes','Menyimpan data tambahan di elemen dengan atribut data-*. Di HTML pakai tanda hubung huruf kecil (data-nama-produk, bukan camelCase); di JS dibaca lewat dataset dalam camelCase (dataset.namaProduk).','<button data-nama-produk="Kopi" data-harga="18000">Beli</button>\nbtn.dataset.namaProduk  // "Kopi"\nNumber(btn.dataset.harga)  // 18000'],
    ['setTimeout','Menjalankan function sekali setelah jeda tertentu (dalam milidetik).','setTimeout(() => {\n  pesan.textContent = ""\n}, 3000)']]},
   {name:'Form & event', kids:[
    ['addEventListener()','Mendengarkan event (click, input, submit) pada elemen lalu menjalankan function.','btn.addEventListener("click", function() {\n  console.log("diklik!")\n})'],
