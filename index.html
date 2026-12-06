@@ -274,7 +274,7 @@ textarea.plain{font-size:13px}
   </div>
   <div class="prog" title="Hijau: udah nempel. Kuning: masih ragu.">
     <div class="bar" aria-hidden="true"><i id="barOk" style="width:0"></i><b id="barMid" style="width:0"></b></div>
-    <span id="progText">0/118 nempel</span>
+    <span id="progText">0/119 nempel</span>
   </div>
   <div class="actions">
     <button class="btn primary" id="quizBtn">Kuis acak</button>
@@ -410,6 +410,7 @@ const TREE = [
    ['setTimeout','Menjalankan function sekali setelah jeda tertentu (dalam milidetik).','setTimeout(() => {\n  pesan.textContent = ""\n}, 3000)']]},
   {name:'Form & event', kids:[
    ['addEventListener()','Mendengarkan event (click, input, submit) pada elemen lalu menjalankan function.','btn.addEventListener("click", function() {\n  console.log("diklik!")\n})'],
+   ['The event object (e)','Parameter e pada function(e) diisi browser dengan objek event: e.target (elemen yang diklik), e.key (tombol keyboard), e.target.value, e.preventDefault(). Dasar event delegation.','list.addEventListener("click", function(e) {\n  console.log(e.target)  // elemen yang diklik\n})'],
    ['input.value','Mengambil (atau mengosongkan) isi yang diketik user di input.','const isi = inputEl.value\ninputEl.value = ""'],
    ['forms','form mengelompokkan input dan tombol submit; event submit terpicu saat form dikirim.','<form id="daftar">\n  <input name="email">\n  <button>Daftar</button>\n</form>'],
    ['event.preventDefault','Mencegah perilaku bawaan browser, misalnya form yang me-refresh halaman saat submit.','form.addEventListener("submit", function(e) {\n  e.preventDefault()\n})'],

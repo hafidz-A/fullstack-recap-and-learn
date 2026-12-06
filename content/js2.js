@@ -2309,4 +2309,153 @@ tombol.forEach((btn) => {
     ]
   }
 };
+
+C['The event object (e)'] = {
+  teori: [
+    'Setiap kali sebuah event terjadi, browser memanggil function listener sambil mengirimkan satu argumen: objek event yang berisi keterangan tentang kejadian itu. Untuk menerimanya, cukup tuliskan satu parameter pada function: `btn.addEventListener("click", function (e) { ... })` atau versi arrow `(e) => { ... }`. Nama parameter bebas; `e`, `evt`, dan `event` adalah nama yang paling umum. Bila parameter itu tidak ditulis, objek event tetap dikirim, hanya saja tidak dapat dipakai.',
+    'Properti yang paling sering dipakai: `e.target` adalah elemen tempat event bermula (misalnya tombol yang benar-benar diklik), sedangkan `e.currentTarget` adalah elemen tempat listener dipasang. `e.type` berisi jenis event (`"click"`, `"keydown"`, dan seterusnya), `e.key` berisi tombol keyboard yang ditekan (`"Enter"`, `"a"`, `"Escape"`), dan `e.target.value` berisi isi input yang memicu event. Objek event juga memiliki metode, misalnya `e.preventDefault()` untuk mencegah perilaku bawaan browser.',
+    'Karena event "menggelembung" (bubbling) dari elemen yang diklik ke elemen induknya, cukup satu listener pada elemen induk untuk menangani banyak tombol di dalamnya. Teknik ini disebut event delegation: listener membaca `e.target` (sering bersama `e.target.closest("li")` dan atribut `data-*`) untuk mengetahui tombol mana yang diklik. Keuntungannya, elemen yang ditambahkan belakangan otomatis ikut tertangani tanpa perlu memasang listener baru.'
+  ],
+  poin: [
+    '`function (e) { }`: `e` diisi otomatis oleh browser; namanya bebas.',
+    '`e.target` = elemen yang diklik; `e.currentTarget` = elemen pemilik listener.',
+    '`e.key` untuk keyboard, `e.target.value` untuk input, `e.preventDefault()` untuk mencegah bawaan.',
+    'Event delegation: satu listener di induk + `e.target`.'
+  ],
+  contoh: {
+    ket: 'Pelacak event. Klik di berbagai bagian kotak (judul, tombol, atau area kosong): `e.target` berubah mengikuti elemen yang diklik, sedangkan `e.currentTarget` selalu kotak itu. Ketik di input untuk melihat `e.key` dan `e.target.value`.',
+    html: `<div id="area" class="area">
+  <h4>Kotak pelacak</h4>
+  <button>Tombol</button>
+  <span class="lencana">lencana</span>
+</div>
+<input id="ketik" placeholder="Ketik sesuatu di sini">
+<p id="info">Klik kotak atau ketik di input.</p>`,
+    css: `${UI}
+.area { border: 2px dashed #8aa4ff; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; cursor: pointer; }
+.area h4 { margin: 0 0 8px; }
+.lencana { background: #ffe9a8; border-radius: 6px; padding: 3px 8px; margin-left: 8px; }
+#info { background: #f2f4fa; border-radius: 8px; padding: 8px 10px; font-family: monospace; }`,
+    js: `const info = document.getElementById("info");
+
+document.getElementById("area").addEventListener("click", function (e) {
+  info.textContent =
+    \`e.type: \${e.type} · e.target: <\${e.target.tagName.toLowerCase()}> · e.currentTarget: <\${e.currentTarget.tagName.toLowerCase()}>\`;
+  console.log("diklik:", e.target.tagName, "| posisi:", e.offsetX, e.offsetY);
+});
+
+document.getElementById("ketik").addEventListener("keydown", (e) => {
+  info.textContent = \`e.type: \${e.type} · e.key: "\${e.key}"\`;
+});
+
+document.getElementById("ketik").addEventListener("input", (event) => {
+  console.log("e.target.value:", event.target.value);
+});`,
+    console: true
+  },
+  tantangan: {
+    judul: 'Daftar tugas dengan satu listener',
+    latar: 'Aplikasi daftar tugas sederhana memasang listener ke setiap tombol satu per satu. Akibatnya, tugas yang baru ditambahkan tidak bisa ditandai selesai atau dihapus. Tim memutuskan memakai event delegation: satu listener pada daftar yang membaca objek event untuk mengetahui tombol mana yang diklik.',
+    tugas: [
+      'Pasang satu listener `click` pada `#tugas`, lalu gunakan `e.target` dan atribut `data-aksi` untuk mengetahui tombol yang diklik.',
+      'Tombol `data-aksi="selesai"` menandai (atau membatalkan tanda) tugasnya dengan kelas `selesai`; tombol `data-aksi="hapus"` menghapus tugasnya. Petunjuk: `e.target.closest("li")`.',
+      'Saat tombol Enter ditekan di `#baru` (periksa `e.key`), tambahkan tugas baru berisi teks input ke daftar, lalu kosongkan input. Input kosong tidak ditambahkan.'
+    ],
+    awal: {
+      html: `<h3>Tugas Hari Ini</h3>
+<input id="baru" placeholder="Tambah tugas lalu tekan Enter">
+<ul id="tugas">
+  <li><span>Bayar tagihan listrik</span> <button data-aksi="selesai">Selesai</button> <button data-aksi="hapus">Hapus</button></li>
+  <li><span>Kirim laporan mingguan</span> <button data-aksi="selesai">Selesai</button> <button data-aksi="hapus">Hapus</button></li>
+  <li><span>Beli galon air</span> <button data-aksi="selesai">Selesai</button> <button data-aksi="hapus">Hapus</button></li>
+</ul>`,
+      css: `${UI}
+#baru { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
+#tugas { list-style: none; padding: 0; margin: 0; }
+#tugas li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px dashed #ccd; }
+#tugas li span { flex: 1; }
+#tugas button { padding: 4px 10px; font-size: 13px; }
+#tugas button[data-aksi="hapus"] { background: #e5484d; }
+#tugas li.selesai span { text-decoration: line-through; opacity: .5; }`,
+      js: `const daftar = document.getElementById("tugas");
+const input = document.getElementById("baru");
+
+// Menghasilkan elemen <li> baru; tambahkan dengan daftar.append(buatTugas("teks"))
+function buatTugas(teks) {
+  const li = document.createElement("li");
+  li.innerHTML = '<span></span> <button data-aksi="selesai">Selesai</button> <button data-aksi="hapus">Hapus</button>';
+  li.querySelector("span").textContent = teks;
+  return li;
+}
+
+// TODO 1 & 2: pasang SATU listener "click" pada daftar. Terima objek event (e),
+//             lalu gunakan e.target dan data-aksi untuk menandai selesai atau menghapus
+
+
+// TODO 3: saat Enter ditekan di input (periksa e.key), tambahkan tugas baru dan kosongkan input
+`
+    },
+    solusi: {
+      js: `const daftar = document.getElementById("tugas");
+const input = document.getElementById("baru");
+
+// Menghasilkan elemen <li> baru; tambahkan dengan daftar.append(buatTugas("teks"))
+function buatTugas(teks) {
+  const li = document.createElement("li");
+  li.innerHTML = '<span></span> <button data-aksi="selesai">Selesai</button> <button data-aksi="hapus">Hapus</button>';
+  li.querySelector("span").textContent = teks;
+  return li;
+}
+
+daftar.addEventListener("click", function (e) {
+  const aksi = e.target.dataset.aksi;
+  const li = e.target.closest("li");
+
+  if (aksi === "selesai") li.classList.toggle("selesai");
+  if (aksi === "hapus") li.remove();
+});
+
+input.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && input.value.trim() !== "") {
+    daftar.append(buatTugas(input.value.trim()));
+    input.value = "";
+  }
+});`
+    },
+    cek: [
+      ['Tombol "Selesai" mencoret tugasnya, dan klik kedua membatalkannya.', T => {
+        const coret = li => [li, li.querySelector('span')].some(x => x && /line-through/.test(T.css(x, 'text-decoration-line')));
+        const li = T.$$('#tugas li')[0]; if (!li) return false;
+        T.click(li.querySelector('[data-aksi="selesai"]')); const a = coret(li);
+        T.click(li.querySelector('[data-aksi="selesai"]')); const b = coret(li);
+        return a && !b && !coret(T.$$('#tugas li')[1]);
+      }],
+      ['Tombol "Hapus" menghapus tugas yang tepat.', T => {
+        const before = T.$$('#tugas li').length; const li = T.$$('#tugas li')[1]; if (!li) return false;
+        T.click(li.querySelector('[data-aksi="hapus"]'));
+        const txt = T.text('#tugas');
+        return T.$$('#tugas li').length === before - 1 && !/Kirim laporan mingguan/.test(txt) && /Bayar tagihan listrik/.test(txt);
+      }],
+      ['Enter di input menambah tugas baru dan mengosongkan input; input kosong tidak ditambahkan.', T => {
+        const inp = T.$('#baru'); if (!inp) return false;
+        const enter = () => ['keydown', 'keypress', 'keyup'].forEach(t => inp.dispatchEvent(new T.w.KeyboardEvent(t, {key:'Enter', code:'Enter', keyCode:13, which:13, bubbles:true})));
+        const n0 = T.$$('#tugas li').length;
+        T.type(inp, 'Siram tanaman'); enter();
+        const items = T.$$('#tugas li'); const ok1 = items.length === n0 + 1 && /Siram tanaman/.test(items[items.length - 1].textContent) && inp.value === '';
+        T.type(inp, ''); enter();
+        return ok1 && T.$$('#tugas li').length === n0 + 1;
+      }],
+      ['Tugas baru juga bisa ditandai selesai dan dihapus.', T => {
+        const inp = T.$('#baru'); if (!inp) return false;
+        T.type(inp, 'Tugas uji'); ['keydown', 'keypress', 'keyup'].forEach(t => inp.dispatchEvent(new T.w.KeyboardEvent(t, {key:'Enter', code:'Enter', keyCode:13, which:13, bubbles:true})));
+        const li = T.$$('#tugas li').find(x => /Tugas uji/.test(x.textContent)); if (!li) return false;
+        const sel = li.querySelector('[data-aksi="selesai"]'), del = li.querySelector('[data-aksi="hapus"]'); if (!sel || !del) return false;
+        T.click(sel); const coret = [li, li.querySelector('span')].some(x => x && /line-through/.test(T.css(x, 'text-decoration-line')));
+        T.click(del);
+        return coret && !T.$$('#tugas li').some(x => /Tugas uji/.test(x.textContent));
+      }],
+      ['Kode memakai objek event (`e.target` dan `e.key`).', T => { const js = T.files['index.js'].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''); return /\.target\b/.test(js) && /\.key\b/.test(js); }]
+    ]
+  }
+};
 })();
