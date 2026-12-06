@@ -796,9 +796,35 @@ const codeView = (name, src) => { const lang = /\.html$/.test(name) ? 'html' : /
 const isTerm = x => x && x.fx;
 const webOf = (x, base) => ENGINE.webFiles({...(base || {}), ...x});
 
-function makePlay(part, files, target){
-  if (isTerm(part)) return ENGINE.termPlay(part.fx, files, {editable:true, target, project:part.project});
-  return ENGINE.webPlay(files, {editable:true, console:!!part.console, target, project:part.project, minH:part.minH, maxH:part.maxH});
+function makePlay(part, files, target, extra){
+  if (isTerm(part)) return ENGINE.termPlay(part.fx, files, {editable:true, target, project:part.project, ...extra});
+  return ENGINE.webPlay(files, {editable:true, console:!!part.console, target, project:part.project, minH:part.minH, maxH:part.maxH, ...extra});
+}
+
+// ---------- Kode challenge tersimpan (per orang) ----------
+// Disimpan di browser (cepat, juga berlaku di luar claude.ai) dan, bila tersedia,
+// di database artifact pada jalur pribadi data/users/<id>/... agar ikut ke perangkat lain.
+const CODE_KEY = 'frm-code-v1:';
+let codeCol = null, onCodeDb = null;
+const codeTimers = {}, codeWrites = {};
+const codeId = name => { let x = 7; for (const c of name) x = (x * 31 + c.codePointAt(0)) >>> 0; return 'c-' + name.replace(/[^A-Za-z0-9_~:@+-]/g, '_').slice(0, 60) + '-' + x.toString(36); };
+const cleanFiles = (f, start) => { const out = {}; if (f && typeof f === 'object') for (const k in start) if (typeof f[k] === 'string') out[k] = f[k]; return out; };
+function codeLocal(name){ try { const r = JSON.parse(localStorage.getItem(CODE_KEY + name) || 'null'); return r && r.f && typeof r.t === 'number' ? r : null; } catch (e) { return null; } }
+function saveCode(name, files, start){
+  const f = cleanFiles(files, start);
+  const changed = Object.keys(start).some(k => (f[k] ?? start[k]) !== start[k]);
+  const rec = changed ? {f, t:Date.now()} : null;
+  try { if (rec) localStorage.setItem(CODE_KEY + name, JSON.stringify(rec)); else localStorage.removeItem(CODE_KEY + name); } catch (e) {}
+  if (!codeCol) return;
+  clearTimeout(codeTimers[name]);
+  codeTimers[name] = setTimeout(() => {
+    const ref = codeCol.doc(codeId(name));
+    codeWrites[name] = (codeWrites[name] || Promise.resolve()).then(() => rec ? ref.set({n:name, f:rec.f, t:rec.t}) : ref.delete()).catch(() => {});
+  }, 1200);
+}
+async function codeRemote(name){
+  if (!codeCol) return null;
+  try { const snap = await codeCol.doc(codeId(name)).get(); if (!snap.exists) return null; const d = snap.data(); return d && d.f && typeof d.t === 'number' ? {f:d.f, t:d.t} : null; } catch (e) { return null; }
 }
 async function runChecks(play, tc){
   await play.run(); await play.ready();
@@ -870,7 +896,28 @@ function renderPanel(n, quiz, keepScroll){
   const review = h('div', {'aria-live':'polite'});
   let lastRes = null;
   const checkBtn = h('button', {class:'btn sm primary', text:'Periksa hasil'});
-  const play = makePlay(tc, startFiles, solFiles);
+  const startMap = isTerm(tc) ? {'perintah.sh':startFiles} : startFiles;
+  const saveNote = h('p', {class:'note savenote', 'aria-live':'polite'});
+  let touched = false, noteT;
+  const noteSaved = msg => { saveNote.textContent = msg; clearTimeout(noteT); noteT = setTimeout(() => { saveNote.textContent = 'Perubahan kode Anda tersimpan otomatis.'; }, 2500); };
+  const play = makePlay(tc, startFiles, solFiles, {
+    onEdit:f => { touched = true; saveCode(n.name, f, startMap); noteSaved('Tersimpan.'); },
+    onReset:() => { touched = true; saveCode(n.name, startMap, startMap); noteSaved('Kode dikembalikan ke awal.'); }
+  });
+  saveNote.textContent = 'Perubahan kode Anda tersimpan otomatis.';
+  const local = codeLocal(n.name);
+  if (local) { play.load(cleanFiles(local.f, startMap)); saveNote.textContent = 'Kode terakhir Anda dipulihkan. Tekan "Kembalikan kode awal" untuk mulai dari awal.'; }
+  const pullRemote = async () => {
+    const r = await codeRemote(n.name);
+    if (!r || touched || current !== n) return;
+    const loc = codeLocal(n.name);
+    if (loc && loc.t >= r.t) { if (loc.t > r.t) saveCode(n.name, loc.f, startMap); return; }
+    const f = cleanFiles(r.f, startMap);
+    play.load(f, true);
+    try { localStorage.setItem(CODE_KEY + n.name, JSON.stringify({f, t:r.t})); } catch (e) {}
+    saveNote.textContent = 'Kode terakhir Anda dipulihkan. Tekan "Kembalikan kode awal" untuk mulai dari awal.';
+  };
+  if (codeCol) pullRemote(); else onCodeDb = pullRemote;
   checkBtn.onclick = async () => {
     checkBtn.disabled = true; result.replaceChildren(thinking('Memeriksa hasil kode Anda...'));
     try {
@@ -887,14 +934,14 @@ function renderPanel(n, quiz, keepScroll){
   const solBox = h('div', {class:'sol'});
   const showSol = h('details', null, h('summary', {text:'Lihat salah satu solusi'}),
     h('p', {class:'note', text:'Ini hanya salah satu cara. Bandingkan setelah Anda mencoba sendiri.'}), solBox,
-    h('div', {class:'row'}, h('button', {class:'btn sm', text:'Muat solusi ke editor', onclick:() => play.set(isTerm(tc) ? {'perintah.sh':solFiles} : {...solFiles})})));
+    h('div', {class:'row'}, h('button', {class:'btn sm', text:'Muat solusi ke editor', onclick:() => { const f = isTerm(tc) ? {'perintah.sh':solFiles} : {...solFiles}; play.load(f, true); touched = true; saveCode(n.name, f, startMap); noteSaved('Solusi dimuat ke editor.'); }})));
   showSol.addEventListener('toggle', () => { if (showSol.open && !solBox.childElementCount) { const f = isTerm(tc) ? {'perintah.sh':solFiles} : solFiles; const ks = Object.keys(f).filter(k => isTerm(tc) || startFiles[k] !== f[k]); (ks.length ? ks : Object.keys(f)).forEach(k => solBox.append(codeView(k, f[k]))); } });
   const chal = h('section', {class:'chal'},
     h('h3', {text:'Challenge: ' + tc.judul}),
     h('div', {class:'latar'}, h('b', {text:'Latar belakang'}), rich('p', tc.latar)),
     h('h4', {text:'Yang perlu Anda lakukan'}), h('ol', null, tc.tugas.map(t => rich('li', t))),
     h('p', {class:'note', text:isTerm(tc) ? 'Tulis perintah Anda di editor perintah.sh. Panel Target menunjukkan keadaan akhir yang harus dicapai.' : 'Lengkapi bagian bertanda TODO di editor. Panel Target menunjukkan tampilan yang harus dicapai; panel di sebelahnya berubah mengikuti kode Anda.'}),
-    play.el,
+    play.el, saveNote,
     h('div', {class:'row'}, checkBtn, reviewBtn), result, review, showSol);
 
   let top;
@@ -980,6 +1027,8 @@ new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => { const was =
     if (!db || !user) return;
     const uid = await user.id(); if (!uid) return;
     dbRef = db.doc('data/users/' + uid + '/progress');
+    codeCol = dbRef.collection('code');
+    if (onCodeDb) { const f = onCodeDb; onCodeDb = null; f(); }
     const snap = await dbRef.get();
     if (snap.exists) {
       const s = snap.data()?.s;

@@ -769,7 +769,8 @@ function editor(files, order, opts){
   new ResizeObserver(([en]) => { const w = en.contentRect.width; root.classList.toggle('narrow', w < 640); if (!root.dataset.sized && w) { root.dataset.sized = '1'; if (w < 640) { sideBox.hidden = true; refresh(); } } }).observe(root);
   refresh();
   setStatus(langOf(active || order[0]), 1, 1);
-  return {el:root, get:() => cb.all(), set:f => { order.forEach(n => { files[n] = f[n] ?? ''; panes[n].set(files[n]); panes[n].base(files[n]); }); refresh(); }, open:openFile};
+  return {el:root, get:() => cb.all(), set:f => { order.forEach(n => { files[n] = f[n] ?? ''; panes[n].set(files[n]); panes[n].base(files[n]); }); refresh(); },
+    load:f => { order.forEach(n => { if (typeof f[n] === 'string') { files[n] = f[n]; panes[n].set(f[n]); } }); refresh(); }, open:openFile};
 }
 
 // ---------- Tampilan (iframe + konsol) ----------
@@ -802,15 +803,15 @@ E.webPlay = (start, opts = {}) => {
   let t = null;
   const play = {};
   const run = () => mine.run(ed.get());
-  const ed = editor(files, order, {...opts, onSave:run, onEdit:() => { if (opts.live === false) return; clearTimeout(t); t = setTimeout(run, 650); opts.onEdit && opts.onEdit(files); }});
-  const reset = () => { ed.set({...start}); run(); };
+  const ed = editor(files, order, {...opts, onSave:run, onEdit:() => { opts.onEdit && opts.onEdit(files); if (opts.live === false) return; clearTimeout(t); t = setTimeout(run, 650); }});
+  const reset = () => { ed.set({...start}); run(); opts.onReset && opts.onReset(); };
   const bar = el('div', {class:'pbar'},
     el('button', {class:'btn sm primary', text:'Jalankan', onclick:run}),
     opts.editable === false ? null : el('button', {class:'btn sm', text:opts.resetLabel || 'Kembalikan kode awal', onclick:reset}),
     ...(opts.extra || []),
     el('span', {class:'pnote', text:opts.live === false ? '' : 'Tampilan diperbarui otomatis saat Anda mengetik.'}));
   const views = el('div', {class:'pviews' + (tgt ? ' two' : '')}, mine.el, tgt ? tgt.el : null);
-  Object.assign(play, {el:el('div', {class:'play'}, ed.el, bar, views), run, reset, frame:mine.frame, logs:mine.logs, files:() => ed.get(), set:f => { ed.set(f); run(); }, ready:() => mine.ready(), target:tgt, start:() => { run(); if (tgt) tgt.run(opts.target); }});
+  Object.assign(play, {el:el('div', {class:'play'}, ed.el, bar, views), run, reset, frame:mine.frame, logs:mine.logs, files:() => ed.get(), set:f => { ed.set(f); run(); }, load:(f, rerun) => { ed.load(f); if (rerun) run(); }, ready:() => mine.ready(), target:tgt, start:() => { run(); if (tgt) tgt.run(opts.target); }});
   return play;
 };
 
@@ -1418,15 +1419,15 @@ E.termPlay = (fx, start, opts = {}) => {
     mineBox.replaceChildren(el('div', {class:'plabel', text:opts.target != null ? 'Hasil perintah Anda' : 'Tampilan'}), termBox(S, true), el('div', {class:'tpanels'}, ...simPanels(S, fx)));
     return Promise.resolve(S);
   };
-  const ed = editor(files, ['perintah.sh'], {...opts, project:opts.project || 'terminal', onSave:run, onEdit:() => { if (opts.live === false) return; clearTimeout(t); t = setTimeout(run, 650); }});
+  const ed = editor(files, ['perintah.sh'], {...opts, project:opts.project || 'terminal', onSave:run, onEdit:() => { opts.onEdit && opts.onEdit(files); if (opts.live === false) return; clearTimeout(t); t = setTimeout(run, 650); }});
   let tgtBox = null;
   if (opts.target != null) {
     const T = simRun(fx, opts.target);
     tgtBox = el('div', {class:'pview tgt'}, el('div', {class:'plabel', text:'Target'}), termBox(T, false), el('div', {class:'tpanels'}, ...simPanels(T, fx)));
   }
-  const reset = () => { ed.set({'perintah.sh':start}); run(); };
+  const reset = () => { ed.set({'perintah.sh':start}); run(); opts.onReset && opts.onReset(); };
   const bar = el('div', {class:'pbar'}, el('button', {class:'btn sm primary', text:'Jalankan', onclick:run}), opts.editable === false ? null : el('button', {class:'btn sm', text:opts.resetLabel || 'Kembalikan kode awal', onclick:reset}), ...(opts.extra || []), el('span', {class:'pnote', text:'Setiap baris dijalankan berurutan di terminal simulasi; baris berawalan # diabaikan.'}));
   const views = el('div', {class:'pviews' + (tgtBox ? ' two' : '')}, mineBox, tgtBox);
-  return {el:el('div', {class:'play'}, ed.el, bar, views), run, reset, files:() => ed.get(), set:f => { ed.set(f); run(); }, sim:() => S, ready:() => Promise.resolve(), start:run};
+  return {el:el('div', {class:'play'}, ed.el, bar, views), run, reset, files:() => ed.get(), set:f => { ed.set(f); run(); }, load:(f, rerun) => { ed.load(f); if (rerun) run(); }, sim:() => S, ready:() => Promise.resolve(), start:run};
 };
 })();
