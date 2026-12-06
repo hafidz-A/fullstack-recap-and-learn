@@ -510,6 +510,24 @@ function pane(name, value, opts, cb){
     if (x.re) setTimeout(() => open(true));
   };
 
+  const comment = () => {
+    const [a, b] = CMT[lang];
+    editLines(L => { const all = L.filter(l => l.trim()).every(l => l.trim().startsWith(a.trim())); return L.map(l => { if (!l.trim()) return l; if (all) { let x = l.replace(a.trim() + ' ', '').replace(a.trim(), ''); if (b) x = x.replace(' ' + b.trim(), '').replace(b.trim(), ''); return x; } const ind = l.match(/^\s*/)[0]; return ind + a + l.slice(ind.length) + b; }); });
+  };
+  // klik nomor baris: caret ke akhir baris itu, siap diketik
+  const gotoLine = (ln, selectLine) => {
+    const L = ta.value.split('\n'); ln = Math.max(0, Math.min(L.length - 1, ln));
+    const s = L.slice(0, ln).join('\n').length + (ln ? 1 : 0);
+    ta.focus({preventScroll:true});
+    if (selectLine) ta.setSelectionRange(s, s + L[ln].length); else ta.setSelectionRange(s + L[ln].length, s + L[ln].length);
+    close(); caret();
+  };
+  gut.addEventListener('mousedown', e => { if (e.button > 0) return; e.preventDefault(); gotoLine(Math.floor((e.clientY - gut.getBoundingClientRect().top - 10) / 20)); });
+  // textarea tidak boleh menggulir sendiri; yang menggulir adalah .vbody
+  ta.addEventListener('scroll', () => { if (ta.scrollTop || ta.scrollLeft) { ta.scrollTop = 0; ta.scrollLeft = 0; } });
+  // klik di area kosong di bawah/samping kode tetap memberi caret
+  body.addEventListener('mousedown', e => { if (e.button > 0 || e.target !== body) return; const br = body.getBoundingClientRect(); if (e.clientX - br.left >= body.clientLeft + body.clientWidth || e.clientY - br.top >= body.clientTop + body.clientHeight) return; e.preventDefault(); const r = ta.getBoundingClientRect(); gotoLine(e.clientY > r.bottom ? 1e9 : Math.floor((e.clientY - r.top - 10) / 20)); });
+
   const PAIR = {'(':')', '[':']', '{':'}', '"':'"', "'":"'", '`':'`'};
   const unclosed = () => {
     const st = []; const re = /<(\/?)([a-zA-Z][\w-]*)(?:[^<>"']|"[^"]*"|'[^']*')*?(\/?)>/g; const src = ta.value.slice(0, ta.selectionStart).replace(/<!--[\s\S]*?-->/g, ''); let m;
@@ -563,9 +581,7 @@ function pane(name, value, opts, cb){
       if (opens && (/[})\]]/.test(next) || (lang === 'html' && v.slice(en).startsWith('</')))) { insert('\n' + ind + '  \n' + ind); const p = ta.selectionStart - ind.length - 1; ta.setSelectionRange(p, p); caret(); }
       else insert('\n' + ind + (opens ? '  ' : ''));
     } else if (mod && e.key === '/') {
-      e.preventDefault();
-      const [a, b] = CMT[lang];
-      editLines(L => { const all = L.filter(l => l.trim()).every(l => l.trim().startsWith(a.trim())); return L.map(l => { if (!l.trim()) return l; if (all) { let x = l.replace(a.trim() + ' ', '').replace(a.trim(), ''); if (b) x = x.replace(' ' + b.trim(), '').replace(b.trim(), ''); return x; } const ind = l.match(/^\s*/)[0]; return ind + a + l.slice(ind.length) + b; }); });
+      e.preventDefault(); comment();
     } else if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key) || (!sug && ['ArrowUp', 'ArrowDown'].includes(e.key))) close();
   });
   ta.addEventListener('input', e => {
@@ -580,7 +596,8 @@ function pane(name, value, opts, cb){
   ['keyup', 'click', 'focus', 'blur', 'select'].forEach(ev => ta.addEventListener(ev, () => setTimeout(caret)));
   ta.addEventListener('mousedown', close);
   body.addEventListener('scroll', () => { if (sug) place(); });
-  return {el:box, ta, name, lang, get:() => ta.value, dirty:() => ta.value !== initial, set:v => { ta.value = v; paint(); close(); }, base:v => { initial = v; }, focus:() => ta.focus()};
+  return {el:box, ta, name, lang, get:() => ta.value, dirty:() => ta.value !== initial, set:v => { ta.value = v; paint(); close(); }, base:v => { initial = v; }, focus:() => { ta.focus({preventScroll:true}); caret(); },
+    comment:() => { if (!ta.readOnly) { ta.focus(); comment(); } }, suggest:() => { ta.focus(); open(true); }, selectLine:() => gotoLine(ta.value.slice(0, ta.selectionStart).split('\n').length - 1, true)};
 }
 
 const SVG = (d, extra = '') => { const s = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${extra}`; const w = el('span'); w.innerHTML = s; return w.firstChild; };
@@ -620,14 +637,80 @@ function editor(files, order, opts){
   const badge = el('span', {class:'vbadge', hidden:''});
   const acts = el('div', {class:'vacts'}, actBtn('files', 'Explorer'), actBtn('search', 'Cari'), actBtn('git', 'Source Control', badge));
   const main = el('div', {class:'vmain'}, acts, sideBox, edArea);
-  const title = el('div', {class:'vtitle'}, el('span', {class:'vdots'}, el('i'), el('i'), el('i')), el('span', {class:'vmenu', text:'File  Edit  Selection  View  Go  Run  Terminal  Help'}), el('span', {class:'vcmd', text:'⌕ ' + project}), el('span', {class:'vhint', text:opts.editable === false ? '' : 'Ctrl+Space saran · Ctrl+S jalankan'}));
-  const root = el('div', {class:'vsc' + (opts.editable === false ? ' ro' : '')}, title, main, status);
+  // ---- menu, Quick Open ----
+  const drop = el('div', {class:'vdrop', role:'menu', hidden:''});
+  let dropBtn = null;
+  const outside = e => { if (!drop.contains(e.target) && !title.contains(e.target)) closeDrop(); };
+  const closeDrop = () => { drop.hidden = true; if (dropBtn) dropBtn.classList.remove('on'); dropBtn = null; document.removeEventListener('pointerdown', outside, true); };
+  const cur = () => active && panes[active];
+  const withPane = f => () => { const p = cur(); if (p) { p.focus(); f(p); } };
+  const save = () => opts.onSave && opts.onSave();
+  const MENUS = {
+    File: () => [['Buka cepat…', 'Ctrl+P', quick], ['Simpan & jalankan', 'Ctrl+S', save], '-', ['Tutup editor', '', () => active && closeTab(active)]],
+    Edit: () => [['Urungkan', 'Ctrl+Z', withPane(p => { document.execCommand('undo'); p.ta.setSelectionRange(p.ta.selectionEnd, p.ta.selectionEnd); })], ['Ulangi', 'Ctrl+Y', withPane(p => { document.execCommand('redo'); p.ta.setSelectionRange(p.ta.selectionEnd, p.ta.selectionEnd); })], '-', ['Komentar baris', 'Ctrl+/', withPane(p => p.comment())], ['Saran kode', 'Ctrl+Space', withPane(p => p.suggest())], '-', ['Cari di semua berkas', '', () => showSide('search')]],
+    Selection: () => [['Pilih semua', 'Ctrl+A', withPane(p => p.ta.select())], ['Pilih baris', '', withPane(p => p.selectLine())]],
+    View: () => [['Explorer', '', () => showSide('files')], ['Cari', '', () => showSide('search')], ['Source Control', '', () => showSide('git')], ['Tampilkan/sembunyikan sidebar', 'Ctrl+B', toggleSide], '-', [split ? 'Gabungkan editor' : 'Pisahkan editor', '', () => { split = !split; refresh(); }]],
+    Go: () => [...order, ...imgs()].map(n => ['Ke ' + n, '', () => go(n)]),
+    Run: () => [['Jalankan', 'Ctrl+S', save]],
+    Terminal: () => [['Jalankan kode', 'Ctrl+S', save]],
+    Help: () => [['Ctrl+Space', 'saran kode', null], ['Tab', 'Emmet, mis. p.kelas', null], ['Ctrl+/', 'komentar', null], ['Ctrl+P', 'buka berkas', null], ['Ctrl+B', 'sidebar', null], ['Ctrl+S', 'jalankan', null]]
+  };
+  const showDrop = (btn, items, center) => {
+    if (dropBtn === btn && !drop.hidden) return closeDrop();
+    closeDrop(); dropBtn = btn; btn.classList.add('on');
+    drop.replaceChildren(...items.map(x => {
+      if (x === '-') return el('div', {class:'vdsep'});
+      if (typeof x === 'string') return el('div', {class:'vdh', text:x});
+      if (!x[2]) return el('div', {class:'vdi info'}, el('span', {class:'vdl', text:x[0]}), el('span', {class:'vdk', text:x[1]}));
+      return el('button', {class:'vdi', type:'button', role:'menuitem', onmousedown:e => e.preventDefault(), onclick:() => { closeDrop(); x[2](); }}, el('span', {class:'vdl', text:x[0]}), el('span', {class:'vdk', text:x[1]}));
+    }));
+    place(btn, center);
+  };
+  const place = (btn, center) => {
+    drop.hidden = false;
+    const rr = root.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    let left = center ? br.left + br.width / 2 - drop.offsetWidth / 2 - rr.left : br.left - rr.left;
+    left = Math.max(6, Math.min(left, rr.width - drop.offsetWidth - 6));
+    drop.style.left = left + 'px'; drop.style.top = (br.bottom - rr.top + 2) + 'px';
+    document.addEventListener('pointerdown', outside, true);
+  };
+  const go = n => { if (n.startsWith('images/')) imgPane(n); openFile(n); };
+  const quick = () => {
+    const btn = cmdBtn;
+    if (dropBtn === btn && !drop.hidden) return closeDrop();
+    closeDrop(); dropBtn = btn; btn.classList.add('on');
+    const inp = el('input', {class:'vsearch', type:'text', placeholder:'Ketik nama berkas', 'aria-label':'Buka cepat berkas', autocomplete:'off', spellcheck:'false'});
+    const list = el('div', {role:'listbox'});
+    let qi = 0, found = [];
+    const draw = () => {
+      found = [...order, ...imgs()].filter(n => n.toLowerCase().includes(inp.value.trim().toLowerCase()));
+      qi = Math.max(0, Math.min(qi, found.length - 1));
+      list.replaceChildren(...(found.length ? found.map((n, i) => { const lg = n.startsWith('images/') ? 'img' : langOf(n); return el('button', {class:'vdi' + (i === qi ? ' on' : ''), type:'button', role:'option', onmousedown:e => e.preventDefault(), onclick:() => { closeDrop(); go(n); }}, el('span', {class:'vico ' + ICON[lg][1], text:ICON[lg][0]}), el('span', {class:'vdl', text:n})); }) : [el('div', {class:'vnote', text:'Tidak ada berkas yang cocok.'})]));
+    };
+    inp.addEventListener('input', () => { qi = 0; draw(); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); qi = (qi + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % Math.max(1, found.length); draw(); }
+      else if (e.key === 'Enter') { e.preventDefault(); const n = found[qi]; closeDrop(); if (n) go(n); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDrop(); const p = cur(); if (p) p.focus(); }
+    });
+    drop.replaceChildren(inp, list); draw(); place(btn, true);
+    setTimeout(() => inp.focus());
+  };
+  const menuBtns = Object.keys(MENUS).map(k => el('button', {class:'vmb', type:'button', 'aria-haspopup':'menu', onclick:e => showDrop(e.currentTarget, MENUS[k]())}, k));
+  const hamBtn = el('button', {class:'vham', type:'button', title:'Menu', 'aria-label':'Menu', 'aria-haspopup':'menu', onclick:e => showDrop(e.currentTarget, ['FILE', ...MENUS.File(), 'EDIT', ...MENUS.Edit(), 'VIEW', ...MENUS.View(), 'GO', ...MENUS.Go(), 'BANTUAN', ...MENUS.Help()])}, '☰');
+  const cmdBtn = el('button', {class:'vcmd', type:'button', title:'Buka cepat berkas (Ctrl+P)', onclick:quick}, '⌕ ' + project);
+  const title = el('div', {class:'vtitle'}, el('span', {class:'vdots'}, el('i'), el('i'), el('i')), hamBtn, el('span', {class:'vmenu'}, ...menuBtns), cmdBtn, el('span', {class:'vhint', text:opts.editable === false ? '' : 'Ctrl+Space saran · Ctrl+S jalankan'}));
+  const root = el('div', {class:'vsc' + (opts.editable === false ? ' ro' : '')}, title, main, status, drop);
+  const narrow = () => root.classList.contains('narrow');
+  const showSide = k => { side = k; sideBox.hidden = false; refresh(); if (k === 'search') setTimeout(() => searchIn.focus()); };
+  const toggleSide = () => { sideBox.hidden = !sideBox.hidden; refresh(); };
+  const hideSide = () => { sideBox.hidden = true; acts.querySelectorAll('.vab').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); };
 
   const openFile = n => { if (!tabs.includes(n)) tabs.push(n); active = n; refresh(); const p = panes[n]; if (p) setTimeout(() => p.focus()); };
   const closeTab = n => { const i = tabs.indexOf(n); tabs.splice(i, 1); if (active === n) active = tabs[Math.min(i, tabs.length - 1)] || null; refresh(); };
   const row = (n, depth, extra) => {
     const lang = n.startsWith('images/') ? 'img' : langOf(n);
-    return el('button', {class:'vfile' + (n === active ? ' on' : ''), type:'button', style:`padding-left:${10 + depth * 12}px`, onclick:() => { if (n.startsWith('images/')) imgPane(n); openFile(n); }},
+    return el('button', {class:'vfile' + (n === active ? ' on' : ''), type:'button', style:`padding-left:${10 + depth * 12}px`, onclick:() => { if (narrow()) sideBox.hidden = true; if (n.startsWith('images/')) imgPane(n); openFile(n); }},
       el('span', {class:'vico ' + ICON[lang][1], text:ICON[lang][0]}), el('span', {class:'vfn', text:n.split('/').pop()}), extra || null);
   };
   let q = '';
@@ -641,7 +724,7 @@ function editor(files, order, opts){
     } else if (side === 'search') {
       const res = [];
       if (q) order.forEach(n => panes[n].get().split('\n').forEach((l, i) => { const k = l.toLowerCase().indexOf(q.toLowerCase()); if (k >= 0) res.push([n, i, k, l]); }));
-      const list = el('div', {class:'vres'}, ...res.slice(0, 40).map(([n, i, k, l]) => el('button', {class:'vfile', type:'button', onclick:() => { openFile(n); const p = panes[n], off = p.get().split('\n').slice(0, i).join('\n').length + (i ? 1 : 0) + k; setTimeout(() => { p.ta.focus(); p.ta.setSelectionRange(off, off + q.length); const b = p.el.querySelector('.vbody'); b.scrollTop = Math.max(0, i * 20 - 60); }); }},
+      const list = el('div', {class:'vres'}, ...res.slice(0, 40).map(([n, i, k, l]) => el('button', {class:'vfile', type:'button', onclick:() => { if (narrow()) sideBox.hidden = true; openFile(n); const p = panes[n], off = p.get().split('\n').slice(0, i).join('\n').length + (i ? 1 : 0) + k; setTimeout(() => { p.ta.focus(); p.ta.setSelectionRange(off, off + q.length); const b = p.el.querySelector('.vbody'); b.scrollTop = Math.max(0, i * 20 - 60); }); }},
         el('span', {class:'vico ' + ICON[langOf(n)][1], text:ICON[langOf(n)][0]}), el('span', {class:'vfn'}, el('small', {text:n + ':' + (i + 1) + '  '}), l.trim().slice(0, 40)))));
       sideBox.replaceChildren(hd('CARI'), searchIn, el('div', {class:'vnote', text:q ? `${res.length} hasil` : 'Ketik kata untuk mencari di semua berkas.'}), list);
     } else {
@@ -660,6 +743,8 @@ function editor(files, order, opts){
         el('span', {class:'vico ' + ICON[lang][1], text:ICON[lang][0]}), el('span', {text:n.split('/').pop()}),
         el('button', {class:'vx', type:'button', 'aria-label':'Tutup ' + n, title:'Tutup', onclick:e => { e.stopPropagation(); closeTab(n); }}, el('span', {class:'vxd', text:'●'}), el('span', {class:'vxx', text:'×'})));
     }));
+    const onTab = tabBar.querySelector('.vtb.on');
+    if (onTab && tabBar.clientWidth) { const tr = tabBar.getBoundingClientRect(), r = onTab.getBoundingClientRect(); if (r.left < tr.left) tabBar.scrollLeft -= tr.left - r.left; else if (r.right > tr.right) tabBar.scrollLeft += r.right - tr.right; }
     [...Object.values(imgPanes)].forEach(p => { if (!stack.contains(p.el)) stack.append(p.el); });
     stack.classList.toggle('split', split && tabs.length > 1);
     splitBtn.setAttribute('aria-pressed', String(split)); splitBtn.classList.toggle('on', split);
@@ -667,8 +752,20 @@ function editor(files, order, opts){
     empty.hidden = !!active; stack.hidden = !active;
     crumb.replaceChildren(...(active ? [el('span', {text:project}), el('span', {class:'vsep', text:'›'}), el('span', {class:'vico ' + ICON[active.startsWith('images/') ? 'img' : langOf(active)][1], text:ICON[active.startsWith('images/') ? 'img' : langOf(active)][0]}), el('span', {text:active})] : []));
   };
+  // sidebar di layar sempit menutup saat area editor disentuh
+  edArea.addEventListener('pointerdown', () => { if (narrow() && !sideBox.hidden) hideSide(); });
+  // klik breadcrumb / area kosong baris tab -> kembali mengetik di berkas aktif
+  crumb.addEventListener('mousedown', e => { const p = cur(); if (p) { e.preventDefault(); p.focus(); } });
+  tabBar.addEventListener('mousedown', e => { if (e.target === tabBar) { const p = cur(); if (p) { e.preventDefault(); p.focus(); } } });
   stack.addEventListener('focusin', e => { const p = e.target.closest('.vpane'); if (p && p.dataset.file !== active) { active = p.dataset.file; refresh(); } });
-  root.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); opts.onSave && opts.onSave(); } });
+  root.addEventListener('keydown', e => {
+    const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    if (mod && k === 's') { e.preventDefault(); save(); }
+    else if (mod && k === 'p') { e.preventDefault(); quick(); }
+    else if (mod && k === 'b') { e.preventDefault(); toggleSide(); }
+    else if (e.key === 'Escape' && !drop.hidden) { e.preventDefault(); closeDrop(); const p = cur(); if (p) p.focus(); }
+    else if (e.key === 'Escape' && narrow() && !sideBox.hidden && !e.target.closest('.vcode')) { hideSide(); const p = cur(); if (p) p.focus(); }
+  });
   new ResizeObserver(([en]) => { const w = en.contentRect.width; root.classList.toggle('narrow', w < 640); if (!root.dataset.sized && w) { root.dataset.sized = '1'; if (w < 640) { sideBox.hidden = true; refresh(); } } }).observe(root);
   refresh();
   setStatus(langOf(active || order[0]), 1, 1);

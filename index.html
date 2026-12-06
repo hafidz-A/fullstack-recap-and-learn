@@ -113,11 +113,21 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 .latar p{margin:0!important}
 .chal{border:2px solid var(--ink)!important;border-radius:16px;padding:14px 16px 16px!important;box-shadow:5px 5px 0 var(--c)}
 /* editor bergaya VS Code */
-.vsc{background:#1e1e1e;border:2px solid var(--ink);border-radius:12px;overflow:hidden;color:#d4d4d4;margin-top:8px}
+.vsc{position:relative;background:#1e1e1e;border:2px solid var(--ink);border-radius:12px;overflow:hidden;color:#d4d4d4;margin-top:8px}
 .vtitle{background:#323233;color:#ccc;font:12.5px/1.3 system-ui,sans-serif;display:flex;gap:12px;align-items:center;padding:6px 12px;min-height:22px}
 .vdots{display:flex;gap:6px;flex:none}.vdots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.vdots i:nth-child(2){background:#febc2e}.vdots i:nth-child(3){background:#28c840}
-.vmenu{white-space:pre;color:#bbb;font-size:12px;overflow:hidden}
-.vcmd{flex:0 1 240px;margin:0 auto;background:#3c3c3c;border:1px solid #4a4a4a;border-radius:6px;padding:2px 10px;text-align:center;color:#bbb;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vmenu{display:flex;gap:0;overflow:hidden;flex:none}
+.vmb,.vham{background:none;border:0;border-radius:4px;box-shadow:none;min-height:0;color:#ccc;font:12.5px/1 system-ui,sans-serif;padding:4px 7px;cursor:pointer}
+.vmb:hover,.vmb.on,.vham:hover,.vham.on{background:#505050;color:#fff}
+.vham{display:none;font-size:15px;padding:2px 7px}
+.vcmd{cursor:pointer;font:12px system-ui,sans-serif}.vcmd:hover{background:#454545;border-color:#5a5a5a}
+.vdrop{position:absolute;z-index:9;min-width:230px;max-width:calc(100% - 12px);max-height:320px;overflow-y:auto;background:#252526;border:1px solid #454545;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.6);padding:4px;font:13px/1.2 system-ui,sans-serif;color:#ccc;box-sizing:border-box}
+.vdi{display:flex;align-items:center;gap:8px;width:100%;min-height:0;background:none;border:0;border-radius:4px;box-shadow:none;color:#ccc;font:13px/1 system-ui,sans-serif;text-align:left;padding:6px 10px;cursor:pointer;box-sizing:border-box}
+.vdi:hover,.vdi.on{background:#04395e;color:#fff}.vdi.info{cursor:default}.vdi.info:hover{background:none;color:#ccc}
+.vdl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vdk{color:#9d9d9d;font-size:12px;white-space:nowrap}
+.vdsep{height:1px;background:#454545;margin:4px 6px}.vdh{font-size:11px;color:#8b8b8b;padding:8px 10px 3px;letter-spacing:.4px}
+.vdrop .vsearch{margin:2px 0 6px;width:100%}
+.vcmd{flex:0 1 240px;min-height:0;box-shadow:none;margin:0 auto;background:#3c3c3c;border:1px solid #4a4a4a;border-radius:6px;padding:2px 10px;text-align:center;color:#bbb;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vhint{color:#8b8b8b;font-size:11.5px;white-space:nowrap}
 .vtab{height:34px;width:max-content;max-width:100%;display:flex;align-items:center;gap:7px;padding:0 14px;background:#1e1e1e;color:#fff;font:13px/1 system-ui,sans-serif;border-top:2px solid #555;flex:none}
 .vico{font:700 11px/1 "JetBrains Mono",monospace;flex:none}.ih{color:#e8833a}.ic{color:#42a5f5}.ij{color:#f5de19;font-size:9.5px}.is{color:#89e051}.ii{color:#a074c4}
@@ -168,11 +178,11 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 .vlogo{font:700 56px/1 "JetBrains Mono",monospace;color:#3a3a3a}
 .vimgb{flex:1;display:grid;place-items:center;overflow:auto;background:repeating-conic-gradient(#2a2a2a 0 25%,#232323 0 50%) 0 0/16px 16px}
 .vimgb img{max-width:90%;max-height:90%}
-.vbody{display:flex;overflow:auto;flex:1;min-height:0;font:13px/20px "JetBrains Mono",ui-monospace,monospace;scrollbar-color:#555 #1e1e1e}
-.vgut{position:sticky;left:0;z-index:2;flex:none;background:#1e1e1e;color:#6e7681;text-align:right;padding:10px 10px 10px 6px;min-width:3.1em;white-space:pre;user-select:none;-webkit-user-select:none;height:max-content;min-height:100%;box-sizing:border-box}
-.vcode{position:relative;flex:1 0 auto;min-width:max-content}
+.vbody{display:flex;align-items:flex-start;overflow:auto;flex:1;min-height:0;font:13px/20px "JetBrains Mono",ui-monospace,monospace;scrollbar-color:#555 #1e1e1e}
+.vgut{position:sticky;left:0;z-index:2;flex:none;background:#1e1e1e;color:#6e7681;text-align:right;padding:10px 10px 10px 6px;min-width:3.1em;white-space:pre;user-select:none;-webkit-user-select:none;min-height:100%;box-sizing:border-box;cursor:pointer}
+.vcode{position:relative;flex:1 0 auto;min-width:max-content;min-height:100%;cursor:text}
 .vsc pre.vhl,.vcode textarea{margin:0;padding:10px 32px 14px 4px;font:inherit;line-height:20px;white-space:pre;tab-size:2;border:0;border-radius:0;background:none;letter-spacing:normal;word-spacing:normal}
-.vsc pre.vhl{color:#d4d4d4;pointer-events:none;min-height:100%;overflow:visible;box-sizing:border-box}
+.vsc pre.vhl{color:#d4d4d4;pointer-events:none;overflow:visible;box-sizing:border-box}
 .vcode textarea{position:absolute;inset:0;width:100%;height:100%;color:transparent;caret-color:#aeafad;resize:none;outline:none;overflow:hidden;z-index:1;-webkit-text-fill-color:transparent}
 .vcode textarea::selection{background:#264f78;color:transparent;-webkit-text-fill-color:transparent}
 .vcur{position:absolute;left:0;right:0;height:20px;background:rgba(255,255,255,.04);box-shadow:inset 0 1px 0 #282828,inset 0 -1px 0 #282828;pointer-events:none}
@@ -188,6 +198,7 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 .vrem{background:#16825d;margin:-3px 0 -3px -12px;padding:3px 9px}
 .vgrow{flex:1}
 .vsc.narrow .vmenu,.vsc.narrow .vhint,.vsc.narrow .vhide{display:none}
+.vsc.narrow .vham{display:block}
 .vsc.narrow .vmain{height:340px}
 .vsc.narrow .vside{position:absolute;left:44px;top:0;bottom:0;z-index:7;width:min(220px,72%);box-shadow:6px 0 14px rgba(0,0,0,.5)}
 .vsc pre.vro{margin:0;border:0;border-radius:0;background:#1e1e1e;color:#d4d4d4;padding:10px 14px;font:13px/20px "JetBrains Mono",monospace;max-height:360px;overflow:auto}
