@@ -274,7 +274,7 @@ textarea.plain{font-size:13px}
   </div>
   <div class="prog" title="Hijau: udah nempel. Kuning: masih ragu.">
     <div class="bar" aria-hidden="true"><i id="barOk" style="width:0"></i><b id="barMid" style="width:0"></b></div>
-    <span id="progText">0/119 nempel</span>
+    <span id="progText">0/120 nempel</span>
   </div>
   <div class="actions">
     <button class="btn primary" id="quizBtn">Kuis acak</button>
@@ -379,6 +379,7 @@ const TREE = [
    ['if else statements','Menjalankan blok kode hanya jika kondisinya true; else if dan else menangani kemungkinan lain.','if (umur >= 17) {\n  console.log("Boleh bikin KTP")\n} else {\n  console.log("Belum")\n}'],
    ['comparison operators','Membandingkan dua nilai dan menghasilkan boolean: === !== > < >= <=.','5 === "5"  // false\n5 >= 3     // true'],
    ['logical operators','Menggabungkan kondisi: && (dan), || (atau), ! (bukan).','if (punyaTiket && umur >= 13) {\n  masuk()\n}'],
+   ['NOT operator (!)','! membalik boolean; pada nilai lain, falsy (false, 0, "", null, undefined, NaN) jadi true. Pola: x = !x, if (!teks), !arr.includes(v), !!nilai.','terbuka = !terbuka\nif (!input.value) return\n!!"halo"  // true'],
    ['for loops','Mengulang kode sejumlah kali dengan penghitung: nilai awal; kondisi; langkah.','for (let i = 0; i < 5; i++) {\n  console.log(i)\n}'],
    ['for of','Loop yang langsung mengambil tiap item dari array tanpa repot dengan index.','for (const buah of buahList) {\n  console.log(buah)\n}'],
    ['functions','Blok kode bernama yang bisa dipanggil berulang kali supaya tidak menulis ulang kode yang sama.','function sapa() {\n  console.log("Halo!")\n}\nsapa()'],

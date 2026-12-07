@@ -1226,4 +1226,182 @@ document.getElementById("hemat").textContent = hemat(200000, 25);`
     ]
   }
 };
+
+C['NOT operator (!)'] = {
+  teori: [
+    'Operator `!` (dibaca "bukan" atau NOT) membalik nilai boolean: `!true` menghasilkan `false`, dan `!false` menghasilkan `true`. Operator ini ditulis tepat di depan nilai atau ekspresi yang ingin dibalik, misalnya `!sudahLogin` dibaca "belum login".',
+    'Bila diberikan pada nilai yang bukan boolean, `!` lebih dahulu mengubah nilai itu menjadi boolean, lalu membaliknya. Nilai yang dianggap salah (falsy) hanya enam: `false`, `0`, `""` (string kosong), `null`, `undefined`, dan `NaN`; semua nilai lain dianggap benar (truthy), termasuk `"0"`, `" "`, `[]`, dan `{}`. Karena itu `!""` menghasilkan `true` dan `!"halo"` menghasilkan `false`. Dua tanda seru `!!nilai` membalik dua kali, sehingga hasilnya adalah nilai boolean asli dari sebuah nilai (sama dengan `Boolean(nilai)`).',
+    'Pola yang sering dipakai: mengganti keadaan bolak-balik dengan `terbuka = !terbuka`; memeriksa input kosong dengan `if (!teks)`; memeriksa sesuatu yang belum ada dengan `if (!daftar.includes(x))`; dan menghentikan fungsi lebih awal dengan `if (!pengguna) return;`. Perhatikan urutan operasi: `!` dikerjakan lebih dahulu daripada perbandingan, sehingga `!a === b` berarti `(!a) === b`. Bila yang dimaksud "a tidak sama dengan b", tulis `a !== b` atau `!(a === b)`.'
+  ],
+  poin: [
+    '`!true` → `false`, `!false` → `true`.',
+    'Falsy: `false`, `0`, `""`, `null`, `undefined`, `NaN`. Selain itu truthy, jadi `!"teks"` → `false`.',
+    'Pola: `x = !x`, `if (!teks)`, `if (!arr.includes(v))`, `!!nilai` → boolean.',
+    '`!a === b` = `(!a) === b`; gunakan `!==` atau `!( … )`.'
+  ],
+  contoh: {
+    ket: 'Tombol suara yang bolak-balik dengan `bisu = !bisu`, serta tabel hasil `!` dan `!!` pada berbagai nilai. Klik tombolnya, lalu ubah nilai di daftar dan perhatikan tabelnya.',
+    html: `<button id="suara">🔊 Suara menyala</button>
+<table>
+  <thead><tr><th>nilai</th><th>!nilai</th><th>!!nilai</th></tr></thead>
+  <tbody id="tabel"></tbody>
+</table>`,
+    css: `${UI}
+table { border-collapse: collapse; margin-top: 12px; font-family: monospace; font-size: 14px; }
+th, td { border: 1px solid #d5d8e3; padding: 4px 10px; text-align: left; }
+th { background: #f2f4fa; }
+.t { color: #13804b; font-weight: bold; }
+.f { color: #c4372d; font-weight: bold; }`,
+    js: `let bisu = false;
+
+document.getElementById("suara").addEventListener("click", () => {
+  bisu = !bisu;
+  document.getElementById("suara").textContent = bisu ? "🔇 Suara mati" : "🔊 Suara menyala";
+  console.log("bisu =", bisu, "| !bisu =", !bisu);
+});
+
+const nilai = [true, false, 0, 1, "", "halo", "0", null, undefined, []];
+
+nilai.forEach((v) => {
+  const tr = document.createElement("tr");
+  [JSON.stringify(v) ?? "undefined", !v, !!v].forEach((isi, i) => {
+    const td = document.createElement("td");
+    td.textContent = String(isi);
+    if (i > 0) td.className = isi ? "t" : "f";
+    tr.append(td);
+  });
+  document.getElementById("tabel").append(tr);
+});`,
+    console: true
+  },
+  tantangan: {
+    judul: 'Catatan cepat dengan validasi',
+    latar: 'Aplikasi catatan cepat sering menerima catatan kosong dan catatan ganda, dan daftar yang panjang mengganggu saat pengguna ingin fokus. Tim ingin menambahkan tombol untuk menyembunyikan daftar serta validasi sebelum catatan disimpan.',
+    tugas: [
+      'Saat tombol `#toggle` diklik, balik nilai `tampil` dengan operator `!`, sembunyikan atau tampilkan `#daftar`, dan ubah teks tombol menjadi "Tampilkan" atau "Sembunyikan".',
+      'Saat "Simpan" diklik dengan input kosong (atau hanya spasi), tampilkan "Catatan tidak boleh kosong." di `#pesan` dan jangan menyimpan apa pun.',
+      'Jika catatan belum ada di array (`!catatan.includes(...)`), tambahkan, tampilkan ulang daftar, kosongkan input, dan bersihkan `#pesan`. Jika sudah ada, tampilkan "Catatan sudah ada."'
+    ],
+    awal: {
+      html: `<h3>Catatan Cepat</h3>
+<button id="toggle">Sembunyikan</button>
+<ul id="daftar"></ul>
+<div class="baris">
+  <input id="isi" placeholder="Tulis catatan">
+  <button id="simpan">Simpan</button>
+</div>
+<p id="pesan"></p>`,
+      css: `${UI}
+#toggle { background: #eef1f8; color: #1f2330; }
+#daftar { background: #fffbea; border-radius: 8px; padding: 8px 8px 8px 28px; }
+.baris { display: flex; gap: 6px; }
+.baris input { flex: 1; }
+#pesan { color: #c4372d; font-weight: bold; min-height: 1.2em; }`,
+      js: `const catatan = ["Ulang materi DOM", "Latihan forEach"];
+let tampil = true;
+
+const daftar = document.getElementById("daftar");
+const input = document.getElementById("isi");
+const pesan = document.getElementById("pesan");
+const toggle = document.getElementById("toggle");
+
+function render() {
+  daftar.innerHTML = "";
+  catatan.forEach((c) => {
+    const li = document.createElement("li");
+    li.textContent = c;
+    daftar.append(li);
+  });
+}
+render();
+
+toggle.addEventListener("click", () => {
+  // TODO 1: balik nilai tampil dengan operator !, lalu atur daftar.hidden
+  //         dan ganti teks tombol ("Sembunyikan" / "Tampilkan")
+
+});
+
+document.getElementById("simpan").addEventListener("click", () => {
+  const teks = input.value.trim();
+
+  // TODO 2: jika teks kosong (gunakan !), tampilkan pesan galat lalu hentikan dengan return
+
+
+  // TODO 3: jika catatan belum berisi teks (gunakan ! dan includes), tambahkan lalu render;
+  //         jika sudah ada, tampilkan "Catatan sudah ada."
+
+});`
+    },
+    solusi: {
+      js: `const catatan = ["Ulang materi DOM", "Latihan forEach"];
+let tampil = true;
+
+const daftar = document.getElementById("daftar");
+const input = document.getElementById("isi");
+const pesan = document.getElementById("pesan");
+const toggle = document.getElementById("toggle");
+
+function render() {
+  daftar.innerHTML = "";
+  catatan.forEach((c) => {
+    const li = document.createElement("li");
+    li.textContent = c;
+    daftar.append(li);
+  });
+}
+render();
+
+toggle.addEventListener("click", () => {
+  tampil = !tampil;
+  daftar.hidden = !tampil;
+  toggle.textContent = tampil ? "Sembunyikan" : "Tampilkan";
+});
+
+document.getElementById("simpan").addEventListener("click", () => {
+  const teks = input.value.trim();
+
+  if (!teks) {
+    pesan.textContent = "Catatan tidak boleh kosong.";
+    return;
+  }
+
+  if (!catatan.includes(teks)) {
+    catatan.push(teks);
+    render();
+    input.value = "";
+    pesan.textContent = "";
+  } else {
+    pesan.textContent = "Catatan sudah ada.";
+  }
+});`
+    },
+    cek: [
+      ['Tombol toggle menyembunyikan dan menampilkan daftar, dengan teks yang bergantian.', T => {
+        const vis = () => { const d = T.$('#daftar'); return !!d && d.getClientRects().length > 0 && T.css(d, 'visibility') !== 'hidden'; };
+        if (!vis()) return false;
+        T.click('#toggle'); const a = !vis() && /^tampilkan$/i.test(T.text('#toggle'));
+        T.click('#toggle'); const b = vis() && /^sembunyikan$/i.test(T.text('#toggle'));
+        return a && b;
+      }],
+      ['Input kosong atau berisi spasi tidak disimpan dan memunculkan pesan galat.', T => {
+        const n = T.$$('#daftar li').length;
+        T.type('#isi', '   '); T.click('#simpan');
+        return T.$$('#daftar li').length === n && /tidak boleh kosong/i.test(T.text('#pesan'));
+      }],
+      ['Catatan baru ditambahkan, input dikosongkan, dan pesan dibersihkan.', T => {
+        T.type('#isi', ''); T.click('#simpan');
+        const n = T.$$('#daftar li').length;
+        T.type('#isi', 'Belajar operator !'); T.click('#simpan');
+        const l = T.$$('#daftar li');
+        return l.length === n + 1 && /Belajar operator !/.test(l[l.length - 1].textContent) && T.$('#isi').value === '' && T.text('#pesan') === '';
+      }],
+      ['Catatan yang sudah ada tidak ditambahkan lagi dan memunculkan "Catatan sudah ada."', T => {
+        const n = T.$$('#daftar li').length;
+        T.type('#isi', 'Ulang materi DOM'); T.click('#simpan');
+        return n > 0 && T.$$('#daftar li').length === n && /sudah ada/i.test(T.text('#pesan'));
+      }],
+      ['Kode memakai operator `!`.', T => /![^=]/.test(T.files['index.js'].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/(["'`])(?:\\.|(?!\1).)*\1/g, '""'))]
+    ]
+  }
+};
 })();
