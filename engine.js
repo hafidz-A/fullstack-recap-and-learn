@@ -782,7 +782,7 @@ function view(label, cls, opts){
   const addr = el('span', {text:'localhost:5500'});
   const cons = el('div', {class:'pcons', 'aria-live':'polite'});
   const logs = [];
-  sinks[id] = d => { logs.push({k:d.k, t:d.t}); cons.hidden = false; cons.append(el('div', {class:'cl-' + d.k, text:d.t})); cons.scrollTop = cons.scrollHeight; };
+  sinks[id] = d => { logs.push({k:d.k, t:d.t}); if (!opts.quiet) cons.hidden = false; cons.append(el('div', {class:'cl-' + d.k, text:d.t})); cons.scrollTop = cons.scrollHeight; };
   const size = () => { try { const d = frame.contentDocument; const hgt = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0); frame.style.height = Math.min(opts.maxH || 420, Math.max(opts.minH || 110, hgt + 4)) + 'px'; } catch (e) {} };
   let loaded = Promise.resolve();
   const run = files => {
@@ -817,7 +817,7 @@ E.webPlay = (start, opts = {}) => {
   const order = ['index.html', 'style.css', 'index.js', ...Object.keys(files).filter(n => !['index.html', 'style.css', 'index.js'].includes(n))].filter(n => files[n] != null);
   const id = 'pg' + (++pgId);
   const logs = [];
-  const tgt = opts.target ? view('Target', 'tgt', opts) : null;
+  const tgt = opts.target ? view('Target', 'tgt', opts.targetConsole === false ? {...opts, console:false, quiet:true} : opts) : null;
   const play = {};
   let t = null;
 

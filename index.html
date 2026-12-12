@@ -201,6 +201,31 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 .vsc.narrow .vham{display:block}
 .vsc.narrow .vmain{height:340px}
 .vsc.narrow .vside{position:absolute;left:44px;top:0;bottom:0;z-index:7;width:min(220px,72%);box-shadow:6px 0 14px rgba(0,0,0,.5)}
+/* proyek gabungan */
+.chipbtn{border:0;font:inherit;cursor:pointer;min-height:0}
+.pjlist{display:grid;gap:12px}
+.pjcard{display:flex;gap:14px;align-items:flex-start;text-align:left;border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:14px 16px;box-shadow:4px 4px 0 var(--shadow);font:inherit;color:inherit;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.pjcard:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
+.pjic{font-size:34px;line-height:1;flex:none}
+.pjtx{display:grid;gap:4px}
+.pjtx b{font:600 18px Fredoka,sans-serif}
+.pjdesc{color:var(--muted);font-size:14px}
+.pjmeta{font:600 13px Fredoka,sans-serif}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.mchip{border:1.5px solid var(--ink);border-radius:999px;background:var(--soft);color:var(--ink);padding:3px 10px;font:600 13px Fredoka,sans-serif;cursor:pointer;min-height:0}
+.mchip:hover{background:var(--card)}.mchip:disabled{cursor:default;opacity:.7}
+.pjlbl{font-size:13px;color:var(--muted);margin-top:4px}
+.pjsteps{list-style:none;padding:0;margin:8px 0 4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pjstep{width:100%;height:100%;display:flex;gap:8px;align-items:center;text-align:left;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);padding:8px 10px;font:600 13px/1.25 Fredoka,sans-serif;cursor:pointer;min-height:52px}
+.pjstep .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;font-size:13px}
+.pjstep.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.pjstep.on{background:var(--ink);color:var(--paper)}
+.pjstep:disabled{opacity:.55;cursor:not-allowed;border-style:dashed}
+.pjprog{font:600 14px Fredoka,sans-serif;margin:4px 0 12px}
+.hints{display:grid;gap:6px;margin:8px 0}
+.hint{background:color-mix(in srgb,#ffd24a 22%,var(--card));border:1.5px solid #e0b100;border-radius:10px;padding:8px 12px;font-size:14px}
+.hint b{font:600 13px Fredoka,sans-serif;display:block;margin-bottom:2px}
+.backbtn{margin-bottom:12px}
 /* mini browser + konsol di dalam editor */
 .vsc.vweb .vmain{height:480px}
 .vsc.vweb.narrow .vmain{height:450px}
@@ -323,6 +348,7 @@ textarea.plain{font-size:13px}
   </div>
   <div class="actions">
     <button class="btn primary" id="quizBtn">Kuis acak</button>
+    <button class="btn" id="projBtn">Proyek</button>
     <button class="btn" id="openAll">Buka semua</button>
     <button class="btn" id="closeAll">Tutup semua</button>
   </div>
@@ -356,6 +382,7 @@ textarea.plain{font-size:13px}
 <script src="content/a11y.js"></script>
 <script src="content/cli.js"></script>
 <script src="content/git.js"></script>
+<script src="content/proyek.js"></script>
 <script>
 {
 const CONTENT = window.CONTENT || {};
@@ -910,7 +937,7 @@ function openLeaf(n, quiz){
   if (changed || wasHidden || quiz) centerOn(n);
 }
 function closePanel(){
-  ctl?.abort(); panel.hidden = true; sel = null; current = null; refresh();
+  ctl?.abort(); panel.hidden = true; sel = null; current = null; curProj = null; backTo = null; refresh();
 }
 $('#closePanel').onclick = closePanel;
 addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden && !e.target.closest?.('.vsc')) closePanel(); });
@@ -1063,6 +1090,195 @@ function randomQuiz(){
   openLeaf(pick, true);
 }
 $('#quizBtn').onclick = randomQuiz;
+
+// ---------- Proyek gabungan ----------
+const PROJ = window.PROJECTS || [];
+const PJ_KEY = 'frm-proj-v1:';
+let curProj = null, backTo = null;
+const projDone = id => { try { return Math.max(0, Number(localStorage.getItem(PJ_KEY + id)) || 0); } catch (e) { return 0; } };
+function setProjDone(id, n){
+  try { localStorage.setItem(PJ_KEY + id, String(n)); } catch (e) {}
+  if (codeCol) codeCol.doc('p-' + id).set({done:n, t:Date.now()}).catch(() => {});
+}
+const projMateri = p => [...new Set(p.tahap.flatMap(t => t.materi))];
+const materiChips = (names, projId) => h('div', {class:'mchips'}, names.map(nm => {
+  const l = leaves.find(x => x.name === nm);
+  return h('button', {class:'mchip', type:'button', title:l ? 'Buka kartu materi ' + nm : nm, disabled:l ? null : '', onclick:() => { if (!l) return; backTo = projId; openLeaf(l); addBack(); }}, nm);
+}));
+function addBack(){
+  if (!backTo) return;
+  const p = PROJ.find(x => x.id === backTo); if (!p) return;
+  pbody.prepend(h('button', {class:'btn backbtn', type:'button', text:'← Kembali ke proyek ' + p.judul, onclick:() => openProject(p.id)}));
+}
+function projHeader(label){
+  panel.hidden = false; sel = null; current = null; refresh();
+  panel.style.setProperty('--c', '#7c5cff'); panel.style.setProperty('--ct', '#ffffff');
+  $('#crumb').replaceChildren(h('button', {class:'chip chipbtn', type:'button', text:'Proyek', onclick:openProjects}), h('span', {text:'› ' + label}));
+}
+function openProjects(){
+  ctl?.abort(); curProj = null; backTo = null;
+  projHeader('Latihan gabungan');
+  pbody.replaceChildren(
+    h('h2', {text:'Proyek gabungan'}),
+    h('p', {class:'note', text:'Setiap proyek membangun satu aplikasi kecil secara bertahap. Setiap tahap memakai beberapa materi sekaligus, dinilai dari hasilnya, dan membuka tahap berikutnya setelah lolos. Kode Anda tersimpan otomatis.'}),
+    h('div', {class:'pjlist'}, PROJ.map(p => {
+      const d = projDone(p.id), n = p.tahap.length;
+      return h('button', {class:'pjcard', type:'button', onclick:() => openProject(p.id)},
+        h('span', {class:'pjic', 'aria-hidden':'true', text:p.ikon || '🧩'}),
+        h('span', {class:'pjtx'}, h('b', {text:p.judul}), h('span', {class:'pjdesc', text:p.ringkas}),
+          h('span', {class:'pjmeta', text:`${n} tahap · ${projMateri(p).length} materi · ${d >= n ? 'selesai ✓' : d ? `${d}/${n} tahap selesai` : 'belum dimulai'}`})));
+    })));
+  pbody.scrollTop = 0;
+}
+$('#projBtn').onclick = openProjects;
+
+function openProject(id){
+  const p = PROJ.find(x => x.id === id); if (!p) return;
+  ctl?.abort(); curProj = id; backTo = null;
+  projHeader(p.judul);
+  const N = p.tahap.length, key = 'proyek:' + id;
+  const startFiles = webOf(p.awal), startMap = startFiles;
+  let done = Math.min(projDone(id), N);
+  let aktif = Math.min(done, N - 1);
+  let touched = false, noteT;
+
+  const saveNote = h('p', {class:'note savenote', 'aria-live':'polite', text:'Perubahan kode Anda tersimpan otomatis.'});
+  const noteSaved = msg => { saveNote.textContent = msg; clearTimeout(noteT); noteT = setTimeout(() => { saveNote.textContent = 'Perubahan kode Anda tersimpan otomatis.'; }, 2500); };
+  const play = makePlay({console:true, project:'pengeluaran-harian'}, startFiles, webOf(p.tahap[aktif].target), {targetConsole:false,
+    onEdit:f => { touched = true; saveCode(key, f, startMap); noteSaved('Tersimpan.'); },
+    onReset:() => { touched = true; saveCode(key, startMap, startMap); noteSaved('Kode dikembalikan ke awal.'); }
+  });
+  const local = codeLocal(key);
+  if (local) { play.load(cleanFiles(local.f, startMap)); saveNote.textContent = 'Kode terakhir Anda dipulihkan.'; }
+  const pull = async () => {
+    if (curProj !== id) return;
+    try {
+      const snap = await codeCol.doc('p-' + id).get();
+      const rd = snap.exists ? Number(snap.data()?.done) || 0 : 0;
+      if (rd > done && curProj === id) { done = Math.min(rd, N); try { localStorage.setItem(PJ_KEY + id, String(done)); } catch (e) {} aktif = Math.min(done, N - 1); drawStage(); }
+      else if (done > rd) setProjDone(id, done);
+    } catch (e) {}
+    const r = await codeRemote(key);
+    if (!r || touched || curProj !== id) return;
+    const loc = codeLocal(key);
+    if (loc && loc.t >= r.t) { if (loc.t > r.t) saveCode(key, loc.f, startMap); return; }
+    const f = cleanFiles(r.f, startMap);
+    play.load(f, true);
+    try { localStorage.setItem(CODE_KEY + key, JSON.stringify({f, t:r.t})); } catch (e) {}
+    saveNote.textContent = 'Kode terakhir Anda dipulihkan.';
+  };
+  if (codeCol) pull(); else onCodeDb = pull;
+
+  const steps = h('ol', {class:'pjsteps', 'aria-label':'Tahap proyek'});
+  const stageBox = h('div');
+  const result = h('div', {class:'checks', 'aria-live':'polite'});
+  const review = h('div', {'aria-live':'polite'});
+  const checkBtn = h('button', {class:'btn sm primary'});
+  const solBox = h('div', {class:'sol'});
+  const solDet = h('details');
+  const progLine = h('p', {class:'pjprog'});
+
+  function drawStage(){
+    const t = p.tahap[aktif];
+    steps.replaceChildren(...p.tahap.map((s, i) => h('li', null, h('button', {class:'pjstep' + (i < done ? ' done' : '') + (i === aktif ? ' on' : ''), type:'button', disabled:i > done ? '' : null, 'aria-current':i === aktif ? 'step' : null,
+      title:i > done ? 'Selesaikan tahap sebelumnya terlebih dahulu' : '', onclick:() => { aktif = i; drawStage(); }},
+      h('span', {class:'n', text:i < done ? '✓' : String(i + 1)}), h('span', {text:s.judul})))));
+    progLine.textContent = done >= N ? `Semua ${N} tahap selesai. Proyek tuntas!` : `${done} dari ${N} tahap selesai.`;
+    const hints = h('div', {class:'hints'});
+    let shown = 0;
+    const hintBtn = h('button', {class:'btn sm', type:'button'});
+    const updHint = () => { hintBtn.textContent = shown >= t.petunjuk.length ? 'Semua petunjuk sudah ditampilkan' : `Tampilkan petunjuk ${shown + 1}/${t.petunjuk.length}`; hintBtn.disabled = shown >= t.petunjuk.length; };
+    hintBtn.onclick = () => { if (shown >= t.petunjuk.length) return; const lv = ['Arah', 'Lebih spesifik', 'Kerangka kode'][shown] || 'Petunjuk'; hints.append(h('div', {class:'hint'}, h('b', {text:`Petunjuk ${shown + 1} · ${lv}`}), rich('span', t.petunjuk[shown]))); shown++; updHint(); };
+    updHint();
+    stageBox.replaceChildren(
+      h('h3', {text:`Tahap ${aktif + 1} dari ${N}: ${t.judul}`}),
+      h('div', {class:'pjlbl', text:'Materi di tahap ini (klik untuk membuka kartunya):'}), materiChips(t.materi, id),
+      h('h4', {text:'Yang perlu Anda lakukan'}), h('ol', null, t.tugas.map(x => rich('li', x))),
+      h('div', {class:'row'}, hintBtn), hints,
+      h('p', {class:'note', text:'Kerjakan bagian bertanda TODO untuk tahap ini di editor. Panel Target menunjukkan hasil akhir tahap ini' + (t.dataContoh ? ', diisi tiga pengeluaran contoh agar daftarnya terlihat.' : '.')}));
+    checkBtn.textContent = `Periksa tahap ${aktif + 1}`;
+    result.replaceChildren(); review.replaceChildren();
+    if (play.target) { play.target.run(webOf(t.target)); const lb = play.target.el.querySelector('.plabel'); if (lb) lb.textContent = `Target tahap ${aktif + 1}` + (t.dataContoh ? ' (dengan data contoh)' : ''); }
+    const prev = aktif ? webOf(p.tahap[aktif - 1].solusi) : startFiles, cur = webOf(t.solusi);
+    solBox.replaceChildren(); solDet.open = false;
+    solDet.replaceChildren(h('summary', {text:`Lihat solusi tahap ${aktif + 1}`}),
+      h('p', {class:'note', text:'Ini hanya salah satu cara. Bandingkan setelah Anda mencoba sendiri. Yang ditampilkan adalah berkas yang berubah pada tahap ini.'}), solBox,
+      h('div', {class:'row'}, h('button', {class:'btn sm', type:'button', text:`Muat solusi s.d. tahap ${aktif + 1} ke editor`, onclick:() => { play.load({...cur}, true); touched = true; saveCode(key, cur, startMap); noteSaved('Solusi dimuat ke editor.'); }})));
+    solDet.ontoggle = () => { if (solDet.open && !solBox.childElementCount) Object.keys(cur).filter(k => cur[k] !== prev[k]).forEach(k => solBox.append(codeView(k, cur[k]))); };
+  }
+
+  checkBtn.onclick = async () => {
+    const i = aktif, t = p.tahap[i];
+    checkBtn.disabled = true; result.replaceChildren(thinking(`Memeriksa tahap ${i + 1}...`));
+    try {
+      const res = await runChecks(play, {cek:t.cek});
+      if (curProj !== id) return;
+      const pass = res.filter(r => r.ok).length, all = pass === res.length;
+      let next = null;
+      if (all && i >= done) { done = i + 1; setProjDone(id, done); }
+      if (all && i + 1 < N) next = h('button', {class:'btn primary', type:'button', text:`Lanjut ke tahap ${i + 2} →`, onclick:() => { aktif = i + 1; drawStage(); stageBox.scrollIntoView({behavior:'smooth', block:'start'}); }});
+      const reviewBtn = all && done >= N && SAMPLE !== null ? h('button', {class:'btn sm', type:'button', text:'Minta tinjauan Claude untuk seluruh proyek', onclick:e => askProjectReview(p, play, review, e.currentTarget)}) : null;
+      drawStage();
+      result.replaceChildren(
+        h('div', {class:'ckhead ' + (all ? 'ok' : '')}, all ? (i + 1 === N ? `Tahap ${i + 1} lolos. Proyek selesai! 🎉` : `Tahap ${i + 1} lolos: semua ${res.length} kriteria terpenuhi.`) : `${pass} dari ${res.length} kriteria tahap ${i + 1} terpenuhi.`),
+        h('ul', {class:'cklist'}, res.map(r => h('li', {class:r.ok ? 'ok' : 'no'}, h('span', {class:'ckic', 'aria-label':r.ok ? 'terpenuhi' : 'belum terpenuhi', text:r.ok ? '✓' : '✗'}), rich('span', r.d)))),
+        (next || reviewBtn) ? h('div', {class:'row'}, next, reviewBtn) : null,
+        h('p', {class:'note', text:all ? 'Pemeriksaan menilai hasil, bukan bentuk kode.' : 'Pemeriksaan menilai hasil tampilan dan perilaku aplikasi. Belum lolos? Buka petunjuk bertahap di atas.'}));
+    } finally { checkBtn.disabled = false; }
+  };
+
+  drawStage();
+  pbody.replaceChildren(
+    h('h2', {text:`${p.ikon || ''} ${p.judul}`.trim()}),
+    h('div', {class:'latar'}, h('b', {text:'Latar belakang'}), rich('p', p.latar)),
+    h('h4', {text:`Materi yang digabung (${projMateri(p).length})`}), materiChips(projMateri(p), id),
+    h('h4', {text:'Tahap'}), steps, progLine,
+    h('section', {class:'chal'}, stageBox, play.el, saveNote, h('div', {class:'row'}, checkBtn), result, review, solDet));
+  pbody.scrollTop = 0;
+  play.start();
+}
+
+async function askProjectReview(p, play, out, btn){
+  const s = await sampleReady; if (!s) { out.replaceChildren(h('p', {class:'err', text:errText('not_granted')})); return; }
+  ctl?.abort(); const my = ctl = new AbortController();
+  btn.disabled = true;
+  out.replaceChildren(thinking('Claude sedang meninjau proyek Anda...', () => my.abort()));
+  try {
+    const code = Object.entries(play.files()).map(([k, v]) => `--- ${k} ---\n${v.slice(0, 8000)}`).join('\n\n');
+    const prompt = `Anda adalah mentor pemrograman yang teliti dan menulis dalam bahasa Indonesia formal yang lugas (tanpa basa-basi, tanpa emoji, tanpa markdown).
+Seorang pelajar telah menyelesaikan proyek "${p.judul}" yang menggabungkan materi: ${projMateri(p).join(', ')}.
+Latar belakang: ${p.latar}
+Semua tahap sudah lolos pemeriksaan otomatis berbasis hasil:
+${p.tahap.map((t, i) => `${i + 1}. ${t.judul}`).join('\n')}
+
+Kode pelajar:
+${code}
+
+Tinjau keseluruhan kode: kerapian, penamaan, pengulangan yang bisa diringkas, dan praktik yang baik. Jangan menuntut kemiripan dengan solusi tertentu.
+Tulis teks biasa dengan format:
+Baris pertama: "Penilaian: N/10"
+Lalu 3-5 baris diawali "+ " untuk hal yang sudah tepat dan "- " untuk hal yang perlu diperbaiki (sebutkan bagian kodenya).
+Baris terakhir diawali "Saran: " berisi satu langkah lanjutan untuk mengembangkan aplikasi ini.`;
+    const live = h('div', {class:'grade'});
+    const {text} = await s(prompt, {signal:my.signal, cache:false, onText:({text}) => { live.textContent = text; out.replaceChildren(live); }});
+    if (curProj !== p.id) return;
+    out.replaceChildren(formatGrade(text));
+  } catch (e) {
+    if (curProj !== p.id) return;
+    if (e?.code === 'cancelled') out.replaceChildren(e.text ? formatGrade(e.text) : '');
+    else if (HIDE.has(e?.code)) { SAMPLE = null; btn.remove(); out.replaceChildren(h('p', {class:'muted', text:'Claude tidak dapat dipanggil dari halaman ini. Gunakan bagian "Lanjutkan di chat".'})); }
+    else out.replaceChildren(h('p', {class:'err', text:errText(e?.code)}));
+  } finally { btn.disabled = false; }
+}
+
+// Uji otomatis: menjalankan pemeriksaan tahap k dengan kode awal ('awal'), solusi tahap sebelumnya ('sebelum'), atau solusi tahap k ('solusi').
+window.__projTest = async (id, k, which, custom) => {
+  const p = PROJ.find(x => x.id === id); if (!p) return null;
+  const f = custom ? {...p.awal, ...custom} : which === 'awal' ? p.awal : which === 'sebelum' ? (k ? p.tahap[k - 1].solusi : p.awal) : p.tahap[k].solusi;
+  const play = makePlay({console:true}, webOf(f));
+  const box = h('div', {style:'position:fixed;left:-3000px;top:0;width:900px'}, play.el); document.body.append(box);
+  try { play.start(); return await runChecks(play, {cek:p.tahap[k].cek}); } finally { box.remove(); }
+};
 
 // ---------- Mulai ----------
 function setNarrow(){ narrow = map.clientWidth < 700; }
