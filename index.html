@@ -201,6 +201,51 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 .vsc.narrow .vham{display:block}
 .vsc.narrow .vmain{height:340px}
 .vsc.narrow .vside{position:absolute;left:44px;top:0;bottom:0;z-index:7;width:min(220px,72%);box-shadow:6px 0 14px rgba(0,0,0,.5)}
+/* mini browser + konsol di dalam editor */
+.vsc.vweb .vmain{height:480px}
+.vsc.vweb.narrow .vmain{height:450px}
+.vcon{flex:none;display:flex;flex-direction:column;border-top:1px solid #333;background:#1e1e1e;min-height:0}
+.vconh{display:flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 14px;font:600 11px/1 system-ui,sans-serif;letter-spacing:.5px;color:#bbb;cursor:pointer;user-select:none;-webkit-user-select:none;flex:none}
+.vconh:hover{color:#fff}
+.vconn{background:#0078d4;color:#fff;border-radius:8px;padding:2px 6px;font-size:10px;letter-spacing:0}
+.vconbtn{width:24px;height:24px;min-height:0;display:grid;place-items:center;background:none;border:0;border-radius:4px;box-shadow:none;color:#c5c5c5;cursor:pointer;padding:0}
+.vconbtn:hover{background:#3c3c3c}.vconbtn svg{width:15px;height:15px}
+.vconbtn:focus-visible{outline:1px solid #0078d4;outline-offset:-1px}
+.vcon:not(.open) .vcontg svg{transform:rotate(180deg)}
+.vconb{display:none;height:128px;overflow:auto;padding:2px 14px 8px;font:12.5px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#d4d4d4;scrollbar-color:#555 #1e1e1e}
+.vcon.open .vconb{display:block}
+.vsc.narrow .vconb{height:100px}
+.vconb>div{padding:1px 0 1px 16px;position:relative;border-bottom:1px solid #262626}
+.vconb>div::before{content:"›";position:absolute;left:2px;color:#6e7681}
+.vconb>.vcone{color:#6e7681;border:0;padding-left:0;font-family:system-ui,sans-serif;font-size:12px}.vconb>.vcone::before{content:none}
+.vconb>.cl-error{color:#f48771;background:rgba(244,135,113,.08)}
+.vconb>.cl-warn{color:#e2c08d}
+.vbr{position:absolute;z-index:6;display:flex;flex-direction:column;background:#fff;border:1px solid #5a5a5a;border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.55);overflow:hidden;min-width:0}
+.vbr.max{left:44px;top:0;right:0;bottom:0;border-radius:0;box-shadow:none;border-width:0 0 0 1px}
+.vbr.pinned{position:relative;flex:none;border-radius:0;box-shadow:none;border-width:0 0 0 1px;border-color:#333;z-index:1}
+.vbrbar{flex:none;display:flex;align-items:center;gap:8px;height:30px;padding:0 4px 0 10px;background:#e8e8ec;color:#444;font:12px/1 system-ui,sans-serif;border-bottom:1px solid #cfd0d6;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.vbr.max .vbrbar,.vbr.pinned .vbrbar{cursor:default}
+.vbrt{display:flex;align-items:center;gap:5px;font-weight:600;flex:none}.vbrt svg{width:15px;height:15px}
+.vbraddr{flex:1;min-width:0;background:#fff;border:1px solid #d6d7dd;border-radius:6px;padding:4px 8px;color:#666;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbrbtns{display:flex;flex:none}
+.vbrb{width:26px;height:24px;min-height:0;display:grid;place-items:center;background:none;border:0;border-radius:4px;box-shadow:none;color:#444;cursor:pointer;padding:0}
+.vbrb:hover{background:#d5d6dc}.vbrb.on{color:#0067c0;background:#dbe7fb}
+.vbrb:last-child:hover{background:#e81123;color:#fff}
+.vbrb svg{width:15px;height:15px}
+.vbrb:focus-visible{outline:2px solid #0078d4;outline-offset:-2px}
+.vbrbody{flex:1;min-height:0;position:relative;background:#fff}
+.vbrf{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.vbrrs{position:absolute;width:16px;height:16px;z-index:2;touch-action:none}
+.vbrrs.nw{left:0;top:0;cursor:nwse-resize}
+.vbrrs.se{right:0;bottom:0;cursor:nwse-resize;background:linear-gradient(135deg,transparent 55%,#a4a6af 55%,#a4a6af 62%,transparent 62%,transparent 74%,#a4a6af 74%,#a4a6af 81%,transparent 81%)}
+.vbr:not(.float) .vbrrs{display:none}
+.vbrsplit{display:none}
+.vbr.pinned .vbrsplit{display:block;position:absolute;left:0;top:0;bottom:0;width:6px;cursor:col-resize;z-index:3;touch-action:none}
+.vbr.pinned .vbrsplit:hover,.vbr.pinned .vbrsplit:focus-visible{background:#0078d4;outline:none}
+.vsc.vdragging iframe{pointer-events:none}
+.vsc.vdragging{user-select:none;-webkit-user-select:none}
+.vbrchip{position:absolute;right:14px;bottom:38px;z-index:6;display:flex;align-items:center;gap:6px;min-height:0;background:#e8e8ec;color:#333;border:1px solid #9a9ca5;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.5);font:600 12px/1 system-ui,sans-serif;padding:7px 10px;cursor:pointer}
+.vbrchip svg{width:14px;height:14px}.vbrchip:hover{background:#fff}
 .vsc pre.vro{margin:0;border:0;border-radius:0;background:#1e1e1e;color:#d4d4d4;padding:10px 14px;font:13px/20px "JetBrains Mono",monospace;max-height:360px;overflow:auto}
 .sol{display:grid;gap:8px}
 .tc{color:#6a9955}.ts{color:#ce9178}.tn{color:#b5cea8}.tk{color:#569cd6}.tx{color:#c586c0}.tf{color:#dcdcaa}.tv{color:#9cdcfe}.tt{color:#4ec9b0}.tk2{color:#4fc1ff}.tg{color:#808080}.tp{color:#d4d4d4}.tsel{color:#d7ba7d}
@@ -836,8 +881,11 @@ async function runChecks(play, tc){
     const S = play.sim(), all = S.log.map(l => l.out || '').join('');
     for (const [d, fn] of tc.cek) { let ok = false; try { ok = !!(await fn(S, all)); } catch (e) {} out.push({d, ok}); }
   } else {
-    const T = ENGINE.T(play);
-    for (const [d, fn] of tc.cek) { let ok = false; try { ok = !!(await fn(T)); } catch (e) {} out.push({d, ok}); }
+    const c = play.checkView ? await play.checkView() : null;
+    try {
+      const T = ENGINE.T(c || play);
+      for (const [d, fn] of tc.cek) { let ok = false; try { ok = !!(await fn(T)); } catch (e) {} out.push({d, ok}); }
+    } finally { if (c) c.dispose(); }
   }
   return out;
 }

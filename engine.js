@@ -630,7 +630,8 @@ function editor(files, order, opts){
   const empty = el('div', {class:'vempty'}, el('div', {class:'vlogo', text:'⟨/⟩'}), el('p', {text:'Buka berkas dari Explorer di sebelah kiri.'}));
   const splitBtn = el('button', {class:'vact2', type:'button', title:'Pisahkan editor (tampilkan berkas berdampingan)', 'aria-label':'Pisahkan editor', 'aria-pressed':'false', onclick:() => { split = !split; refresh(); }}, SVG(IC.split));
   const runBtn = el('button', {class:'vact2', type:'button', title:'Jalankan (Ctrl+S)', 'aria-label':'Jalankan', onclick:() => opts.onSave && opts.onSave()}, SVG(IC.run));
-  const edArea = el('div', {class:'veditor'}, el('div', {class:'vtabrow'}, tabBar, el('div', {class:'vtabact'}, splitBtn, runBtn)), crumb, stack, empty);
+  const tabAct = el('div', {class:'vtabact'}, splitBtn, runBtn);
+  const edArea = el('div', {class:'veditor'}, el('div', {class:'vtabrow'}, tabBar, tabAct), crumb, stack, empty);
 
   const sideBox = el('div', {class:'vside'});
   const actBtn = (k, label, badge) => el('button', {class:'vab', type:'button', 'data-k':k, title:label, 'aria-label':label, onclick:() => { if (side === k && !sideBox.hidden) sideBox.hidden = true; else { side = k; sideBox.hidden = false; } refresh(); }}, SVG(IC[k]), badge || null);
@@ -649,7 +650,7 @@ function editor(files, order, opts){
     File: () => [['Buka cepat…', 'Ctrl+P', quick], ['Simpan & jalankan', 'Ctrl+S', save], '-', ['Tutup editor', '', () => active && closeTab(active)]],
     Edit: () => [['Urungkan', 'Ctrl+Z', withPane(p => { document.execCommand('undo'); p.ta.setSelectionRange(p.ta.selectionEnd, p.ta.selectionEnd); })], ['Ulangi', 'Ctrl+Y', withPane(p => { document.execCommand('redo'); p.ta.setSelectionRange(p.ta.selectionEnd, p.ta.selectionEnd); })], '-', ['Komentar baris', 'Ctrl+/', withPane(p => p.comment())], ['Saran kode', 'Ctrl+Space', withPane(p => p.suggest())], '-', ['Cari di semua berkas', '', () => showSide('search')]],
     Selection: () => [['Pilih semua', 'Ctrl+A', withPane(p => p.ta.select())], ['Pilih baris', '', withPane(p => p.selectLine())]],
-    View: () => [['Explorer', '', () => showSide('files')], ['Cari', '', () => showSide('search')], ['Source Control', '', () => showSide('git')], ['Tampilkan/sembunyikan sidebar', 'Ctrl+B', toggleSide], '-', [split ? 'Gabungkan editor' : 'Pisahkan editor', '', () => { split = !split; refresh(); }]],
+    View: () => [['Explorer', '', () => showSide('files')], ['Cari', '', () => showSide('search')], ['Source Control', '', () => showSide('git')], ['Tampilkan/sembunyikan sidebar', 'Ctrl+B', toggleSide], '-', [split ? 'Gabungkan editor' : 'Pisahkan editor', '', () => { split = !split; refresh(); }], ...(opts.viewMenu ? ['-', ...opts.viewMenu()] : [])],
     Go: () => [...order, ...imgs()].map(n => ['Ke ' + n, '', () => go(n)]),
     Run: () => [['Jalankan', 'Ctrl+S', save]],
     Terminal: () => [['Jalankan kode', 'Ctrl+S', save]],
@@ -770,7 +771,8 @@ function editor(files, order, opts){
   refresh();
   setStatus(langOf(active || order[0]), 1, 1);
   return {el:root, get:() => cb.all(), set:f => { order.forEach(n => { files[n] = f[n] ?? ''; panes[n].set(files[n]); panes[n].base(files[n]); }); refresh(); },
-    load:f => { order.forEach(n => { if (typeof f[n] === 'string') { files[n] = f[n]; panes[n].set(f[n]); } }); refresh(); }, open:openFile};
+    load:f => { order.forEach(n => { if (typeof f[n] === 'string') { files[n] = f[n]; panes[n].set(f[n]); } }); refresh(); }, open:openFile,
+    parts:{root, main, edArea, tabAct, narrow, focus:() => { const p = cur(); if (p) p.focus(); }}};
 }
 
 // ---------- Tampilan (iframe + konsol) ----------
@@ -793,25 +795,183 @@ function view(label, cls, opts){
   return {el:elv, frame, logs, run, ready:() => loaded};
 }
 
+// ---------- Mini browser + konsol di dalam editor ----------
+const BR_KEY = 'frm-browser-v1';
+const brPref = () => { try { return JSON.parse(localStorage.getItem(BR_KEY) || '{}') || {}; } catch (e) { return {}; } };
+const brSave = p => { try { localStorage.setItem(BR_KEY, JSON.stringify(p)); } catch (e) {} };
+const BIC = {
+  reload:'<path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/>',
+  pin:'<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>',
+  max:'<rect x="5" y="5" width="14" height="14" rx="1"/>',
+  restore:'<rect x="4" y="8" width="12" height="12" rx="1"/><path d="M8 8V5h11v11h-3"/>',
+  min:'<path d="M6 17h12"/>',
+  close:'<path d="M6 6l12 12M18 6 6 18"/>',
+  browser:'<rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M3 8.5h18"/>',
+  clear:'<circle cx="12" cy="12" r="7.5"/><path d="M6.7 17.3 17.3 6.7"/>',
+  chev:'<path d="m7 10 5 5 5-5"/>'
+};
+
 // ---------- Pemutar web ----------
 E.webPlay = (start, opts = {}) => {
   const files = {...start};
   const order = ['index.html', 'style.css', 'index.js', ...Object.keys(files).filter(n => !['index.html', 'style.css', 'index.js'].includes(n))].filter(n => files[n] != null);
-  const mine = view(opts.target ? 'Hasil kode Anda' : 'Tampilan', 'mine', opts);
-  let tgt = null;
-  if (opts.target) tgt = view('Target', 'tgt', opts);
-  let t = null;
+  const id = 'pg' + (++pgId);
+  const logs = [];
+  const tgt = opts.target ? view('Target', 'tgt', opts) : null;
   const play = {};
-  const run = () => mine.run(ed.get());
-  const ed = editor(files, order, {...opts, onSave:run, onEdit:() => { opts.onEdit && opts.onEdit(files); if (opts.live === false) return; clearTimeout(t); t = setTimeout(run, 650); }});
+  let t = null;
+
+  // ---- panel CONSOLE (di bawah kode, seperti VS Code / Scrimba) ----
+  const conBody = el('div', {class:'vconb', role:'log', 'aria-live':'polite', 'aria-label':'Keluaran konsol'});
+  const conCount = el('span', {class:'vconn', hidden:''});
+  let conOpen = !!opts.console, unseen = 0, hasOut = false;
+  const updCount = () => { conCount.hidden = !unseen || conOpen; conCount.textContent = String(unseen); };
+  const conEmpty = () => { hasOut = false; conBody.replaceChildren(el('div', {class:'vcone', text:'Belum ada keluaran. Gunakan console.log() untuk menampilkan nilai di sini.'})); };
+  const conToggle = el('button', {class:'vconbtn vcontg', type:'button', title:'Buka/tutup konsol (Ctrl+`)', 'aria-label':'Buka atau tutup konsol', onclick:() => setCon(!conOpen)}, SVG(BIC.chev));
+  const conClear = el('button', {class:'vconbtn', type:'button', title:'Bersihkan konsol', 'aria-label':'Bersihkan konsol', onclick:() => { logs.length = 0; unseen = 0; conEmpty(); updCount(); }}, SVG(BIC.clear));
+  const conHead = el('div', {class:'vconh', onclick:e => { if (!e.target.closest('button')) setCon(!conOpen); }}, el('span', {class:'vcont', text:'CONSOLE'}), conCount, el('span', {class:'vgrow'}), conClear, conToggle);
+  const con = el('div', {class:'vcon'}, conHead, conBody);
+  const setCon = v => { conOpen = v; con.classList.toggle('open', v); conToggle.setAttribute('aria-expanded', String(v)); if (v) { unseen = 0; conBody.scrollTop = conBody.scrollHeight; } updCount(); };
+  sinks[id] = d => {
+    if (!hasOut) { conBody.replaceChildren(); hasOut = true; }
+    logs.push({k:d.k, t:d.t});
+    conBody.append(el('div', {class:'cl-' + d.k, text:d.t}));
+    conBody.scrollTop = conBody.scrollHeight;
+    if (!conOpen) { unseen++; updCount(); }
+  };
+  conEmpty(); setCon(conOpen);
+
+  // ---- mini browser ----
+  const frame = el('iframe', {class:'vbrf', title:'Preview hasil kode', name:id});
+  const addr = el('span', {class:'vbraddr', text:'localhost:5500'});
+  let loaded = Promise.resolve();
+  const run = () => {
+    logs.length = 0; unseen = 0; conEmpty(); updCount();
+    loaded = new Promise(res => { frame.onload = () => { try { addr.textContent = (frame.contentDocument.title || 'Tanpa judul') + '  ·  localhost:5500'; } catch (e) {} setTimeout(res, 280); }; });
+    frame.srcdoc = buildDoc(ed.get(), id);
+    return loaded;
+  };
+  const ib = (k, label, fn) => el('button', {class:'vbrb', type:'button', title:label, 'aria-label':label, onclick:e => { e.stopPropagation(); fn(); }}, SVG(BIC[k]));
+  const toggleOpen = () => setMode(mode === 'closed' || mode === 'min' ? base : 'closed');
+  const bReload = ib('reload', 'Muat ulang preview', () => run());
+  const bPin = ib('pin', 'Sematkan di samping editor', () => setMode(base === 'pinned' && mode !== 'max' ? 'float' : 'pinned'));
+  const bMax = ib('max', 'Perbesar', () => setMode(mode === 'max' ? base : 'max'));
+  const bMin = ib('min', 'Kecilkan', () => setMode('min'));
+  const bClose = ib('close', 'Tutup (buka lagi: Ctrl+L)', () => setMode('closed'));
+  const bar = el('div', {class:'vbrbar', ondblclick:e => { if (!e.target.closest('button')) setMode(mode === 'max' ? base : 'max'); }},
+    el('span', {class:'vbrt'}, SVG(BIC.browser), el('span', {text:'Preview'})), addr, el('span', {class:'vbrbtns'}, bReload, bPin, bMax, bMin, bClose));
+  const rsNW = el('div', {class:'vbrrs nw', 'aria-hidden':'true'}), rsSE = el('div', {class:'vbrrs se', 'aria-hidden':'true'});
+  const splitter = el('div', {class:'vbrsplit', role:'separator', 'aria-orientation':'vertical', 'aria-label':'Ubah lebar preview (panah kiri/kanan)', tabindex:'0'});
+  const win = el('div', {class:'vbr', role:'region', 'aria-label':'Preview'}, splitter, bar, el('div', {class:'vbrbody'}, frame), rsNW, rsSE);
+  const chip = el('button', {class:'vbrchip', type:'button', title:'Tampilkan preview (Ctrl+L)', hidden:'', onclick:() => setMode(base)}, SVG(BIC.browser), el('span', {text:'Preview'}), SVG(BIC.max));
+  const tbBtn = el('button', {class:'vact2', type:'button', title:'Preview (Ctrl+L)', 'aria-label':'Tampilkan atau tutup preview', 'aria-pressed':'true', onclick:toggleOpen}, SVG(BIC.browser));
+
+  const ed = editor(files, order, {...opts, onSave:run,
+    onEdit:() => { opts.onEdit && opts.onEdit(files); if (opts.live === false) return; clearTimeout(t); t = setTimeout(run, 650); },
+    viewMenu:() => [[mode === 'closed' || mode === 'min' ? 'Tampilkan preview' : 'Tutup preview', 'Ctrl+L', toggleOpen], [mode === 'max' ? 'Kembalikan ukuran preview' : 'Perbesar preview', '', () => setMode(mode === 'max' ? base : 'max')], [base === 'pinned' ? 'Jadikan preview mengambang' : 'Sematkan preview di samping', '', () => setMode(base === 'pinned' ? 'float' : 'pinned')], [conOpen ? 'Tutup konsol' : 'Buka konsol', 'Ctrl+`', () => setCon(!conOpen)]]});
+  const P = ed.parts;
+  P.root.classList.add('vweb');
+  P.tabAct.prepend(tbBtn);
+  P.edArea.append(con);
+  P.main.append(win, chip);
+
+  // ---- mode & ukuran jendela ----
+  const pref = brPref();
+  let base = pref.base === 'pinned' ? 'pinned' : 'float', mode = base;
+  let g = pref.g && typeof pref.g.w === 'number' ? pref.g : null;
+  let pw = typeof pref.pw === 'number' ? pref.pw : .42;
+  const AW = 44, MINW = 220, MINH = 150;
+  const eff = () => (mode === 'pinned' && P.narrow()) ? 'float' : mode;
+  const geo = () => {
+    const W = P.main.clientWidth, H = P.main.clientHeight; if (!W || !H) return null;
+    let w, h, x, y;
+    if (!g || P.narrow()) { const n = P.narrow(); w = n ? W - AW - 12 : Math.max(300, Math.min(W * .45, 580)); h = Math.max(MINH, H * (n ? .55 : .6)); x = W - w - (n ? 6 : 14); y = H - h - 40; if (g && n) { y = g.y * H; } }
+    else { w = g.w * W; h = g.h * H; x = g.x * W; y = g.y * H; }
+    w = Math.min(Math.max(w, MINW), W - AW); h = Math.min(Math.max(h, MINH), H);
+    x = Math.min(Math.max(x, AW), W - w); y = Math.min(Math.max(y, 0), H - h);
+    return {x, y, w, h, W, H};
+  };
+  const place = () => {
+    const m = eff(), n = P.narrow();
+    win.className = 'vbr ' + m;
+    win.hidden = m === 'min' || m === 'closed';
+    chip.hidden = m !== 'min';
+    win.removeAttribute('style');
+    if (m === 'float') { const r = geo(); if (r) Object.assign(win.style, {left:r.x + 'px', top:r.y + 'px', width:r.w + 'px', height:r.h + 'px'}); }
+    else if (m === 'pinned') { const W = P.main.clientWidth; if (W) win.style.width = Math.round(Math.min(Math.max(pw * W, MINW), W - AW - 200)) + 'px'; }
+    bPin.hidden = n;
+    const pinned = base === 'pinned' && m !== 'max';
+    bPin.classList.toggle('on', pinned);
+    const pl = pinned ? 'Lepas sematan (jadikan mengambang)' : 'Sematkan di samping editor';
+    bPin.title = pl; bPin.setAttribute('aria-label', pl); bPin.setAttribute('aria-pressed', String(pinned));
+    bMax.replaceChildren(SVG(m === 'max' ? BIC.restore : BIC.max));
+    const ml = m === 'max' ? 'Kembalikan ukuran' : 'Perbesar';
+    bMax.title = ml; bMax.setAttribute('aria-label', ml);
+    tbBtn.setAttribute('aria-pressed', String(!win.hidden)); tbBtn.classList.toggle('on', !win.hidden);
+  };
+  const savePref = () => brSave({...brPref(), base, g, pw});
+  const setMode = m => {
+    if (m === 'float' || m === 'pinned') base = m;
+    mode = m; place(); savePref();
+    if (win.hidden && win.contains(document.activeElement)) P.focus();
+  };
+
+  // geser & ubah ukuran (mouse dan sentuh)
+  const drag = (e, kind) => {
+    if (e.button > 0) return;
+    if (kind === 'move' && (e.target.closest('button') || eff() !== 'float')) return;
+    if ((kind === 'nw' || kind === 'se') && eff() !== 'float') return;
+    if (kind === 'split' && eff() !== 'pinned') return;
+    e.preventDefault();
+    const r0 = geo(); if (!r0) return;
+    const sx = e.clientX, sy = e.clientY, w0 = win.offsetWidth, src = e.currentTarget;
+    try { src.setPointerCapture(e.pointerId); } catch (er) {}
+    P.root.classList.add('vdragging');
+    const mv = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy, {W, H} = r0;
+      if (kind === 'split') { pw = Math.min(Math.max((w0 - dx) / W, .2), .75); place(); return; }
+      let {x, y, w, h} = r0;
+      if (kind === 'move') { x += dx; y += dy; }
+      else if (kind === 'se') { w = Math.min(w + dx, W - x); h = Math.min(h + dy, H - y); }
+      else { const nx = Math.max(AW, Math.min(x + dx, x + w - MINW)), ny = Math.max(0, Math.min(y + dy, y + h - MINH)); w += x - nx; h += y - ny; x = nx; y = ny; }
+      g = {x:x / W, y:y / H, w:Math.max(w, MINW) / W, h:Math.max(h, MINH) / H}; place();
+    };
+    const up = () => { src.removeEventListener('pointermove', mv); src.removeEventListener('pointerup', up); src.removeEventListener('pointercancel', up); P.root.classList.remove('vdragging'); savePref(); };
+    src.addEventListener('pointermove', mv); src.addEventListener('pointerup', up); src.addEventListener('pointercancel', up);
+  };
+  bar.addEventListener('pointerdown', e => drag(e, 'move'));
+  rsNW.addEventListener('pointerdown', e => drag(e, 'nw'));
+  rsSE.addEventListener('pointerdown', e => drag(e, 'se'));
+  splitter.addEventListener('pointerdown', e => drag(e, 'split'));
+  splitter.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pw = Math.min(Math.max(pw + (e.key === 'ArrowLeft' ? .03 : -.03), .2), .75); place(); savePref(); } });
+  P.root.addEventListener('keydown', e => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === 'l') { e.preventDefault(); toggleOpen(); }
+    else if (mod && (e.key === '`' || e.code === 'Backquote')) { e.preventDefault(); setCon(!conOpen); }
+    else if (e.key === 'Escape' && mode === 'max' && !e.defaultPrevented) { setMode(base); }
+  });
+  new ResizeObserver(() => requestAnimationFrame(place)).observe(P.main);
+  place();
+
+  // frame terpisah berukuran tetap khusus pemeriksaan, agar hasil tidak bergantung pada ukuran/keadaan preview
+  const checkView = async () => {
+    const box = el('div', {style:'position:fixed;left:-10000px;top:0;width:900px', 'aria-hidden':'true'});
+    const v = view('Periksa', 'chk', opts);
+    box.append(v.el); document.body.append(box);
+    await v.run(ed.get()); await v.ready();
+    return {frame:v.frame, logs:v.logs, files:() => ed.get(), run:() => v.run(ed.get()), ready:() => v.ready(), dispose:() => { delete sinks[v.frame.name]; box.remove(); }};
+  };
+
   const reset = () => { ed.set({...start}); run(); opts.onReset && opts.onReset(); };
-  const bar = el('div', {class:'pbar'},
+  const pbar = el('div', {class:'pbar'},
     el('button', {class:'btn sm primary', text:'Jalankan', onclick:run}),
     opts.editable === false ? null : el('button', {class:'btn sm', text:opts.resetLabel || 'Kembalikan kode awal', onclick:reset}),
     ...(opts.extra || []),
-    el('span', {class:'pnote', text:opts.live === false ? '' : 'Tampilan diperbarui otomatis saat Anda mengetik.'}));
-  const views = el('div', {class:'pviews' + (tgt ? ' two' : '')}, mine.el, tgt ? tgt.el : null);
-  Object.assign(play, {el:el('div', {class:'play'}, ed.el, bar, views), run, reset, frame:mine.frame, logs:mine.logs, files:() => ed.get(), set:f => { ed.set(f); run(); }, load:(f, rerun) => { ed.load(f); if (rerun) run(); }, ready:() => mine.ready(), target:tgt, start:() => { run(); if (tgt) tgt.run(opts.target); }});
+    el('span', {class:'pnote', text:opts.live === false ? 'Ctrl+L membuka atau menutup preview.' : 'Preview diperbarui otomatis saat Anda mengetik. Ctrl+L membuka atau menutup preview.'}));
+  const views = tgt ? el('div', {class:'pviews'}, tgt.el) : null;
+  Object.assign(play, {el:el('div', {class:'play'}, ed.el, pbar, views), run, reset, frame, logs, files:() => ed.get(), set:f => { ed.set(f); run(); }, load:(f, rerun) => { ed.load(f); if (rerun) run(); }, ready:() => loaded, target:tgt, checkView,
+    browser:{setMode, get mode(){ return mode; }, get base(){ return base; }, setCon, get conOpen(){ return conOpen; }},
+    start:() => { run(); if (tgt) tgt.run(opts.target); requestAnimationFrame(place); }});
   return play;
 };
 
