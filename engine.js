@@ -97,6 +97,8 @@ function buildDoc(files, key = 'x'){
     seen.add(name);
     let src = (files[name] || '').replace(/((?:from|import)\s*\(?\s*)(["'])\.\/([\w.\/-]+\.js)\2/g, (m, a, q, f) => files[f] != null ? a + q + jsUrl(f, seen) + q : m);
     src = swapAssets(guard(src));
+    // pustaka uuid dari jspm.dev (seperti di Scrimba) dialihkan ke jsDelivr, CDN yang diizinkan di halaman ini
+    src = src.replace(/(["'])https:\/\/(?:jspm\.dev\/|ga\.jspm\.io\/npm:)uuid(?:@[\d.]+)?(?:\/[\w.\/-]*)?\1/g, '$1https://cdn.jsdelivr.net/npm/uuid@9.0.1/+esm$1');
     const u = URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
     blobs[key].push(u); urls[name] = u; fm[u] = name; return u;
   };
@@ -701,7 +703,26 @@ function editor(files, order, opts){
   const hamBtn = el('button', {class:'vham', type:'button', title:'Menu', 'aria-label':'Menu', 'aria-haspopup':'menu', onclick:e => showDrop(e.currentTarget, ['FILE', ...MENUS.File(), 'EDIT', ...MENUS.Edit(), 'VIEW', ...MENUS.View(), 'GO', ...MENUS.Go(), 'BANTUAN', ...MENUS.Help()])}, '☰');
   const cmdBtn = el('button', {class:'vcmd', type:'button', title:'Buka cepat berkas (Ctrl+P)', onclick:quick}, '⌕ ' + project);
   const title = el('div', {class:'vtitle'}, el('span', {class:'vdots'}, el('i'), el('i'), el('i')), hamBtn, el('span', {class:'vmenu'}, ...menuBtns), cmdBtn, el('span', {class:'vhint', text:opts.editable === false ? '' : 'Ctrl+Space saran · Ctrl+S jalankan'}));
-  const root = el('div', {class:'vsc' + (opts.editable === false ? ' ro' : '')}, title, main, status, drop);
+  // pegangan di tepi bawah untuk mengubah tinggi jendela editor (diingat di browser)
+  const ED_KEY = 'frm-editor-v1';
+  const edPref = () => { try { return JSON.parse(localStorage.getItem(ED_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const hKey = () => root.classList.contains('vweb') ? 'hw' : 'h';
+  const applyH = () => { const v = edPref()[hKey()]; main.style.height = v ? v + 'px' : ''; };
+  const saveH = v => { try { const p = edPref(); if (v) p[hKey()] = v; else delete p[hKey()]; localStorage.setItem(ED_KEY, JSON.stringify(p)); } catch (e) {} };
+  const grip = el('div', {class:'vgrip', role:'separator', 'aria-orientation':'horizontal', 'aria-label':'Ubah tinggi editor (panah atas/bawah; klik dua kali untuk ukuran awal)', tabindex:'0', title:'Seret untuk mengubah tinggi editor · klik dua kali untuk ukuran awal'});
+  const setMainH = v => { const h = Math.round(Math.min(Math.max(v, 240), 1000)); main.style.height = h + 'px'; return h; };
+  grip.addEventListener('pointerdown', e => {
+    if (e.button > 0) return; e.preventDefault();
+    const sy = e.clientY, h0 = main.offsetHeight; let last = h0;
+    try { grip.setPointerCapture(e.pointerId); } catch (er) {}
+    root.classList.add('vdragging'); grip.classList.add('on');
+    const mv = ev => { last = setMainH(h0 + ev.clientY - sy); };
+    const up = () => { grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); root.classList.remove('vdragging'); grip.classList.remove('on'); saveH(last); };
+    grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+  });
+  grip.addEventListener('dblclick', () => { main.style.height = ''; saveH(0); });
+  grip.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); saveH(setMainH(main.offsetHeight + (e.key === 'ArrowDown' ? 30 : -30))); } });
+  const root = el('div', {class:'vsc' + (opts.editable === false ? ' ro' : '')}, title, main, status, grip, drop);
   const narrow = () => root.classList.contains('narrow');
   const showSide = k => { side = k; sideBox.hidden = false; refresh(); if (k === 'search') setTimeout(() => searchIn.focus()); };
   const toggleSide = () => { sideBox.hidden = !sideBox.hidden; refresh(); };
@@ -769,10 +790,11 @@ function editor(files, order, opts){
   });
   new ResizeObserver(([en]) => { const w = en.contentRect.width; root.classList.toggle('narrow', w < 640); if (!root.dataset.sized && w) { root.dataset.sized = '1'; if (w < 640) { sideBox.hidden = true; refresh(); } } }).observe(root);
   refresh();
+  applyH();
   setStatus(langOf(active || order[0]), 1, 1);
   return {el:root, get:() => cb.all(), set:f => { order.forEach(n => { files[n] = f[n] ?? ''; panes[n].set(files[n]); panes[n].base(files[n]); }); refresh(); },
     load:f => { order.forEach(n => { if (typeof f[n] === 'string') { files[n] = f[n]; panes[n].set(f[n]); } }); refresh(); }, open:openFile,
-    parts:{root, main, edArea, tabAct, narrow, focus:() => { const p = cur(); if (p) p.focus(); }}};
+    parts:{root, main, edArea, tabAct, narrow, applyH, focus:() => { const p = cur(); if (p) p.focus(); }}};
 }
 
 // ---------- Tampilan (iframe + konsol) ----------
@@ -830,7 +852,23 @@ E.webPlay = (start, opts = {}) => {
   const conToggle = el('button', {class:'vconbtn vcontg', type:'button', title:'Buka/tutup konsol (Ctrl+`)', 'aria-label':'Buka atau tutup konsol', onclick:() => setCon(!conOpen)}, SVG(BIC.chev));
   const conClear = el('button', {class:'vconbtn', type:'button', title:'Bersihkan konsol', 'aria-label':'Bersihkan konsol', onclick:() => { logs.length = 0; unseen = 0; conEmpty(); updCount(); }}, SVG(BIC.clear));
   const conHead = el('div', {class:'vconh', onclick:e => { if (!e.target.closest('button')) setCon(!conOpen); }}, el('span', {class:'vcont', text:'CONSOLE'}), conCount, el('span', {class:'vgrow'}), conClear, conToggle);
-  const con = el('div', {class:'vcon'}, conHead, conBody);
+  const sash = el('div', {class:'vconsash', role:'separator', 'aria-orientation':'horizontal', 'aria-label':'Ubah tinggi konsol (panah atas/bawah)', tabindex:'0', title:'Seret untuk mengubah tinggi konsol'});
+  const con = el('div', {class:'vcon'}, sash, conHead, conBody);
+  const conMax = () => Math.max(60, (P.edArea.clientHeight || 300) - 130);
+  const setConH = v => { const hh = Math.round(Math.min(Math.max(v, 50), conMax())); conBody.style.height = hh + 'px'; return hh; };
+  const saveConH = v => brSave({...brPref(), conH:v});
+  sash.addEventListener('pointerdown', e => {
+    if (e.button > 0) return; e.preventDefault();
+    if (!conOpen) { conBody.style.height = '0px'; setCon(true); }
+    const sy = e.clientY, h0 = conBody.offsetHeight; let last = h0;
+    try { sash.setPointerCapture(e.pointerId); } catch (er) {}
+    P.root.classList.add('vdragging'); sash.classList.add('on');
+    const mv = ev => { last = setConH(h0 - (ev.clientY - sy)); };
+    const up = () => { sash.removeEventListener('pointermove', mv); sash.removeEventListener('pointerup', up); sash.removeEventListener('pointercancel', up); P.root.classList.remove('vdragging'); sash.classList.remove('on');
+      if (last <= 55) { setCon(false); conBody.style.height = (brPref().conH || 128) + 'px'; } else saveConH(last); };
+    sash.addEventListener('pointermove', mv); sash.addEventListener('pointerup', up); sash.addEventListener('pointercancel', up);
+  });
+  sash.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); if (!conOpen) setCon(true); saveConH(setConH(conBody.offsetHeight + (e.key === 'ArrowUp' ? 20 : -20))); } });
   const setCon = v => { conOpen = v; con.classList.toggle('open', v); conToggle.setAttribute('aria-expanded', String(v)); if (v) { unseen = 0; conBody.scrollTop = conBody.scrollHeight; } updCount(); };
   sinks[id] = d => {
     if (!hasOut) { conBody.replaceChildren(); hasOut = true; }
@@ -871,6 +909,8 @@ E.webPlay = (start, opts = {}) => {
     viewMenu:() => [[mode === 'closed' || mode === 'min' ? 'Tampilkan preview' : 'Tutup preview', 'Ctrl+L', toggleOpen], [mode === 'max' ? 'Kembalikan ukuran preview' : 'Perbesar preview', '', () => setMode(mode === 'max' ? base : 'max')], [base === 'pinned' ? 'Jadikan preview mengambang' : 'Sematkan preview di samping', '', () => setMode(base === 'pinned' ? 'float' : 'pinned')], [conOpen ? 'Tutup konsol' : 'Buka konsol', 'Ctrl+`', () => setCon(!conOpen)]]});
   const P = ed.parts;
   P.root.classList.add('vweb');
+  P.applyH();
+  if (brPref().conH) conBody.style.height = brPref().conH + 'px';
   P.tabAct.prepend(tbBtn);
   P.edArea.append(con);
   P.main.append(win, chip);

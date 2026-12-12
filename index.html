@@ -201,6 +201,15 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 .vsc.narrow .vham{display:block}
 .vsc.narrow .vmain{height:340px}
 .vsc.narrow .vside{position:absolute;left:44px;top:0;bottom:0;z-index:7;width:min(220px,72%);box-shadow:6px 0 14px rgba(0,0,0,.5)}
+/* ubah tinggi editor & konsol */
+.vgrip{height:9px;background:#2b2b2b;cursor:ns-resize;display:grid;place-items:center;touch-action:none;border-top:1px solid #1a1a1a}
+.vgrip::before{content:"";width:40px;height:3px;border-radius:2px;background:#6a6a6a}
+.vgrip:hover::before,.vgrip.on::before,.vgrip:focus-visible::before{background:#0078d4;width:60px}
+.vgrip:focus-visible{outline:none;background:#333}
+.vsc.ro .vgrip{display:none}
+.vcon{position:relative}
+.vconsash{position:absolute;left:0;right:0;top:-4px;height:8px;cursor:row-resize;z-index:3;touch-action:none}
+.vconsash:hover,.vconsash.on,.vconsash:focus-visible{background:linear-gradient(transparent 3px,#0078d4 3px,#0078d4 5px,transparent 5px);outline:none}
 /* proyek gabungan */
 .chipbtn{border:0;font:inherit;cursor:pointer;min-height:0}
 .pjlist{display:grid;gap:12px}
@@ -271,7 +280,8 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 .vsc.vdragging{user-select:none;-webkit-user-select:none}
 .vbrchip{position:absolute;right:14px;bottom:38px;z-index:6;display:flex;align-items:center;gap:6px;min-height:0;background:#e8e8ec;color:#333;border:1px solid #9a9ca5;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.5);font:600 12px/1 system-ui,sans-serif;padding:7px 10px;cursor:pointer}
 .vbrchip svg{width:14px;height:14px}.vbrchip:hover{background:#fff}
-.vsc pre.vro{margin:0;border:0;border-radius:0;background:#1e1e1e;color:#d4d4d4;padding:10px 14px;font:13px/20px "JetBrains Mono",monospace;max-height:360px;overflow:auto}
+.vsc pre.vro{margin:0;border:0;border-radius:0;background:#1e1e1e;color:#d4d4d4;padding:10px 14px;font:13px/20px "JetBrains Mono",monospace;height:auto;max-height:360px;min-height:60px;overflow:auto;resize:vertical}
+.vsc pre.vro:active{max-height:none}
 .sol{display:grid;gap:8px}
 .tc{color:#6a9955}.ts{color:#ce9178}.tn{color:#b5cea8}.tk{color:#569cd6}.tx{color:#c586c0}.tf{color:#dcdcaa}.tv{color:#9cdcfe}.tt{color:#4ec9b0}.tk2{color:#4fc1ff}.tg{color:#808080}.tp{color:#d4d4d4}.tsel{color:#d7ba7d}
 /* tampilan hasil */
@@ -344,7 +354,7 @@ textarea.plain{font-size:13px}
   </div>
   <div class="prog" title="Hijau: udah nempel. Kuning: masih ragu.">
     <div class="bar" aria-hidden="true"><i id="barOk" style="width:0"></i><b id="barMid" style="width:0"></b></div>
-    <span id="progText">0/120 nempel</span>
+    <span id="progText">0/135 nempel</span>
   </div>
   <div class="actions">
     <button class="btn primary" id="quizBtn">Kuis acak</button>
@@ -379,6 +389,7 @@ textarea.plain{font-size:13px}
 <script src="content/css.js"></script>
 <script src="content/js.js"></script>
 <script src="content/js2.js"></script>
+<script src="content/js3.js"></script>
 <script src="content/a11y.js"></script>
 <script src="content/cli.js"></script>
 <script src="content/git.js"></script>
@@ -467,7 +478,8 @@ const TREE = [
    ['forEach()','Menjalankan function untuk setiap item array (atau NodeList), dengan parameter item dan index; tidak menghasilkan array baru.','menu.forEach((item, i) => {\n  console.log(i + 1, item.nama)\n})'],
    ['The JSON object','JSON.stringify() mengubah data jadi teks, JSON.parse() mengubah teks itu kembali jadi data.','const teks = JSON.stringify(["a", "b"])\nconst arr = JSON.parse(teks)'],
    ['localStorage','Penyimpanan key-value di browser yang tetap ada walau halaman di-refresh; isinya selalu string.','localStorage.setItem("leads", JSON.stringify(leads))\nconst data = JSON.parse(localStorage.getItem("leads"))'],
-   ['import/export','Memecah kode ke beberapa file (module): export dari satu file, import di file lain. Tag script-nya perlu type="module".','// data.js\nexport const menu = []\n\n// index.js\nimport { menu } from "./data.js"']]},
+   ['import/export','Memecah kode ke beberapa file (module): export dari satu file, import di file lain. Tag script-nya perlu type="module".','// data.js\nexport const menu = []\n\n// index.js\nimport { menu } from "./data.js"'],
+   ['Generate UUIDs (CDN)','Memuat pustaka uuid dari CDN sebagai modul lalu memanggil uuidv4() untuk id unik (mis. untuk data-id).','<script type="module" src="index.js"><\/script>\nimport { v4 as uuidv4 } from "https://jspm.dev/uuid"\nconst id = uuidv4()']]},
   {name:'DOM', kids:[
    ['The DOM','Representasi halaman HTML sebagai pohon object yang bisa dibaca dan diubah oleh JavaScript.','document.body // elemen <body> sebagai object'],
    ['getElementById()','Mengambil satu elemen berdasarkan id-nya.','const skorEl = document.getElementById("skor")'],
@@ -480,6 +492,7 @@ const TREE = [
    ['toggling classes','classList.toggle() menambah class kalau belum ada dan menghapusnya kalau sudah ada; cocok untuk dark mode atau menu.','document.body.classList.toggle("dark")'],
    ['classList.remove','Menghapus class dari elemen; pasangannya classList.add().','modal.classList.remove("hidden")'],
    ['data attributes','Menyimpan data tambahan di elemen dengan atribut data-*. Di HTML pakai tanda hubung huruf kecil (data-nama-produk, bukan camelCase); di JS dibaca lewat dataset dalam camelCase (dataset.namaProduk).','<button data-nama-produk="Kopi" data-harga="18000">Beli</button>\nbtn.dataset.namaProduk  // "Kopi"\nNumber(btn.dataset.harga)  // 18000'],
+   ['Conditionally render styles','Kelas CSS ditentukan oleh data: ternary di template string atau classList.toggle(kelas, kondisi), lalu render ulang.','`<i class="ikon ${post.disukai ? "aktif" : ""}"></i>`\nel.classList.toggle("habis", stok === 0)'],
    ['setTimeout','Menjalankan function sekali setelah jeda tertentu (dalam milidetik).','setTimeout(() => {\n  pesan.textContent = ""\n}, 3000)']]},
   {name:'Form & event', kids:[
    ['addEventListener()','Mendengarkan event (click, input, submit) pada elemen lalu menjalankan function.','btn.addEventListener("click", function() {\n  console.log("diklik!")\n})'],
@@ -489,7 +502,21 @@ const TREE = [
    ['event.preventDefault','Mencegah perilaku bawaan browser, misalnya form yang me-refresh halaman saat submit.','form.addEventListener("submit", function(e) {\n  e.preventDefault()\n})'],
    ['formData & .get()','new FormData(form) mengumpulkan semua input form; .get("name") mengambil nilai berdasarkan atribut name.','const data = new FormData(form)\nconst email = data.get("email")'],
    ['radio & checkbox inputs','Radio: pilih satu dari grup dengan name yang sama. Checkbox: boleh dicentang banyak; dicek lewat .checked.','<input type="radio" name="mood" value="senang">\n<input type="checkbox" id="vegan">\n\ndocument.getElementById("vegan").checked'],
-   ['\'disabled\' attribute','Membuat tombol atau input tidak bisa dipakai; bisa dinyalakan dan dimatikan dari JS.','btn.disabled = true']]}]},
+   ['\'disabled\' attribute','Membuat tombol atau input tidak bisa dipakai; bisa dinyalakan dan dimatikan dari JS.','btn.disabled = true']]},
+  {name:'Essential JS', kids:[
+   ['Object destructuring','Mengambil beberapa properti objek sekaligus jadi variabel; bisa ganti nama, beri nilai bawaan, dan dipakai di parameter.','const { nama, kota: domisili, stok = 0 } = produk\nfunction kartu({ nama, harga }) { }'],
+   ['.map()','Membuat array baru dari hasil fungsi untuk tiap elemen; panjangnya sama dan array asal tidak berubah.','const ganda = angka.map(n => n * 2)'],
+   ['.join()','Menggabungkan elemen array jadi satu string dengan pemisah; pakai join("") saat merender HTML.','["Kopi", "Teh"].join(", ")  // "Kopi, Teh"'],
+   ['Function expressions','Fungsi yang disimpan di variabel; fungsi adalah nilai. Tidak bisa dipanggil sebelum baris definisinya.','const sapa = function (nama) {\n  return "Halo, " + nama\n}'],
+   ['Arrow functions','Penulisan fungsi ringkas dengan =>; satu ekspresi dikembalikan otomatis (return implisit).','const tambah = (a, b) => a + b\nangka.map(n => n * 2)'],
+   ['.reduce()','Meringkas array jadi satu nilai lewat akumulator; selalu beri nilai awal.','const total = keranjang.reduce((t, i) => t + i.harga, 0)'],
+   ['Default parameters','Nilai cadangan untuk parameter yang tidak diisi (undefined).','function sapa(nama = "Tamu") { }'],
+   ['Ternary operator','if/else singkat yang menghasilkan nilai: kondisi ? a : b.','const label = stok > 0 ? "Tersedia" : "Habis"'],
+   ['Rest parameters','...nama di parameter terakhir mengumpulkan sisa argumen menjadi array.','function total(...angka) {\n  return angka.reduce((t, n) => t + n, 0)\n}'],
+   ['The spread operator','... menyebarkan isi array/objek: gabung, salin, perbarui, atau jadi argumen.','const semua = [...a, ...b]\nconst baru = { ...profil, kota: "Malang" }\nMath.max(...angka)'],
+   ['Short-circuiting','|| memberi nilai cadangan, && menjalankan sesuatu bila kondisi truthy; ?? hanya untuk null/undefined.','const nama = input || "Tamu"\nsudahLogin && tampilkanMenu()'],
+   ['Constructor functions','Fungsi cetakan objek yang dipanggil dengan new; properti dan metode dipasang di this.','function Karakter(nama) {\n  this.nama = nama\n}\nconst m = new Karakter("Merlin")'],
+   ['JS classes','Sintaks modern untuk cetakan objek: constructor() dan metode di badan class; bisa extends.','class Karakter {\n  constructor(nama) { this.nama = nama }\n  sapa() { return "Hai " + this.nama }\n}']]}]},
  {id:'a11y', name:'Accessibility', c:'#12a35a', t:'#ffffff', s:'#12a35a', side:-1, lang:'HTML dan CSS', kids:[
   {name:'Konten & tampilan', kids:[
    ['Text contrast','Warna teks harus cukup kontras dengan latarnya (minimal 4.5:1 untuk teks biasa) supaya semua orang bisa membacanya.','/* cek dengan DevTools atau contrast checker */\np { color: #595959; background: #fff; }'],
