@@ -210,6 +210,9 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 .vcon{position:relative}
 .vconsash{position:absolute;left:0;right:0;top:-4px;height:8px;cursor:row-resize;z-index:3;touch-action:none}
 .vconsash:hover,.vconsash.on,.vconsash:focus-visible{background:linear-gradient(transparent 3px,#0078d4 3px,#0078d4 5px,transparent 5px);outline:none}
+/* alasan kriteria gagal */
+.ckwhy{display:block;font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.ckwhy::before{content:"Kenapa: ";font-weight:700;color:#d1372b}
 /* proyek gabungan */
 .chipbtn{border:0;font:inherit;cursor:pointer;min-height:0}
 .pjlist{display:grid;gap:12px}
@@ -933,12 +936,17 @@ async function runChecks(play, tc){
   const out = [];
   if (isTerm(tc)) {
     const S = play.sim(), all = S.log.map(l => l.out || '').join('');
-    for (const [d, fn] of tc.cek) { let ok = false; try { ok = !!(await fn(S, all)); } catch (e) {} out.push({d, ok}); }
+    for (const [d, fn] of tc.cek) { let ok = false, why = ''; try { const r = await fn(S, all); const isRes = r && typeof r === 'object' && Object.prototype.hasOwnProperty.call(r, 'ok'); ok = isRes ? !!r.ok : !!r; why = isRes ? r.why || '' : ''; } catch (e) {} out.push({d, ok, why}); }
   } else {
     const c = play.checkView ? await play.checkView() : null;
     try {
       const T = ENGINE.T(c || play);
-      for (const [d, fn] of tc.cek) { let ok = false; try { ok = !!(await fn(T)); } catch (e) {} out.push({d, ok}); }
+      for (const [d, fn] of tc.cek) {
+        let ok = false, why = '';
+        try { const r = await fn(T); const isRes = r && typeof r === 'object' && Object.prototype.hasOwnProperty.call(r, 'ok'); ok = isRes ? !!r.ok : !!r; why = isRes ? r.why || '' : ''; } catch (e) {}
+        if (!ok && !why) { const er = T.errors()[0]; if (er) why = `Kode Anda memunculkan galat: "${er}". Perbaiki galat itu dulu (lihat panel CONSOLE), karena kode setelah baris yang galat tidak dijalankan.`; }
+        out.push({d, ok, why});
+      }
     } finally { if (c) c.dispose(); }
   }
   return out;
@@ -1030,7 +1038,7 @@ function renderPanel(n, quiz, keepScroll){
       const pass = res.filter(r => r.ok).length;
       result.replaceChildren(
         h('div', {class:'ckhead ' + (pass === res.length ? 'ok' : '')}, pass === res.length ? `Semua ${res.length} kriteria terpenuhi. Hasil Anda sesuai target.` : `${pass} dari ${res.length} kriteria terpenuhi.`),
-        h('ul', {class:'cklist'}, res.map(r => h('li', {class:r.ok ? 'ok' : 'no'}, h('span', {class:'ckic', 'aria-label':r.ok ? 'terpenuhi' : 'belum terpenuhi', text:r.ok ? '✓' : '✗'}), rich('span', r.d)))),
+        h('ul', {class:'cklist'}, res.map(r => h('li', {class:r.ok ? 'ok' : 'no'}, h('span', {class:'ckic', 'aria-label':r.ok ? 'terpenuhi' : 'belum terpenuhi', text:r.ok ? '✓' : '✗'}), h('div', null, rich('span', r.d), !r.ok && r.why ? rich('span', r.why, {class:'ckwhy'}) : null)))),
         pass === res.length && st(n) < 2 ? h('div', {class:'row'}, h('button', {class:'btn sm', text:'Tandai udah nempel', onclick:e => { setStatus(n, 2); e.target.remove(); }})) : null,
         h('p', {class:'note', text:'Pemeriksaan menilai hasil tampilan atau keluaran, bukan bentuk kode. Cara lain yang menghasilkan hal yang sama tetap dianggap benar.'}));
     } finally { checkBtn.disabled = false; }
@@ -1248,7 +1256,7 @@ function openProject(id){
       drawStage();
       result.replaceChildren(
         h('div', {class:'ckhead ' + (all ? 'ok' : '')}, all ? (i + 1 === N ? `Tahap ${i + 1} lolos. Proyek selesai! 🎉` : `Tahap ${i + 1} lolos: semua ${res.length} kriteria terpenuhi.`) : `${pass} dari ${res.length} kriteria tahap ${i + 1} terpenuhi.`),
-        h('ul', {class:'cklist'}, res.map(r => h('li', {class:r.ok ? 'ok' : 'no'}, h('span', {class:'ckic', 'aria-label':r.ok ? 'terpenuhi' : 'belum terpenuhi', text:r.ok ? '✓' : '✗'}), rich('span', r.d)))),
+        h('ul', {class:'cklist'}, res.map(r => h('li', {class:r.ok ? 'ok' : 'no'}, h('span', {class:'ckic', 'aria-label':r.ok ? 'terpenuhi' : 'belum terpenuhi', text:r.ok ? '✓' : '✗'}), h('div', null, rich('span', r.d), !r.ok && r.why ? rich('span', r.why, {class:'ckwhy'}) : null)))),
         (next || reviewBtn) ? h('div', {class:'row'}, next, reviewBtn) : null,
         h('p', {class:'note', text:all ? 'Pemeriksaan menilai hasil, bukan bentuk kode.' : 'Pemeriksaan menilai hasil tampilan dan perilaku aplikasi. Belum lolos? Buka petunjuk bertahap di atas.'}));
     } finally { checkBtn.disabled = false; }

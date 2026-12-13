@@ -265,6 +265,13 @@ const isi = (T, nama, jumlah, kat) => {
 const tambah = async (T, nama, jumlah, kat) => { isi(T, nama, jumlah, kat); await T.wait(8); };
 const items = T => T.$$('#daftar li');
 const nomor = s => Number(String(s).replace(/[^\d-]/g, ''));
+const galat = T => /wajib diisi/i.test(T.text('#pesan'));
+const alasanGalat = (T, kasus) => {
+  const js = (T.files['index.js'] || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  if (T.logs().some(l => /wajib diisi/i.test(l))) return `Untuk ${kasus}, pesan galatnya hanya dicetak ke CONSOLE. Pengguna tidak melihat CONSOLE, jadi tampilkan pesannya di halaman lewat elemen \`#pesan\`: \`pesan.textContent = "Nama dan jumlah wajib diisi dengan benar."\``;
+  if (/(^|[^\w.$])name\.value/.test(js)) return `Untuk ${kasus}, tidak muncul pesan galat. Di kode Anda tertulis \`name.value\`, padahal variabelnya bernama \`nama\`. \`name\` adalah properti bawaan \`window\`, sehingga \`name.value\` bernilai \`undefined\` dan kondisi nama kosong tidak pernah terdeteksi.`;
+  return `Untuk ${kasus}, \`#pesan\` tidak menampilkan "Nama dan jumlah wajib diisi dengan benar.". Periksa kondisi \`if\`-nya; ingat nilai input selalu string, jadi ubah jumlah dengan \`Number()\` sebelum dibandingkan.`;
+};
 const visible = (T, x) => !!x && x.getClientRects().length > 0 && T.css(x, 'visibility') !== 'hidden';
 
 P.push({
@@ -284,8 +291,8 @@ P.push({
                'Gunakan `form.addEventListener("submit", function (e) { ... })`. Di dalamnya: `e.preventDefault()`, lalu `document.getElementById("nama").value` dan seterusnya. Nilai input selalu string, jadi bungkus jumlah dengan `Number(...)`.',
                'Kerangka: `form.addEventListener("submit", function (e) {` → `e.preventDefault();` → `const nama = document.getElementById("nama").value.trim();` → `const jumlah = Number(document.getElementById("jumlah").value);` → `const kategori = document.getElementById("kategori").value;` → `console.log(nama, jumlah, kategori);` → `});`'],
      cek:[
-       ['Mengirim form tidak memuat ulang halaman.', async T => { await mulai(T); T.w.__tetap = 1; await tambah(T, 'Kopi susu', 18000, 'makan'); await T.wait(600); return T.w.__tetap === 1 && !T.warns().some(w => /preventDefault/.test(w)); }],
-       ['Nama, jumlah, dan kategori terbaca dan tampil di konsol.', async T => { await mulai(T); await tambah(T, 'Kopi susu', 18000, 'makan'); const l = T.logs().join('\n'); return /Kopi susu/.test(l) && /18000/.test(l) && /makan/.test(l); }]
+       ['Mengirim form tidak memuat ulang halaman.', async T => { await mulai(T); T.w.__tetap = 1; await tambah(T, 'Kopi susu', 18000, 'makan'); await T.wait(600); return T.w.__tetap === 1 && !T.warns().some(w => /preventDefault/.test(w)) || {ok:false, why:'Saat tombol Tambah diklik, halaman dimuat ulang. Pasang listener `submit` pada `form` dan panggil `e.preventDefault()` di dalamnya.'}; }],
+       ['Nama, jumlah, dan kategori terbaca dan tampil di konsol.', async T => { await mulai(T); await tambah(T, 'Kopi susu', 18000, 'makan'); const l = T.logs().join('\n'); if (/Kopi susu/.test(l) && /18000/.test(l) && /makan/.test(l)) return true; return {ok:false, why:l.trim() ? `Pemeriksa mengisi "Kopi susu", 18000, dan "makan" lalu mengklik Tambah, tetapi konsol menampilkan: ${l.trim().split('\n').pop().slice(0, 120)}. Pastikan yang dicetak adalah isi input (\`.value\`), dibaca di dalam listener.` : 'Pemeriksa mengisi form lalu mengklik Tambah, tetapi tidak ada apa pun di konsol. Pastikan listener terpasang dan memanggil `console.log`.'}; }]
      ]},
     {judul:'Validasi isian',
      materi:['if else statements', 'NOT operator (!)', 'logical operators', 'comparison operators', 'return statements', 'textContent'],
@@ -295,9 +302,9 @@ P.push({
                'Gunakan `if (!nama || !(jumlah > 0)) { ... return; }`. Bentuk `!(jumlah > 0)` juga menangkap nilai kosong, karena `Number("")` menghasilkan `0`. Tampilkan pesan dengan `pesan.textContent = "..."`.',
                'Kerangka: `if (!nama || !(jumlah > 0)) {` → `pesan.textContent = "Nama dan jumlah wajib diisi dengan benar.";` → `return;` → `}` → `pesan.textContent = "";`'],
      cek:[
-       ['Nama kosong memunculkan pesan galat.', async T => { await mulai(T); await tambah(T, '', 18000, 'makan'); return /wajib diisi/i.test(T.text('#pesan')); }],
-       ['Jumlah kosong, 0, atau negatif memunculkan pesan galat.', async T => { await mulai(T); await tambah(T, 'Kopi', '', 'makan'); const a = /wajib diisi/i.test(T.text('#pesan')); T.$('#pesan').textContent = ''; await tambah(T, 'Kopi', 0, 'makan'); const b = /wajib diisi/i.test(T.text('#pesan')); T.$('#pesan').textContent = ''; await tambah(T, 'Kopi', -500, 'makan'); return a && b && /wajib diisi/i.test(T.text('#pesan')); }],
-       ['Isian yang valid mengosongkan pesan galat.', async T => { await mulai(T); await tambah(T, '', 0, 'makan'); const ada = /wajib diisi/i.test(T.text('#pesan')); await tambah(T, 'Kopi susu', 18000, 'makan'); return ada && T.text('#pesan') === ''; }]
+       ['Nama kosong memunculkan pesan galat.', async T => { await mulai(T); await tambah(T, '', 18000, 'makan'); return galat(T) || {ok:false, why:alasanGalat(T, 'nama kosong dengan jumlah 18000')}; }],
+       ['Jumlah kosong, 0, atau negatif memunculkan pesan galat.', async T => { for (const [j, ket] of [['', 'jumlah kosong'], [0, 'jumlah 0'], [-500, 'jumlah -500']]) { await mulai(T); await tambah(T, 'Kopi', j, 'makan'); if (!galat(T)) return {ok:false, why:alasanGalat(T, `nama "Kopi" dengan ${ket}`)}; } return true; }],
+       ['Isian yang valid mengosongkan pesan galat.', async T => { await mulai(T); await tambah(T, '', 0, 'makan'); if (!galat(T)) return {ok:false, why:'Kriteria ini menguji bahwa pesan galat hilang setelah isian diperbaiki, jadi pesan galatnya harus muncul dulu di `#pesan` (lihat dua kriteria di atas).'}; await tambah(T, 'Kopi susu', 18000, 'makan'); return T.text('#pesan') === '' || {ok:false, why:'Setelah isian yang benar dikirim, `#pesan` masih berisi pesan galat lama. Kosongkan dengan `pesan.textContent = ""` ketika isian valid.'}; }]
      ]},
     {judul:'Simpan ke array dan tampilkan daftar',
      materi:['objects in arrays', 'arrays', 'forEach()', 'functions', 'Flexbox', 'align-items'],
