@@ -895,6 +895,8 @@ function h(t, a, ...ch){
   ch.flat().forEach(c => c != null && c !== false && e.append(c));
   return e;
 }
+// replaceChildren yang membuang null/false (replaceChildren biasa menampilkannya sebagai teks "null")
+const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter(k => k != null && k !== false));
 const rich = (tag, s, a) => { const e = h(tag, a); String(s).split(/(`[^`]+`)/).forEach(p => e.append(p.startsWith('`') && p.endsWith('`') && p.length > 1 ? h('code', {text:p.slice(1, -1)}) : p)); return e; };
 const thinking = (msg, onStop) => h('div', {class:'think'}, h('span', {class:'dots'}, h('i'), h('i'), h('i')), h('span', {text:msg}), onStop ? h('button', {class:'btn sm', onclick:onStop, text:'Hentikan'}) : null);
 const codeView = (name, src) => { const lang = /\.html$/.test(name) ? 'html' : /\.css$/.test(name) ? 'css' : /\.js$/.test(name) ? 'js' : 'sh'; const p = h('pre', {class:'vro'}); p.innerHTML = ENGINE.hl(lang, src); return h('div', {class:'vsc ro'}, h('div', {class:'vtab'}, h('span', {text:name})), p); };
@@ -990,7 +992,7 @@ function renderPanel(n, quiz, keepScroll){
   const nav = h('div', {class:'pnav'},
     quiz ? h('button', {class:'btn', text:'Kuis lagi', onclick:randomQuiz}) : h('button', {class:'btn', text:'← Sebelumnya', disabled:i === 0 ? '' : null, onclick:() => openLeaf(leaves[i - 1])}),
     h('button', {class:'btn', text:'Berikutnya →', disabled:i === leaves.length - 1 ? '' : null, onclick:() => openLeaf(leaves[i + 1])}));
-  if (!C) { pbody.replaceChildren(h('h2', {text:n.name}), statusRow, h('section', null, h('p', {text:n.def}), h('pre', null, h('code', {text:n.code}))), nav); pbody.scrollTop = 0; return; }
+  if (!C) { fill(pbody, h('h2', {text:n.name}), statusRow, h('section', null, h('p', {text:n.def}), h('pre', null, h('code', {text:n.code}))), nav); pbody.scrollTop = 0; return; }
 
   // Penjelasan
   const teori = h('section', {class:'teori'}, h('h3', {text:'Penjelasan'}), ...C.teori.map(p => rich('p', p)),
@@ -1032,11 +1034,11 @@ function renderPanel(n, quiz, keepScroll){
   };
   if (codeCol) pullRemote(); else onCodeDb = pullRemote;
   checkBtn.onclick = async () => {
-    checkBtn.disabled = true; result.replaceChildren(thinking('Memeriksa hasil kode Anda...'));
+    checkBtn.disabled = true; fill(result, thinking('Memeriksa hasil kode Anda...'));
     try {
       const res = lastRes = await runChecks(play, tc);
       const pass = res.filter(r => r.ok).length;
-      result.replaceChildren(
+      fill(result, 
         h('div', {class:'ckhead ' + (pass === res.length ? 'ok' : '')}, pass === res.length ? `Semua ${res.length} kriteria terpenuhi. Hasil Anda sesuai target.` : `${pass} dari ${res.length} kriteria terpenuhi.`),
         h('ul', {class:'cklist'}, res.map(r => h('li', {class:r.ok ? 'ok' : 'no'}, h('span', {class:'ckic', 'aria-label':r.ok ? 'terpenuhi' : 'belum terpenuhi', text:r.ok ? '✓' : '✗'}), h('div', null, rich('span', r.d), !r.ok && r.why ? rich('span', r.why, {class:'ckwhy'}) : null)))),
         pass === res.length && st(n) < 2 ? h('div', {class:'row'}, h('button', {class:'btn sm', text:'Tandai udah nempel', onclick:e => { setStatus(n, 2); e.target.remove(); }})) : null,
@@ -1066,7 +1068,7 @@ function renderPanel(n, quiz, keepScroll){
       h('button', {class:'btn primary', text:'Buka penjelasan dan contoh', onclick:() => { box.replaceChildren(teori, contoh); exPlay.start(); }})));
     top = [box];
   } else top = [teori, contoh];
-  pbody.replaceChildren(h('h2', {text:n.name}), statusRow, ...top, chal, chatSection(n), nav);
+  fill(pbody, h('h2', {text:n.name}), statusRow, ...top, chal, chatSection(n), nav);
   if (!quiz) exPlay.start();
   play.start();
   pbody.scrollTop = 0;
@@ -1153,7 +1155,7 @@ function projHeader(label){
 function openProjects(){
   ctl?.abort(); curProj = null; backTo = null;
   projHeader('Latihan gabungan');
-  pbody.replaceChildren(
+  fill(pbody, 
     h('h2', {text:'Proyek gabungan'}),
     h('p', {class:'note', text:'Setiap proyek membangun satu aplikasi kecil secara bertahap. Setiap tahap memakai beberapa materi sekaligus, dinilai dari hasilnya, dan membuka tahap berikutnya setelah lolos. Kode Anda tersimpan otomatis.'}),
     h('div', {class:'pjlist'}, PROJ.map(p => {
@@ -1225,14 +1227,14 @@ function openProject(id){
     const updHint = () => { hintBtn.textContent = shown >= t.petunjuk.length ? 'Semua petunjuk sudah ditampilkan' : `Tampilkan petunjuk ${shown + 1}/${t.petunjuk.length}`; hintBtn.disabled = shown >= t.petunjuk.length; };
     hintBtn.onclick = () => { if (shown >= t.petunjuk.length) return; const lv = ['Arah', 'Lebih spesifik', 'Kerangka kode'][shown] || 'Petunjuk'; hints.append(h('div', {class:'hint'}, h('b', {text:`Petunjuk ${shown + 1} · ${lv}`}), rich('span', t.petunjuk[shown]))); shown++; updHint(); };
     updHint();
-    stageBox.replaceChildren(
+    fill(stageBox, 
       h('h3', {text:`Tahap ${aktif + 1} dari ${N}: ${t.judul}`}),
       h('div', {class:'pjlbl', text:'Materi di tahap ini (klik untuk membuka kartunya):'}), materiChips(t.materi, id),
       h('h4', {text:'Yang perlu Anda lakukan'}), h('ol', null, t.tugas.map(x => rich('li', x))),
       h('div', {class:'row'}, hintBtn), hints,
       h('p', {class:'note', text:'Kerjakan bagian bertanda TODO untuk tahap ini di editor. Panel Target menunjukkan hasil akhir tahap ini' + (t.dataContoh ? ', diisi tiga pengeluaran contoh agar daftarnya terlihat.' : '.')}));
     checkBtn.textContent = `Periksa tahap ${aktif + 1}`;
-    result.replaceChildren(); review.replaceChildren();
+    result.replaceChildren(); review.replaceChildren(); 
     if (play.target) { play.target.run(webOf(t.target)); const lb = play.target.el.querySelector('.plabel'); if (lb) lb.textContent = `Target tahap ${aktif + 1}` + (t.dataContoh ? ' (dengan data contoh)' : ''); }
     const prev = aktif ? webOf(p.tahap[aktif - 1].solusi) : startFiles, cur = webOf(t.solusi);
     solBox.replaceChildren(); solDet.open = false;
@@ -1244,7 +1246,7 @@ function openProject(id){
 
   checkBtn.onclick = async () => {
     const i = aktif, t = p.tahap[i];
-    checkBtn.disabled = true; result.replaceChildren(thinking(`Memeriksa tahap ${i + 1}...`));
+    checkBtn.disabled = true; fill(result, thinking(`Memeriksa tahap ${i + 1}...`));
     try {
       const res = await runChecks(play, {cek:t.cek});
       if (curProj !== id) return;
@@ -1254,7 +1256,7 @@ function openProject(id){
       if (all && i + 1 < N) next = h('button', {class:'btn primary', type:'button', text:`Lanjut ke tahap ${i + 2} →`, onclick:() => { aktif = i + 1; drawStage(); stageBox.scrollIntoView({behavior:'smooth', block:'start'}); }});
       const reviewBtn = all && done >= N && SAMPLE !== null ? h('button', {class:'btn sm', type:'button', text:'Minta tinjauan Claude untuk seluruh proyek', onclick:e => askProjectReview(p, play, review, e.currentTarget)}) : null;
       drawStage();
-      result.replaceChildren(
+      fill(result, 
         h('div', {class:'ckhead ' + (all ? 'ok' : '')}, all ? (i + 1 === N ? `Tahap ${i + 1} lolos. Proyek selesai! 🎉` : `Tahap ${i + 1} lolos: semua ${res.length} kriteria terpenuhi.`) : `${pass} dari ${res.length} kriteria tahap ${i + 1} terpenuhi.`),
         h('ul', {class:'cklist'}, res.map(r => h('li', {class:r.ok ? 'ok' : 'no'}, h('span', {class:'ckic', 'aria-label':r.ok ? 'terpenuhi' : 'belum terpenuhi', text:r.ok ? '✓' : '✗'}), h('div', null, rich('span', r.d), !r.ok && r.why ? rich('span', r.why, {class:'ckwhy'}) : null)))),
         (next || reviewBtn) ? h('div', {class:'row'}, next, reviewBtn) : null,
@@ -1263,7 +1265,7 @@ function openProject(id){
   };
 
   drawStage();
-  pbody.replaceChildren(
+  fill(pbody, 
     h('h2', {text:`${p.ikon || ''} ${p.judul}`.trim()}),
     h('div', {class:'latar'}, h('b', {text:'Latar belakang'}), rich('p', p.latar)),
     h('h4', {text:`Materi yang digabung (${projMateri(p).length})`}), materiChips(projMateri(p), id),
