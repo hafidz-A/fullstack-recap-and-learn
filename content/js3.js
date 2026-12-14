@@ -1356,4 +1356,117 @@ document.getElementById("catatan").addEventListener("click", (e) => {
     ]
   }
 };
+
+// =============================== The Date object ===============================
+C['The Date object'] = {
+  teori: [
+    'Objek `Date` mewakili satu titik waktu (tanggal dan jam). `new Date()` tanpa argumen menghasilkan waktu sekarang menurut jam perangkat. Tanggal tertentu dibuat dengan angka: `new Date(2026, 7, 17)` adalah 17 Agustus 2026, karena bulan dihitung dari 0 (Januari = 0, Desember = 11). Bentuk teks juga bisa, misalnya `new Date("2026-08-17T09:30")`; tanpa jam (`"2026-08-17"`) teks itu dibaca sebagai waktu UTC sehingga tanggalnya bisa bergeser, jadi lebih aman memakai bentuk angka.',
+    'Bagian-bagian tanggal dibaca dengan metode get: `getFullYear()` (tahun), `getMonth()` (0–11), `getDate()` (tanggal 1–31), `getDay()` (hari dalam minggu: 0 = Minggu sampai 6 = Sabtu), `getHours()`, `getMinutes()`, dan `getSeconds()`. Di balik layar, setiap tanggal disimpan sebagai jumlah milidetik sejak 1 Januari 1970; `Date.now()` dan `tanggal.getTime()` memberikan angka itu. Karena itu dua tanggal dapat dikurangkan: `(akhir - awal) / (1000 * 60 * 60 * 24)` menghasilkan selisih dalam hari.',
+    'Untuk menampilkan tanggal dalam bahasa Indonesia, gunakan `toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })`, yang menghasilkan misalnya "Senin, 17 Agustus 2026". Jam ditampilkan dengan `toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })`. Bila ingin menyusun sendiri, `String(menit).padStart(2, "0")` mengubah 5 menjadi "05".'
+  ],
+  poin: [
+    '`new Date()` = sekarang; `new Date(2026, 7, 17)`: bulan mulai dari 0.',
+    '`getFullYear/getMonth/getDate/getDay/getHours`; `getDay()` 0 = Minggu.',
+    'Selisih: `(b - a) / 86400000` hari; tampilan: `toLocaleDateString("id-ID", {...})`.'
+  ],
+  contoh: {
+    ket: 'Jam digital yang berdetak, sapaan sesuai jam, dan hitung mundur ke 17 Agustus berikutnya. Lihat bagian-bagian tanggal di konsol.',
+    html: `<p id="sapa"></p>
+<p class="jam" id="jam"></p>
+<p id="tanggal"></p>
+<p id="mundur"></p>`,
+    css: `${UI}
+.jam { font: bold 44px/1 monospace; margin: 6px 0; color: #2b6cff; }`,
+    js: `const sekarang = new Date();
+console.log("tahun", sekarang.getFullYear(), "| bulan (0-11)", sekarang.getMonth(), "| tanggal", sekarang.getDate(), "| hari (0=Minggu)", sekarang.getDay());
+
+const jam = sekarang.getHours();
+document.getElementById("sapa").textContent =
+  jam < 11 ? "Selamat pagi" : jam < 15 ? "Selamat siang" : jam < 18 ? "Selamat sore" : "Selamat malam";
+
+document.getElementById("tanggal").textContent = sekarang.toLocaleDateString("id-ID", {
+  weekday: "long", day: "numeric", month: "long", year: "numeric"
+});
+
+let hut = new Date(sekarang.getFullYear(), 7, 17);
+if (hut < sekarang) hut = new Date(sekarang.getFullYear() + 1, 7, 17);
+const sisa = Math.ceil((hut - sekarang) / (1000 * 60 * 60 * 24));
+document.getElementById("mundur").textContent = sisa + " hari lagi menuju 17 Agustus";
+
+function detak() {
+  document.getElementById("jam").textContent = new Date().toLocaleTimeString("id-ID");
+}
+detak();
+setInterval(detak, 1000);   // jalankan detak() setiap 1 detik`,
+    console: true
+  },
+  tantangan: {
+    judul: 'Sapaan dan hitung mundur di dasbor kampus',
+    latar: 'Dasbor mahasiswa di portal kampus menyapa pengguna sesuai waktu, menampilkan tanggal hari ini dalam bahasa Indonesia, dan menghitung sisa hari menuju batas pengumpulan tugas. Ketiga fungsi pembantunya belum selesai.',
+    tugas: [
+      'Lengkapi `sapaan(tanggal)`: kembalikan "Selamat pagi" untuk jam 4–10, "Selamat siang" untuk 11–14, "Selamat sore" untuk 15–17, dan "Selamat malam" selain itu (gunakan `getHours()`).',
+      'Lengkapi `formatTanggal(tanggal)`: kembalikan teks seperti "Senin, 17 Agustus 2026".',
+      'Lengkapi `sisaHari(dari, ke)`: kembalikan selisih hari (dibulatkan ke atas) dari `dari` ke `ke`. Kode di bawahnya sudah memakai ketiga fungsi ini.'
+    ],
+    awal: {
+      html: `<h2 id="sapa"></h2>
+<p>Hari ini: <b id="hari-ini"></b></p>
+<p>Batas tugas akhir: 30 Juni 2027 · <b id="sisa"></b> hari lagi</p>`,
+      css: UI,
+      js: `// TODO 1: sapaan berdasarkan getHours()
+function sapaan(tanggal) {
+  return "";
+}
+
+// TODO 2: "Senin, 17 Agustus 2026" (toLocaleDateString atau susun sendiri)
+function formatTanggal(tanggal) {
+  return "";
+}
+
+// TODO 3: selisih hari, dibulatkan ke atas
+function sisaHari(dari, ke) {
+  return 0;
+}
+
+const sekarang = new Date();
+const batas = new Date(2027, 5, 30); // 30 Juni 2027 (bulan dihitung dari 0)
+
+document.getElementById("sapa").textContent = sapaan(sekarang);
+document.getElementById("hari-ini").textContent = formatTanggal(sekarang);
+document.getElementById("sisa").textContent = sisaHari(sekarang, batas);`
+    },
+    solusi: {
+      js: `function sapaan(tanggal) {
+  const jam = tanggal.getHours();
+  if (jam >= 4 && jam <= 10) return "Selamat pagi";
+  if (jam >= 11 && jam <= 14) return "Selamat siang";
+  if (jam >= 15 && jam <= 17) return "Selamat sore";
+  return "Selamat malam";
+}
+
+function formatTanggal(tanggal) {
+  return tanggal.toLocaleDateString("id-ID", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
+  });
+}
+
+function sisaHari(dari, ke) {
+  return Math.ceil((ke - dari) / (1000 * 60 * 60 * 24));
+}
+
+const sekarang = new Date();
+const batas = new Date(2027, 5, 30); // 30 Juni 2027 (bulan dihitung dari 0)
+
+document.getElementById("sapa").textContent = sapaan(sekarang);
+document.getElementById("hari-ini").textContent = formatTanggal(sekarang);
+document.getElementById("sisa").textContent = sisaHari(sekarang, batas);`
+    },
+    cek: [
+      ['`sapaan` benar untuk pagi, siang, sore, dan malam.', T => { const s = h => ev(T, `sapaan(new Date(2026, 7, 17, ${h}, 30))`); const exp = [[4, 'Selamat pagi'], [10, 'Selamat pagi'], [11, 'Selamat siang'], [14, 'Selamat siang'], [15, 'Selamat sore'], [17, 'Selamat sore'], [18, 'Selamat malam'], [2, 'Selamat malam']]; const bad = exp.find(([h, w]) => s(h) !== w); return !bad || {ok:false, why:`Untuk jam ${bad[0]}.30, \`sapaan\` mengembalikan "${s(bad[0]) ?? ''}", seharusnya "${bad[1]}".`}; }],
+      ['`formatTanggal` menghasilkan "Senin, 17 Agustus 2026" dan "Kamis, 1 Januari 2026".', T => { const a = ev(T, 'formatTanggal(new Date(2026, 7, 17))'), b = ev(T, 'formatTanggal(new Date(2026, 0, 1))'); return (a === 'Senin, 17 Agustus 2026' && b === 'Kamis, 1 Januari 2026') || {ok:false, why:`Hasil untuk 17 Agustus 2026: "${a ?? ''}"; untuk 1 Januari 2026: "${b ?? ''}". Ingat bulan pada \`new Date\` dihitung dari 0, dan \`getDay()\` 0 berarti Minggu.`}; }],
+      ['`sisaHari` menghitung selisih hari dengan benar.', T => { const a = ev(T, 'sisaHari(new Date(2026, 7, 10), new Date(2026, 7, 17))'), b = ev(T, 'sisaHari(new Date(2026, 0, 1), new Date(2026, 1, 1))'), c = ev(T, 'sisaHari(new Date(2026, 7, 17, 9), new Date(2026, 7, 18))'); return (a === 7 && b === 31 && c === 1) || {ok:false, why:`10→17 Agustus menghasilkan ${a} (seharusnya 7), 1 Jan→1 Feb menghasilkan ${b} (seharusnya 31), 17 Agustus jam 09.00→18 Agustus menghasilkan ${c} (seharusnya 1, karena dibulatkan ke atas).`}; }],
+      ['Halaman menampilkan sapaan, tanggal hari ini, dan sisa hari.', T => T.text('#sapa') === ev(T, 'sapaan(new Date())') && /^Selamat (pagi|siang|sore|malam)$/.test(T.text('#sapa')) && T.text('#hari-ini') === ev(T, 'formatTanggal(new Date())') && T.text('#hari-ini').length > 10 && Number(T.text('#sisa')) === ev(T, 'sisaHari(new Date(), new Date(2027, 5, 30))')]
+    ]
+  }
+};
 })();

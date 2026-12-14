@@ -357,7 +357,7 @@ textarea.plain{font-size:13px}
   </div>
   <div class="prog" title="Hijau: udah nempel. Kuning: masih ragu.">
     <div class="bar" aria-hidden="true"><i id="barOk" style="width:0"></i><b id="barMid" style="width:0"></b></div>
-    <span id="progText">0/135 nempel</span>
+    <span id="progText">0/136 nempel</span>
   </div>
   <div class="actions">
     <button class="btn primary" id="quizBtn">Kuis acak</button>
@@ -476,6 +476,7 @@ const TREE = [
    ['objects','Kumpulan pasangan key: value yang mendeskripsikan satu hal; diakses dengan titik.','const user = { nama: "Ani", umur: 21 }\nuser.nama // "Ani"'],
    ['objects in arrays','Array berisi object, bentuk data paling umum (misal daftar produk), biasanya diproses dengan loop.','const menu = [\n  { nama: "Kopi", harga: 15000 },\n  { nama: "Teh", harga: 8000 }\n]\nmenu[1].harga // 8000'],
    ['The Math object','Kumpulan fungsi matematika bawaan. Math.random() dan Math.floor() dipakai untuk angka acak.','const dadu = Math.floor(Math.random() * 6) + 1'],
+   ['The Date object','new Date() = waktu sekarang; new Date(2026, 7, 17) = 17 Agustus (bulan mulai 0). Baca dengan getFullYear/getMonth/getDate/getDay/getHours, tampilkan dengan toLocaleDateString("id-ID").','const kini = new Date()\nkini.getHours()\nkini.toLocaleDateString("id-ID", { weekday: "long" })'],
    ['.includes()','Mengecek apakah array atau string mengandung suatu nilai; hasilnya true atau false.','["a", "b"].includes("b") // true'],
    ['.filter()','Membuat array baru berisi item yang lolos tes di function callback.','const murah = menu.filter(item => item.harga < 10000)'],
    ['forEach()','Menjalankan function untuk setiap item array (atau NodeList), dengan parameter item dan index; tidak menghasilkan array baru.','menu.forEach((item, i) => {\n  console.log(i + 1, item.nama)\n})'],
