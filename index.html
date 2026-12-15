@@ -1226,7 +1226,7 @@ async function cekLangkah(tc, refs, L, k, userFiles, cache){
       const T = ENGINE.T(H); let r;
       try { if (L[k].aksi) { await L[k].aksi(T); await T.wait(200); } r = await L[k].cek(T); } catch (e) { r = false; }
       r = norm(r, L[k].why);
-      if (!r.ok && T.errors().length) return {ok:false, why:`Kode Anda memunculkan galat: "${T.errors()[0]}". Perbaiki galat itu dulu (lihat panel CONSOLE).`};
+      if (!r.ok && T.errors().length && !L[k].bolehGalat) return {ok:false, why:`Kode Anda memunculkan galat: "${T.errors()[0]}". Perbaiki galat itu dulu (lihat panel CONSOLE).`};
       return r;
     } finally { H.dispose(); clearUserLS(); }
   }

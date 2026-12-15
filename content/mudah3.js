@@ -261,5 +261,254 @@ M["'disabled' attribute"] = {
      aksi:T => { T.click('#setuju'); T.click('#setuju'); }}
   ]
 };
+M['data attributes'] = {
+  intinya: 'Atribut `data-*` adalah "label tersembunyi" yang Anda tempel di elemen HTML, misalnya `data-kategori="kopi"`. Di JavaScript, label itu dibaca lewat `elemen.dataset`, dan nama berstrip berubah menjadi camelCase: `data-filter-kategori` dibaca sebagai `dataset.filterKategori`.',
+  langkah: [
+    {t:'Di HTML, beri label pada dua menu: `<li data-kategori="teh">Es Teh Lemon ...` dan `<li data-kategori="makanan">Roti Bakar Cokelat ...`.',
+     ubah:[{p:'html', dari:'  <li>Es Teh Lemon <b>Rp12.000</b></li>', jadi:'  <li data-kategori="teh">Es Teh Lemon <b>Rp12.000</b></li>'},
+           {p:'html', dari:'  <li>Roti Bakar Cokelat <b>Rp16.000</b></li>', jadi:'  <li data-kategori="makanan">Roti Bakar Cokelat <b>Rp16.000</b></li>'}]},
+    {t:'Di JavaScript, ganti `const pilihan = "";` dengan `btn.dataset.filterKategori`, lalu `console.log(pilihan);`. Klik tombol Kopi: CONSOLE mencetak "kopi".',
+     dari:'    const pilihan = "";', jadi:'    const pilihan = btn.dataset.filterKategori;\n    console.log(pilihan);',
+     aksi:T => T.$$('.filter button')[1].click()},
+    {t:'Di bawah TODO 2b, sembunyikan menu yang tidak cocok: `menu.forEach((item) => { item.hidden = item.dataset.kategori !== pilihan; });`. Klik Kopi: tinggal 2 menu.',
+     dari:'    //         ("semua" menampilkan seluruh menu). Petunjuk: item.hidden = true / false', jadi:'    //         ("semua" menampilkan seluruh menu). Petunjuk: item.hidden = true / false\n    menu.forEach((item) => {\n      item.hidden = item.dataset.kategori !== pilihan;\n    });',
+     aksi:T => T.$$('.filter button')[1].click()},
+    {t:'Klik Semua: semua menu malah hilang, karena tidak ada menu berkategori "semua". Ubah syaratnya menjadi `item.hidden = pilihan !== "semua" && item.dataset.kategori !== pilihan;`.',
+     dari:'      item.hidden = item.dataset.kategori !== pilihan;', jadi:'      item.hidden = pilihan !== "semua" && item.dataset.kategori !== pilihan;',
+     cek:T => { const b = T.$$('.filter button'), tampil = () => T.$$('#menu li').filter(l => !l.hidden).length; b[1].click(); const kopi = tampil(); b[0].click(); return {ok:kopi === 2 && tampil() === 6, why:kopi !== 2 ? 'Filter Kopi seharusnya menampilkan 2 menu.' : 'Tombol Semua seharusnya menampilkan kembali 6 menu.'}; }},
+    {t:'Di bawah TODO 3, tandai tombol yang diklik: `tombol.forEach((b) => { b.dataset.aktif = b === btn ? "ya" : "tidak"; });`.',
+     dari:'    // TODO 3: tandai hanya tombol yang diklik dengan data-aktif="ya"', jadi:'    // TODO 3: tandai hanya tombol yang diklik dengan data-aktif="ya"\n    tombol.forEach((b) => {\n      b.dataset.aktif = b === btn ? "ya" : "tidak";\n    });',
+     aksi:T => T.$$('.filter button')[2].click()}
+  ]
+};
+
+const klikTugas = (T, aksi, i) => T.$$('#tugas button[data-aksi=' + aksi + ']')[i || 0].click();
+const enter = T => T.$('#baru').dispatchEvent(new T.w.KeyboardEvent('keydown', {key:'Enter', bubbles:true}));
+M['The event object (e)'] = {
+  intinya: 'Setiap kali peristiwa terjadi, browser memberi fungsi Anda sebuah objek berisi keterangan, biasanya dinamai `e`. `e.target` adalah elemen yang benar-benar diklik, dan `e.key` adalah tombol keyboard yang ditekan. Satu listener di elemen induk cukup untuk melayani semua tombol di dalamnya.',
+  langkah: [
+    {t:'Di bawah TODO 1 & 2, pasang satu listener: `daftar.addEventListener("click", function (e) { console.log(e.target.textContent); });`. Klik tombol Selesai: CONSOLE mencetak "Selesai".',
+     dari:'//             lalu gunakan e.target dan data-aksi untuk menandai selesai atau menghapus', jadi:'//             lalu gunakan e.target dan data-aksi untuk menandai selesai atau menghapus\ndaftar.addEventListener("click", function (e) {\n  console.log(e.target.textContent);\n});',
+     aksi:T => klikTugas(T, 'selesai')},
+    {t:'Ganti `console.log(...)` dengan: `const aksi = e.target.dataset.aksi;`, `const li = e.target.closest("li");`, lalu `if (aksi === "selesai") li.classList.toggle("selesai");`.',
+     dari:'  console.log(e.target.textContent);', jadi:'  const aksi = e.target.dataset.aksi;\n  const li = e.target.closest("li");\n\n  if (aksi === "selesai") li.classList.toggle("selesai");',
+     aksi:T => klikTugas(T, 'selesai')},
+    {t:'Tambahkan satu baris lagi: `if (aksi === "hapus") li.remove();`. Klik Hapus di tugas kedua: tugas itu hilang.',
+     dari:'  if (aksi === "selesai") li.classList.toggle("selesai");', jadi:'  if (aksi === "selesai") li.classList.toggle("selesai");\n  if (aksi === "hapus") li.remove();',
+     aksi:T => klikTugas(T, 'hapus', 1)},
+    {t:'Di bawah TODO 3: `input.addEventListener("keydown", function (e) { if (e.key === "Enter") { daftar.append(buatTugas(input.value)); input.value = ""; } });`.',
+     dari:'// TODO 3: saat Enter ditekan di input (periksa e.key), tambahkan tugas baru dan kosongkan input', jadi:'// TODO 3: saat Enter ditekan di input (periksa e.key), tambahkan tugas baru dan kosongkan input\ninput.addEventListener("keydown", function (e) {\n  if (e.key === "Enter") {\n    daftar.append(buatTugas(input.value));\n    input.value = "";\n  }\n});',
+     aksi:T => { T.type('#baru', 'Siram tanaman'); enter(T); }},
+    {t:'Tekan Enter saat input hanya berisi spasi: muncul tugas kosong. Tambahkan syarat `&& input.value.trim() !== ""`, dan pakai `input.value.trim()` saat membuat tugas.',
+     ubah:[{dari:'  if (e.key === "Enter") {', jadi:'  if (e.key === "Enter" && input.value.trim() !== "") {'},
+           {dari:'    daftar.append(buatTugas(input.value));', jadi:'    daftar.append(buatTugas(input.value.trim()));'}],
+     aksi:T => { T.type('#baru', '  Siram tanaman  '); enter(T); T.type('#baru', '   '); enter(T); }}
+  ]
+};
+
+M['Object destructuring'] = {
+  intinya: 'Destructuring adalah cara singkat membongkar isi objek ke variabel: `const { nama, peran } = anggota;` sama dengan menulis `const nama = anggota.nama;` dan `const peran = anggota.peran;`. Anda juga bisa memberi nilai cadangan: `kota = "Remote"`.',
+  langkah: [
+    {t:'Di dalam `buatKartu`, ganti `return "";` dengan `const { nama, peran, kota } = anggota;` lalu `` return `<article class="kartu"><h3>${nama}</h3></article>`; ``. Tiga kartu bernama muncul.',
+     dari:'  return "";', jadi:'  const { nama, peran, kota } = anggota;\n  return `<article class="kartu"><h3>${nama}</h3></article>`;'},
+    {t:'Tambahkan `<p>${peran} · ${kota}</p>` setelah `</h3>`. Perhatikan kartu Sari: kotanya "undefined".',
+     dari:'  return `<article class="kartu"><h3>${nama}</h3></article>`;', jadi:'  return `<article class="kartu"><h3>${nama}</h3><p>${peran} · ${kota}</p></article>`;'},
+    {t:'Beri nilai cadangan: ubah `kota` di destructuring menjadi `kota = "Remote"`.',
+     dari:'  const { nama, peran, kota } = anggota;', jadi:'  const { nama, peran, kota = "Remote" } = anggota;'}
+  ]
+};
+
+M['.map()'] = {
+  intinya: '`.map()` membuat array BARU dengan mengubah setiap isinya satu per satu, misalnya setiap harga dikali 1,11. Array aslinya tidak berubah. Untuk mengembalikan objek dari arrow function, bungkus dengan kurung: `(p) => ({ ... })`.',
+  langkah: [
+    {t:'Ganti `const hargaPPN = [];` dengan salinan: `produk.map((p) => ({ nama: p.nama, harga: p.harga }))`. Struk menampilkan 3 produk dengan harga asli.',
+     dari:'const hargaPPN = [];', jadi:'const hargaPPN = produk.map((p) => ({ nama: p.nama, harga: p.harga }));'},
+    {t:'Tambahkan PPN: ubah `harga: p.harga` menjadi `harga: p.harga * 1.11`. Perhatikan angkanya berekor desimal panjang.',
+     dari:'const hargaPPN = produk.map((p) => ({ nama: p.nama, harga: p.harga }));', jadi:'const hargaPPN = produk.map((p) => ({ nama: p.nama, harga: p.harga * 1.11 }));'},
+    {t:'Bulatkan: `harga: Math.round(p.harga * 1.11)`.',
+     dari:'const hargaPPN = produk.map((p) => ({ nama: p.nama, harga: p.harga * 1.11 }));', jadi:'const hargaPPN = produk.map((p) => ({ nama: p.nama, harga: Math.round(p.harga * 1.11) }));'}
+  ]
+};
+
+M['.join()'] = {
+  intinya: '`.join(pemisah)` menggabungkan isi array menjadi SATU teks, dengan pemisah pilihan Anda di antaranya. Tanpa `.join`, array yang diubah menjadi teks otomatis dipisah koma tanpa spasi.',
+  langkah: [
+    {t:'Tempelkan array begitu saja: ubah barisnya menjadi `"Pesanan: " + pesanan`. Hasilnya dipisah koma TANPA spasi.',
+     dari:'document.getElementById("ringkas").textContent = "Pesanan: ";', jadi:'document.getElementById("ringkas").textContent = "Pesanan: " + pesanan;'},
+    {t:'Pilih pemisahnya sendiri: ganti `+ pesanan` dengan `+ pesanan.join(", ")`.',
+     dari:'document.getElementById("ringkas").textContent = "Pesanan: " + pesanan;', jadi:'document.getElementById("ringkas").textContent = "Pesanan: " + pesanan.join(", ");'},
+    {t:'Layar dapur menampilkan koma di antara butir. Tambahkan `.join("")` di ujung `.map(...)` agar butirnya digabung tanpa pemisah.',
+     dari:'document.getElementById("dapur").innerHTML = pesanan.map((p) => `<li>${p}</li>`);', jadi:'document.getElementById("dapur").innerHTML = pesanan.map((p) => `<li>${p}</li>`).join("");'}
+  ]
+};
+
+M['Function expressions'] = {
+  intinya: 'Function expression adalah fungsi yang disimpan di variabel: `const hitung = function (...) { ... };`. Bedanya dengan deklarasi biasa: ia baru bisa dipakai SETELAH barisnya dijalankan, jadi urutan kode penting.',
+  langkah: [
+    {t:'CONSOLE menunjukkan galat karena `tampilkan(10);` dipanggil sebelum `tampilkan` dibuat. Pindahkan baris `tampilkan(10);` ke bawah TODO 2. Galatnya berganti: sekarang `hitungDiskon` belum ada.',
+     ubah:[{dari:'tampilkan(10);', jadi:''},
+           {dari:'// TODO 2: pindahkan pemanggilan tampilkan(10) agar tidak terjadi galat', jadi:'// TODO 2: pindahkan pemanggilan tampilkan(10) agar tidak terjadi galat\ntampilkan(10);'}]},
+    {t:'Di bawah TODO 1, buat fungsinya: `const hitungDiskon = function (harga, persen) { return harga - (harga * persen) / 100; };`. Harga akhir 135000 tampil.',
+     dari:'//         (harga, persen) => harga setelah dipotong persen%', jadi:'//         (harga, persen) => harga setelah dipotong persen%\nconst hitungDiskon = function (harga, persen) {\n  return harga - (harga * persen) / 100;\n};'}
+  ]
+};
+
+const js = T => T.files['index.js'] || '';
+M['Arrow functions'] = {
+  intinya: 'Arrow function adalah cara singkat menulis fungsi: `function (x) { return x * 2; }` menjadi `(x) => x * 2`. Bila isinya hanya satu ekspresi, kurung kurawal dan kata `return` boleh dihapus (return implisit).',
+  langkah: [
+    {t:'Ubah `kaloriLari` menjadi `const kaloriLari = (menit) => menit * 11;`. Hasil di halaman tetap 330.',
+     dari:'const kaloriLari = function (menit) {\n  return menit * 11;\n};', jadi:'const kaloriLari = (menit) => menit * 11;',
+     cek:T => ({ok:/kaloriLari\s*=\s*\(?\s*\w+\s*\)?\s*=>\s*[^{\s]/.test(js(T)) && T.text('#kalori') === '330', why:'`kaloriLari` belum berupa arrow function dengan return implisit, atau hasilnya bukan 330.'})},
+    {t:'Ubah `sapa` dengan cara yang sama: `const sapa = (nama) => "Semangat, " + nama + "!";`.',
+     dari:'const sapa = function (nama) {\n  return "Semangat, " + nama + "!";\n};', jadi:'const sapa = (nama) => "Semangat, " + nama + "!";',
+     cek:T => ({ok:/sapa\s*=\s*\(?\s*\w+\s*\)?\s*=>\s*[^{\s]/.test(js(T)) && T.text('#sapa') === 'Semangat, Dimas!', why:'`sapa` belum berupa arrow function dengan return implisit, atau sapaannya berubah.'})},
+    {t:'Terakhir, callback di `filter`: `latihan.filter((l) => l.intensitas >= 7)`. Kata `function` sekarang sudah hilang dari kode.',
+     dari:'const berat = latihan.filter(function (l) {\n  return l.intensitas >= 7;\n});', jadi:'const berat = latihan.filter((l) => l.intensitas >= 7);',
+     cek:T => ({ok:!/\bfunction\b/.test(js(T)) && T.text('#berat') === 'HIIT, Lari interval', why:'Masih ada kata `function` di kode, atau daftar latihan berat berubah.'})}
+  ]
+};
+
+M['.reduce()'] = {
+  intinya: '`.reduce()` meringkas seluruh array menjadi SATU nilai. Bayangkan kasir: mulai dari 0 (nilai awal), lalu setiap barang ditambahkan ke total berjalan: `(total, item) => total + item.harga`.',
+  langkah: [
+    {t:'Di bawah TODO 1, tulis `const totalHarga = keranjang.reduce((total, item) => total + item.harga * item.qty, 0);` lalu `console.log(totalHarga);`. CONSOLE menampilkan 275000.',
+     dari:'// TODO 1: totalHarga dengan reduce', jadi:'// TODO 1: totalHarga dengan reduce\nconst totalHarga = keranjang.reduce((total, item) => total + item.harga * item.qty, 0);\nconsole.log(totalHarga);'},
+    {t:'Di bawah TODO 2, dengan pola yang sama: `const jumlahBarang = keranjang.reduce((jumlah, item) => jumlah + item.qty, 0);` lalu `console.log(jumlahBarang);`.',
+     dari:'// TODO 2: jumlahBarang dengan reduce', jadi:'// TODO 2: jumlahBarang dengan reduce\nconst jumlahBarang = keranjang.reduce((jumlah, item) => jumlah + item.qty, 0);\nconsole.log(jumlahBarang);'},
+    {t:'Di bawah TODO 3, tampilkan keduanya di `#total` dan `#jumlah` dengan `textContent`.',
+     dari:'// TODO 3: tampilkan keduanya', jadi:'// TODO 3: tampilkan keduanya\ndocument.getElementById("total").textContent = totalHarga;\ndocument.getElementById("jumlah").textContent = jumlahBarang;'}
+  ]
+};
+
+M['Default parameters'] = {
+  intinya: 'Parameter bawaan adalah nilai cadangan bila argumen tidak dikirim: `function f(mataUang = "Rp")`. Tanpa itu, parameter yang tidak dikirim bernilai `undefined`.',
+  langkah: [
+    {t:'Lihat baris pertama: "undefined15000". Ubah parameter `mataUang` menjadi `mataUang = "Rp"`.',
+     dari:'function formatHarga(jumlah, mataUang, desimal) {', jadi:'function formatHarga(jumlah, mataUang = "Rp", desimal) {'},
+    {t:'Tambahkan juga `desimal = 0`. Hasilnya tampak sama karena `toFixed(undefined)` kebetulan berlaku seperti `toFixed(0)`, tetapi menulis nilai bawaannya membuat maksud kode jelas.',
+     dari:'function formatHarga(jumlah, mataUang = "Rp", desimal) {', jadi:'function formatHarga(jumlah, mataUang = "Rp", desimal = 0) {',
+     cek:T => ({ok:/formatHarga\s*\([^)]*desimal\s*=\s*0/.test(js(T)) && T.text('#harga li') === 'Rp15000', why:'Parameter `desimal` belum diberi nilai bawaan `0`.'})}
+  ]
+};
+
+M['Ternary operator'] = {
+  intinya: 'Ternary adalah if/else versi satu baris: `syarat ? nilaiJikaBenar : nilaiJikaSalah`. Karena menghasilkan nilai, ia bisa langsung dipakai di `const` atau di dalam template string.',
+  langkah: [
+    {t:'Ganti `const status = "";` dengan `p.dibayar ? "Lunas" : "Belum bayar"`.',
+     dari:'  const status = "";', jadi:'  const status = p.dibayar ? "Lunas" : "Belum bayar";'},
+    {t:'Ganti `const ongkir = 15000;` dengan `p.total >= 100000 ? 0 : 15000`. Pesanan A01 sekarang gratis ongkir.',
+     dari:'  const ongkir = 15000;', jadi:'  const ongkir = p.total >= 100000 ? 0 : 15000;'},
+    {t:'Di dalam template string, isi kelasnya: `class="${p.dibayar ? "lunas" : "tunggak"}"`.',
+     dari:'    `<li class="">${p.kode} - ${status} - ongkir Rp${ongkir}</li>`;', jadi:'    `<li class="${p.dibayar ? "lunas" : "tunggak"}">${p.kode} - ${status} - ongkir Rp${ongkir}</li>`;'}
+  ]
+};
+
+M['Rest parameters'] = {
+  intinya: 'Parameter rest (`...nilai`) menampung SISA argumen ke dalam satu array, berapa pun jumlahnya. Dengan begitu satu fungsi bisa menerima 1, 2, atau 10 nilai.',
+  langkah: [
+    {t:'Ubah judul fungsinya menjadi `function rataRata(nama, ...nilai) {` dan tulis `console.log(nilai);` di baris berikutnya. CONSOLE menampilkan tiga array nilai.',
+     dari:'function rataRata(nama) {', jadi:'function rataRata(nama, ...nilai) {\n  console.log(nilai);'},
+    {t:'Ganti `return nama + ": -";` dengan menjumlahkan lalu membagi: `const total = nilai.reduce((t, n) => t + n, 0);` dan `return nama + ": " + total / nilai.length;`.',
+     dari:'  return nama + ": -";', jadi:'  const total = nilai.reduce((t, n) => t + n, 0);\n  return nama + ": " + total / nilai.length;'},
+    {t:'Rapikan menjadi satu desimal: `return nama + ": " + (total / nilai.length).toFixed(1);`.',
+     dari:'  return nama + ": " + total / nilai.length;', jadi:'  return nama + ": " + (total / nilai.length).toFixed(1);'}
+  ]
+};
+
+M['The spread operator'] = {
+  intinya: 'Spread (`...`) "menumpahkan" isi array atau objek ke wadah baru: `[...a, ...b]` membuat array gabungan baru, dan `{ ...profil, kota: "Malang" }` membuat salinan objek dengan satu nilai diganti. Wadah aslinya tidak ikut berubah.',
+  langkah: [
+    {t:'Ganti dua baris `roadTrip` dengan `const roadTrip = [...rina, ...dimas, "Laskar Pelangi"];`.',
+     dari:'const roadTrip = rina;\nroadTrip.push("Laskar Pelangi");', jadi:'const roadTrip = [...rina, ...dimas, "Laskar Pelangi"];'},
+    {t:'Ganti dua baris `profilBaru` dengan `const profilBaru = { ...profil, kota: "Malang" };`, lalu `console.log(profil.kota);`. Profil asal tetap Bandung.',
+     dari:'const profilBaru = profil;\nprofilBaru.kota = "Malang";', jadi:'const profilBaru = { ...profil, kota: "Malang" };\nconsole.log(profil.kota);'},
+    {t:'Di bawah TODO 3, ganti `""` dengan `Math.max(...durasi)`.',
+     dari:'document.getElementById("maks").textContent = "";', jadi:'document.getElementById("maks").textContent = Math.max(...durasi);'}
+  ]
+};
+
+M['Short-circuiting'] = {
+  intinya: '`a || b` memakai `a` bila ada isinya, dan `b` bila `a` kosong (cocok untuk nilai cadangan). `a && b` hanya menjalankan `b` bila `a` bernilai benar (cocok untuk "lakukan ini hanya jika...").',
+  langkah: [
+    {t:'Ubah baris nama menjadi `h4.textContent = u.nama || "Pengguna anonim";`.',
+     dari:'  h4.textContent = u.nama;', jadi:'  h4.textContent = u.nama || "Pengguna anonim";'},
+    {t:'Ubah baris bio menjadi `p.textContent = u.bio || "Belum ada bio.";`.',
+     dari:'  p.textContent = u.bio;', jadi:'  p.textContent = u.bio || "Belum ada bio.";'},
+    {t:'Di bawah TODO 3, tulis `u.terverifikasi && kartu.append(buatLencana());`.',
+     dari:'  // TODO 3: tambahkan lencana hanya untuk yang terverifikasi, dengan &&', jadi:'  // TODO 3: tambahkan lencana hanya untuk yang terverifikasi, dengan &&\n  u.terverifikasi && kartu.append(buatLencana());'}
+  ]
+};
+
+const rek = T => new T.w.Tabungan('Uji', 50);
+M['Constructor functions'] = {
+  intinya: 'Constructor function adalah "cetakan" objek. Dipanggil dengan `new`, ia membuat objek baru yang di dalam fungsinya disebut `this`. Apa pun yang Anda tempel ke `this` (data atau fungsi) menjadi milik objek tersebut.',
+  langkah: [
+    {t:'Di bawah TODO 1, simpan data: `this.pemilik = pemilik;` dan `this.saldo = saldo;`. Galat di CONSOLE masih wajar sampai langkah 4.',
+     dari:'  // TODO 1: simpan pemilik dan saldo di this', jadi:'  // TODO 1: simpan pemilik dan saldo di this\n  this.pemilik = pemilik;\n  this.saldo = saldo;',
+     bolehGalat:true, cek:T => { const r = rek(T); return r.pemilik === 'Uji' && r.saldo === 50; }, why:'`new Tabungan("Uji", 50)` belum menyimpan `pemilik` dan `saldo` di `this`.'},
+    {t:'Di bawah TODO 2, tambahkan metode setor: `this.setor = function (jumlah) { this.saldo += jumlah; };`.',
+     dari:'  // TODO 2: metode setor, tarik (tolak bila saldo kurang), dan info', jadi:'  // TODO 2: metode setor, tarik (tolak bila saldo kurang), dan info\n  this.setor = function (jumlah) {\n    this.saldo += jumlah;\n  };',
+     bolehGalat:true, cek:T => { const r = rek(T); if (typeof r.setor !== 'function') return false; r.setor(25); return r.saldo === 75; }, why:'Metode `setor` belum ada atau belum menambah saldo.'},
+    {t:'Tambahkan metode tarik yang menolak bila saldo kurang: `this.tarik = function (jumlah) { if (jumlah > this.saldo) return false; this.saldo -= jumlah; return true; };`.',
+     dari:'    this.saldo += jumlah;\n  };', jadi:'    this.saldo += jumlah;\n  };\n  this.tarik = function (jumlah) {\n    if (jumlah > this.saldo) return false;\n    this.saldo -= jumlah;\n    return true;\n  };',
+     bolehGalat:true, cek:T => { const r = rek(T); if (typeof r.tarik !== 'function') return {ok:false, why:'Metode `tarik` belum ada.'}; const tolak = r.tarik(80); const s1 = r.saldo; r.tarik(20); return {ok:tolak === false && s1 === 50 && r.saldo === 30, why:'Penarikan melebihi saldo seharusnya ditolak (mengembalikan false), dan penarikan yang cukup mengurangi saldo.'}; }},
+    {t:'Terakhir, metode info: `this.info = function () { return this.pemilik + ": Rp" + this.saldo; };`. Galat hilang dan kedua rekening tampil.',
+     dari:'    return true;\n  };', jadi:'    return true;\n  };\n  this.info = function () {\n    return this.pemilik + ": Rp" + this.saldo;\n  };'}
+  ]
+};
+
+M['JS classes'] = {
+  intinya: '`class` adalah cara modern menulis cetakan objek. `constructor` berisi persiapan data (sama seperti isi constructor function), dan metode ditulis langsung di badan kelas, sehingga dipakai bersama oleh semua objek.',
+  langkah: [
+    {t:'Tulis ulang menjadi class: `class Playlist { constructor(nama) { this.nama = nama; this.lagu = []; } tambah(judul, detik) { this.lagu.push({ judul, detik }); } }`. Galat `totalMenit` masih wajar.',
+     dari:'function Playlist(nama) {\n  this.nama = nama;\n  this.lagu = [];\n  this.tambah = function (judul, detik) {\n    this.lagu.push({ judul, detik });\n  };\n}', jadi:'class Playlist {\n  constructor(nama) {\n    this.nama = nama;\n    this.lagu = [];\n  }\n  tambah(judul, detik) {\n    this.lagu.push({ judul, detik });\n  }\n}',
+     bolehGalat:true, cek:T => { let P; try { P = T.w.eval('Playlist'); } catch (e) { return false; } if (!/^class\b/.test(String(P))) return {ok:false, why:'`Playlist` belum ditulis sebagai `class`.'}; const p = new P('A'); if (typeof p.tambah !== 'function') return {ok:false, why:'Metode `tambah` belum ada di kelas.'}; p.tambah('x', 60); return {ok:p.nama === 'A' && p.lagu.length === 1 && Object.prototype.hasOwnProperty.call(P.prototype, 'tambah'), why:'`constructor` belum menyiapkan `nama` dan `lagu`, atau `tambah` belum ditulis sebagai metode kelas.'}; }},
+    {t:'Tambahkan metode baru setelah `tambah`: `totalMenit() { const detik = this.lagu.reduce((t, l) => t + l.detik, 0); return detik / 60; }`. Hasilnya 11.05 menit.',
+     dari:'    this.lagu.push({ judul, detik });\n  }', jadi:'    this.lagu.push({ judul, detik });\n  }\n  totalMenit() {\n    const detik = this.lagu.reduce((t, l) => t + l.detik, 0);\n    return detik / 60;\n  }'},
+    {t:'Bulatkan ke bawah: `return Math.floor(detik / 60);`.',
+     dari:'    return detik / 60;', jadi:'    return Math.floor(detik / 60);'}
+  ]
+};
+
+M['Conditionally render styles'] = {
+  intinya: 'Tampilan mengikuti data: saat membuat HTML, pasang kelas berdasarkan nilai data, misalnya `class="${t.selesai ? "selesai" : ""}"`. Bila data berubah, cukup ubah datanya lalu panggil `render()` lagi.',
+  langkah: [
+    {t:'Di dalam `.map`, tambahkan kelas: `<li data-index="${i}" class="${t.selesai ? "selesai" : ""}">`. Tugas dokumentasi tampil tercoret.',
+     dari:'    .map((t, i) => `<li data-index="${i}">${t.judul}</li>`)', jadi:'    .map((t, i) => `<li data-index="${i}" class="${t.selesai ? "selesai" : ""}">${t.judul}</li>`)'},
+    {t:'Tambahkan kelas kedua di dalam atribut yang sama: `${t.prioritas === "tinggi" ? "penting" : ""}`.',
+     dari:'    .map((t, i) => `<li data-index="${i}" class="${t.selesai ? "selesai" : ""}">${t.judul}</li>`)', jadi:'    .map((t, i) => `<li data-index="${i}" class="${t.selesai ? "selesai" : ""} ${t.prioritas === "tinggi" ? "penting" : ""}">${t.judul}</li>`)'},
+    {t:'Di bawah TODO 2: `document.getElementById("tugas").addEventListener("click", (e) => { const i = e.target.dataset.index; if (i === undefined) return; tugas[i].selesai = !tugas[i].selesai; render(); });`.',
+     dari:'// TODO 2: klik <li> membalik nilai selesai, lalu render()', jadi:'// TODO 2: klik <li> membalik nilai selesai, lalu render()\ndocument.getElementById("tugas").addEventListener("click", (e) => {\n  const i = e.target.dataset.index;\n  if (i === undefined) return;\n  tugas[i].selesai = !tugas[i].selesai;\n  render();\n});',
+     aksi:T => T.$('#tugas li').click()}
+  ]
+};
+
+M['Generate UUIDs (CDN)'] = {
+  intinya: 'UUID adalah id acak sepanjang 36 karakter yang praktis tidak mungkin kembar, cocok untuk data yang dibuat di browser. Pustakanya cukup diimpor dari CDN: `import { v4 as uuidv4 } from "..."`, lalu setiap `uuidv4()` menghasilkan id baru.',
+  langkah: [
+    {t:'Di baris paling atas, impor pustakanya: `import { v4 as uuidv4 } from "https://cdn.jsdelivr.net/npm/uuid@9.0.1/+esm";`, lalu coba `console.log(uuidv4());`.',
+     dari:'// TODO 1: impor v4 sebagai uuidv4 dari pustaka uuid di CDN', jadi:'// TODO 1: impor v4 sebagai uuidv4 dari pustaka uuid di CDN\nimport { v4 as uuidv4 } from "https://cdn.jsdelivr.net/npm/uuid@9.0.1/+esm";\nconsole.log(uuidv4());',
+     cek:async T => { await T.wait(600); return T.logs().some(l => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(l.trim())); }, why:'CONSOLE belum menampilkan UUID. Periksa baris `import` (harus di paling atas) dan `console.log(uuidv4());`.'},
+    {t:'Di bawah TODO 2, ganti `Date.now()` dengan `uuidv4()`. Tambahkan catatan: tombol Hapus sekarang memakai id UUID.',
+     dari:'  catatan.push({ id: Date.now(), isi });', jadi:'  catatan.push({ id: uuidv4(), isi });',
+     cek:async T => { await T.wait(600); T.type('#isi', 'Agenda rapat'); T.submit('#form'); await T.wait(200); const b = T.$('#catatan button'); return !!b && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(b.dataset.id || ''); }, why:'Catatan baru belum memiliki `data-id` berformat UUID. Ganti `Date.now()` dengan `uuidv4()`.'}
+  ]
+};
+
+M['The Date object'] = {
+  intinya: '`new Date()` adalah "jam dan kalender" JavaScript. Dari situ Anda bisa membaca bagiannya (`getHours()`, `getDate()`), mengubahnya menjadi teks yang ramah (`toLocaleDateString("id-ID", ...)`), dan mengurangkan dua tanggal untuk mendapat selisih dalam milidetik.',
+  langkah: [
+    {t:'Di `sapaan`, ganti `return "";` dengan `const jam = tanggal.getHours();`, lalu `if (jam >= 4 && jam <= 10) return "Selamat pagi";` dan `return "Selamat malam";`.',
+     dari:'function sapaan(tanggal) {\n  return "";\n}', jadi:'function sapaan(tanggal) {\n  const jam = tanggal.getHours();\n  if (jam >= 4 && jam <= 10) return "Selamat pagi";\n  return "Selamat malam";\n}'},
+    {t:'Tambahkan dua `if` di tengah: jam 11–14 "Selamat siang", dan jam 15–17 "Selamat sore".',
+     dari:'  if (jam >= 4 && jam <= 10) return "Selamat pagi";', jadi:'  if (jam >= 4 && jam <= 10) return "Selamat pagi";\n  if (jam >= 11 && jam <= 14) return "Selamat siang";\n  if (jam >= 15 && jam <= 17) return "Selamat sore";',
+     cek:T => { const D = T.w.Date, s = j => T.w.sapaan(new D(2026, 0, 5, j, 0)); return {ok:s(12) === 'Selamat siang' && s(16) === 'Selamat sore' && s(21) === 'Selamat malam' && s(8) === 'Selamat pagi', why:'`sapaan` belum benar untuk jam siang (11–14) atau sore (15–17).'}; }},
+    {t:'Di `formatTanggal`, ganti `return "";` dengan `return tanggal.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });`.',
+     dari:'function formatTanggal(tanggal) {\n  return "";\n}', jadi:'function formatTanggal(tanggal) {\n  return tanggal.toLocaleDateString("id-ID", {\n    weekday: "long", day: "numeric", month: "long", year: "numeric"\n  });\n}'},
+    {t:'Di `sisaHari`, kurangkan tanggalnya (hasilnya milidetik), bagi dengan jumlah milidetik sehari, lalu bulatkan ke atas: `return Math.ceil((ke - dari) / (1000 * 60 * 60 * 24));`.',
+     dari:'  return 0;', jadi:'  return Math.ceil((ke - dari) / (1000 * 60 * 60 * 24));'}
+  ]
+};
 // @@ akhir @@
 })();
