@@ -306,7 +306,7 @@ html.vsc-max-open,html.vsc-max-open body{overflow:hidden}
 .chipbtn{border:0;font:inherit;cursor:pointer;min-height:0}
 .pjlist{display:grid;gap:12px}
 .pjcard{display:flex;gap:14px;align-items:flex-start;text-align:left;border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:14px 16px;box-shadow:4px 4px 0 var(--shadow);font:inherit;color:inherit;cursor:pointer;transition:transform .08s,box-shadow .08s}
-#pbody .bbhead{margin-top:32px}.bbcara,.bbextra{border:2px dashed var(--ink);border-radius:14px;padding:10px 14px;margin:12px 0}.bbcara ol,.bbextra ul{margin:6px 0 0;padding-left:20px}.bbdet{margin:10px 0}.bbdet summary{cursor:pointer;font:600 15px Fredoka,sans-serif}.bbdet .vsc{margin-top:6px}
+#pbody .bbhead{margin-top:32px}#pbody .bbjenis{margin:22px 0 2px}.bbcara,.bbextra{border:2px dashed var(--ink);border-radius:14px;padding:10px 14px;margin:12px 0}.bbcara ol,.bbextra ul{margin:6px 0 0;padding-left:20px}.bbdet{margin:10px 0}.bbdet summary{cursor:pointer;font:600 15px Fredoka,sans-serif}.bbdet .vsc{margin-top:6px}
 .pjcard:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
 .pjic{font-size:34px;line-height:1;flex:none}
 .pjtx{display:grid;gap:4px}
@@ -1578,7 +1578,7 @@ function openProjects(){
     })),
     h('h2', {class:'bbhead', text:'Latihan bebas'}),
     h('p', {class:'note', text:'Proyek kecil tanpa pemeriksaan otomatis, untuk melatih memecah masalah. Coba dulu aplikasinya di panel Target, susun rencana Anda sebagai komentar, lalu kerjakan langkah demi langkah. Anda sendiri yang menilai hasilnya.'}),
-    bebasCards());
+    ...Object.keys(JENIS).flatMap(j => { const list = BEBAS.filter(p => p.jenis === j); return list.length ? [h('h3', {class:'bbjenis', text:JENIS[j].nama}), h('p', {class:'note', text:JENIS[j].ket}), bebasCards(list)] : []; }));
   pbody.scrollTop = 0;
 }
 $('#projBtn').onclick = openProjects;
@@ -1699,12 +1699,15 @@ const BEBAS = window.BEBAS || [];
 const LS_PALSU = `<script>(function(){var m={};var s={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[String(k)]=String(v)},removeItem:function(k){delete m[String(k)]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e){}})()<\/script>`;
 const bintang = n => ['Pemula', 'Sedang', 'Menantang'][n - 1] || 'Sedang';
 const bebasCentang = id => Object.values(tgGet()['bebas:' + id] || {}).filter(Boolean).length;
-const bebasCards = () => h('div', {class:'pjlist'}, BEBAS.map(p => {
+const JENIS = {js:{nama:'JavaScript saja', ket:'HTML dan CSS sudah jadi. Anda hanya menulis index.js.', daftar:'Yang harus terjadi'},
+  css:{nama:'CSS saja', ket:'HTML sudah jadi. Anda hanya menulis style.css sampai tampilannya sama dengan Target.', daftar:'Yang harus terlihat'},
+  htmlcss:{nama:'HTML + CSS', ket:'Mulai dari kosong: tulis index.html dan style.css sendiri, hanya dengan melihat Target.', daftar:'Yang harus terlihat'}};
+const bebasCards = list => h('div', {class:'pjlist'}, list.map(p => {
   const c = Math.min(bebasCentang(p.id), p.harus.length);
   return h('button', {class:'pjcard', type:'button', onclick:() => openBebas(p.id)},
     h('span', {class:'pjic', 'aria-hidden':'true', text:p.ikon}),
     h('span', {class:'pjtx'}, h('b', {text:p.judul}), h('span', {class:'pjdesc', text:p.ringkas}),
-      h('span', {class:'pjmeta', text:`Tingkat ${bintang(p.level)} · ${p.harus.length} hal yang harus terjadi · ${c >= p.harus.length ? 'selesai ✓' : c ? `${c}/${p.harus.length} dicentang` : 'belum dimulai'}`})));
+      h('span', {class:'pjmeta', text:`${JENIS[p.jenis].nama} · Tingkat ${bintang(p.level)} · ${c >= p.harus.length ? 'selesai ✓' : c ? `${c}/${p.harus.length} dicentang` : 'belum dimulai'}`})));
 }));
 
 function openBebas(id){
@@ -1716,8 +1719,9 @@ function openBebas(id){
   const saveNote = h('p', {class:'note savenote', 'aria-live':'polite', text:'Perubahan kode Anda tersimpan otomatis.'});
   const noteSaved = msg => { saveNote.textContent = msg; clearTimeout(noteT); noteT = setTimeout(() => { saveNote.textContent = 'Perubahan kode Anda tersimpan otomatis.'; }, 2500); };
   const tugasDoc = buildTugas();
-  tugasDoc.update({key, title:`${p.ikon} ${p.judul}`, sub:'Latihan bebas, tanpa pemeriksaan otomatis. Centang sendiri setiap poin bila aplikasi Anda sudah berperilaku seperti panel Target.', latar:p.latar, judulTugas:'Yang harus terjadi (centang sendiri)', tugas:p.harus});
-  const play = makePlay({console:true, project:'bebas-' + id}, startMap, webOf(p.target), {doc:tugasDoc.el, targetPrelude:LS_PALSU, active:'index.js',
+  const J = JENIS[p.jenis];
+  tugasDoc.update({key, title:`${p.ikon} ${p.judul}`, sub:`Latihan bebas (${J.nama}), tanpa pemeriksaan otomatis. Centang sendiri setiap poin bila hasil Anda sudah sama dengan panel Target.`, latar:p.latar, judulTugas:J.daftar + ' (centang sendiri)', tugas:p.harus});
+  const play = makePlay({console:true, project:'bebas-' + id}, startMap, webOf(p.target), {doc:tugasDoc.el, targetPrelude:LS_PALSU, active:p.aktif, targetConsole:p.jenis === 'js' ? undefined : false,
     onEdit:f => { touched = true; saveCode(key, f, startMap); noteSaved('Tersimpan.'); },
     onReset:() => { touched = true; saveCode(key, startMap, startMap); noteSaved('Kode dikembalikan ke awal.'); }
   });
@@ -1740,18 +1744,19 @@ function openBebas(id){
   const solDet = h('details', {class:'bbdet'}, h('summary', {text:'Lihat contoh jawaban'}),
     h('p', {class:'note', text:'Ini hanya salah satu cara. Bukalah setelah Anda mencoba sendiri; kode Anda yang berbeda tetap benar bila hasilnya sama dengan Target.'}), solBox,
     h('div', {class:'row'}, h('button', {class:'btn sm', type:'button', text:'Muat contoh jawaban ke editor', onclick:() => { if (!confirm('Kode Anda di editor akan diganti dengan contoh jawaban. Lanjutkan?')) return; play.load({...sol}, true); touched = true; saveCode(key, sol, startMap); noteSaved('Contoh jawaban dimuat ke editor.'); }})));
-  solDet.ontoggle = () => { if (solDet.open && !solBox.childElementCount) solBox.append(codeView('index.js', p.solusi)); };
+  solDet.ontoggle = () => { if (solDet.open && !solBox.childElementCount) Object.keys(sol).filter(k => sol[k] !== startMap[k]).forEach(k => solBox.append(codeView(k, sol[k]))); };
+  const cara = {
+    js:['Coba dulu aplikasinya di panel Target (klik-klik saja) sampai Anda paham perilakunya.', 'Di `index.js`, tulis rencana sebagai komentar: satu langkah per baris, masing-masing dengan buktinya.', 'Kerjakan satu langkah, jalankan, cek buktinya di halaman atau CONSOLE, baru lanjut ke langkah berikutnya.'],
+    css:['Amati Target baik-baik, lalu pecah tampilannya menjadi kotak-kotak: kotak mana membungkus kotak mana?', 'Di `style.css`, tulis rencana sebagai komentar: daftar kotak dari luar ke dalam, beserta buktinya.', 'Kerjakan satu kotak, bandingkan preview Anda dengan Target, baru lanjut ke kotak berikutnya. HTML tidak perlu diubah.'],
+    htmlcss:['Amati Target, lalu tulis di `index.html` daftar bagiannya dari atas ke bawah sebagai komentar.', 'Tulis HTML-nya dulu sampai semua teks muncul (masih polos). Tautan ke `style.css` sudah terpasang.', 'Baru pindah ke `style.css`: beri gaya bagian per bagian, dari luar ke dalam, sambil membandingkan dengan Target.']
+  }[p.jenis];
 
   fill(pbody,
     h('h2', {text:`${p.ikon} ${p.judul}`}),
-    h('p', {class:'pjmeta', text:`Latihan bebas · Tingkat ${bintang(p.level)} · tanpa pemeriksaan otomatis`}),
+    h('p', {class:'pjmeta', text:`Latihan bebas · ${J.nama} · Tingkat ${bintang(p.level)} · tanpa pemeriksaan otomatis`}),
     h('div', {class:'latar'}, h('b', {text:'Latar belakang'}), rich('p', p.latar)),
-    h('h4', {text:'Yang harus terjadi'}), h('ol', null, p.harus.map(x => rich('li', x))),
-    h('div', {class:'bbcara'}, h('b', {text:'Cara mengerjakan'}), h('ol', null,
-      rich('li', 'Coba dulu aplikasinya di panel Target (klik-klik saja) sampai Anda paham perilakunya.'),
-      rich('li', 'Di `index.js`, tulis rencana sebagai komentar: satu langkah per baris, masing-masing dengan buktinya.'),
-      rich('li', 'Kerjakan satu langkah, jalankan, cek buktinya di halaman atau CONSOLE, baru lanjut ke langkah berikutnya.'),
-      rich('li', 'Nilai sendiri: centang poin di TUGAS.md bila sudah sama dengan Target.'))),
+    h('h4', {text:J.daftar}), h('ol', null, p.harus.map(x => rich('li', x))),
+    h('div', {class:'bbcara'}, h('b', {text:'Cara mengerjakan'}), h('ol', null, ...cara.map(x => rich('li', x)), rich('li', 'Nilai sendiri: centang poin di TUGAS.md bila sudah sama dengan Target.'))),
     h('h4', {text:'Materi yang terpakai'}), materiChips(p.materi, 'bebas:' + id),
     h('section', {class:'chal'}, play.el, saveNote,
       h('details', {class:'bbdet'}, h('summary', {text:'Pertanyaan pancingan saat buntu'}), h('ul', null, p.tanya.map(x => rich('li', x)))),
