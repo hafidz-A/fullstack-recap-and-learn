@@ -213,6 +213,67 @@ textarea{width:100%;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;borde
 /* alasan kriteria gagal */
 .ckwhy{display:block;font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.45}
 .ckwhy::before{content:"Kenapa: ";font-weight:700;color:#d1372b}
+/* kartu diperbesar, editor maksimal/terlipat, TUGAS.md, Target */
+#panel.max{position:fixed;inset:0;width:auto;height:auto;border-radius:0;border-width:0;box-shadow:none;z-index:40;animation:none}
+html.vsc-max-open,html.vsc-max-open body{overflow:hidden}
+.vsc.vmaxed{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;border-width:0;display:flex;flex-direction:column}
+.vsc.vmaxed .vmain{flex:1;height:auto!important;min-height:0}
+.vsc.vmaxed .vgrip{display:none}
+.vsc.vfolded .vmain,.vsc.vfolded .vstatus,.vsc.vfolded .vgrip,.vsc.vfolded .vmenu,.vsc.vfolded .vcmd,.vsc.vfolded .vhint,.vsc.vfolded .vham{display:none!important}
+.vfoldhint{display:none;flex:1;background:none;border:0;box-shadow:none;min-height:0;color:#9d9d9d;font:12.5px system-ui,sans-serif;text-align:left;cursor:pointer;padding:2px 4px}
+.vfoldhint:hover{color:#fff}
+.vsc.vfolded .vfoldhint{display:block}
+.vwin{display:flex;gap:2px;flex:none}
+.vwb{width:28px;height:24px;display:grid;place-items:center;background:none;border:0;border-radius:4px;box-shadow:none;min-height:0;color:#c5c5c5;cursor:pointer;padding:0}
+.vwb:hover{background:#505050;color:#fff}.vwb svg{width:15px;height:15px}
+.vwb:focus-visible{outline:1px solid #0078d4}
+.vsc.ro .vwin{display:none}
+.vdots i:nth-child(2),.vdots i:nth-child(3){cursor:pointer}
+.vdots i:nth-child(2):hover,.vdots i:nth-child(3):hover{filter:brightness(1.2);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.vcheck{display:flex;align-items:center;gap:5px;height:26px;padding:0 10px;margin-left:4px;background:#2ea043;color:#fff;border:0;border-radius:4px;box-shadow:none;min-height:0;font:600 12.5px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.vcheck svg{width:14px;height:14px}.vcheck:hover{background:#3fb950}
+.vcheck:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.vsc.narrow .vcheck span{display:none}
+.vsc.narrow .vcheck{padding:0 7px}
+.vxbody{flex:1;min-height:0;overflow:auto}
+.vstack.docside>.vdocp{order:-1;flex:0 0 min(42%,460px);border-right:1px solid #3c3c3c}
+.vstack.docside .vph{display:flex;align-items:center;gap:6px;font:12px/24px system-ui,sans-serif;color:#969696;padding:0 10px;background:#252526;flex:none}
+.vstack.docside .vpane.on .vph{color:#fff;box-shadow:inset 0 1px 0 #0078d4}
+.vtb.side{color:#cfcfcf}
+.im{color:#519aba;font-size:10px}.it{color:#4ec9b0}
+.vtgtp .vxbody{display:flex;flex-direction:column;background:var(--card);color:var(--ink)}
+.vtgtp .vxbody>.pview{flex:1;display:flex;flex-direction:column;margin:0;min-height:0}
+.vtgtp .plabel{display:none}
+.vtgtp .brow{flex:1;display:flex;flex-direction:column;border:0;border-radius:0;min-height:0}
+.vtgtp .pframe{flex:1;height:auto!important;min-height:0}
+.vtgtp .pcons{display:none!important}
+.vtgtp .vxbody:has(.term){padding:10px}
+.mdv{padding:18px 26px 28px;color:#d4d4d4;font:14.5px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:860px}
+.mdv h1{font-size:21px;line-height:1.3;color:#fff;margin:0 0 6px;padding-bottom:8px;border-bottom:1px solid #3c3c3c}
+.mdv h2{font-size:16px;line-height:1.3;color:#fff;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid #2f2f2f}
+.mdv p{margin:6px 0}
+.mdv code{background:#2d2d2d;border:0;border-radius:4px;padding:1px 5px;font:12.5px "JetBrains Mono",monospace;color:#ce9178}
+.mdsub{color:#9d9d9d;font-size:13px}
+.mdtasks{list-style:none;padding:0;margin:6px 0}
+.mdtasks li{margin:7px 0}
+.mdtasks label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+.mdtasks input{margin-top:5px;width:15px;height:15px;accent-color:#2ea043;flex:none}
+.mdtasks li.done>label>span{opacity:.55;text-decoration:line-through}
+.mdv section>ul:not(.mdtasks):not(.mdck){padding-left:20px;margin:6px 0}
+.mdv details{border:1px solid #333;border-radius:6px;padding:6px 10px;margin:6px 0;background:#232323}
+.mdv summary{cursor:pointer;color:#9cdcfe;font-weight:600}
+.mdnote{color:#9d9d9d;font-size:13px}
+.mdhead{font-weight:700;padding:6px 10px;border-radius:6px}
+.mdhead.ok{background:rgba(46,160,67,.18);color:#56d364}.mdhead.no{background:rgba(240,164,0,.15);color:#e3b341}
+.mdck{list-style:none;padding:0;margin:6px 0}.mdck li{margin:7px 0}
+.mdck li.ok b{color:#56d364}.mdck li.no b{color:#f85149}
+.mdwhy{display:block;color:#b8b8b8;font-size:13px;margin:2px 0 0 18px}
+#pbody .vsc .mdv h1{font:700 21px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;color:#fff;margin:0 0 6px;padding-bottom:8px;border-bottom:1px solid #3c3c3c;display:block}
+#pbody .vsc .mdv h2{font:700 16px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;color:#fff;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid #2f2f2f;display:block}
+#pbody .vsc .mdv section{border-top:0;padding-top:0;margin-top:0}
+#pbody .vsc .mdv p{margin:6px 0}
+#pbody .vsc .mdv label{display:flex;font:400 14.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+#pbody .vsc .mdv code{background:#2d2d2d;border:0;border-radius:4px;padding:1px 5px;color:#ce9178;font-size:12.5px}
 /* proyek gabungan */
 .chipbtn{border:0;font:inherit;cursor:pointer;min-height:0}
 .pjlist{display:grid;gap:12px}
@@ -382,7 +443,7 @@ textarea.plain{font-size:13px}
     <span><svg viewBox="-8 -8 16 16"><circle r="7" fill="#12a35a"/><path d="M-3.2 0l2.2 2.3 4-4.3" fill="none" stroke="#fff" stroke-width="2"/></svg>Udah nempel</span>
   </div>
   <aside id="panel" hidden aria-label="Kartu recall">
-    <div class="ph"><div class="crumb" id="crumb"></div><button class="x" id="closePanel" aria-label="Tutup kartu">×</button></div>
+    <div class="ph"><div class="crumb" id="crumb"></div><button class="x" id="maxPanel" aria-label="Perbesar kartu" title="Perbesar kartu memenuhi halaman">⤢</button><button class="x" id="closePanel" aria-label="Tutup kartu">×</button></div>
     <div id="pbody"></div>
   </aside>
 </main>
@@ -978,7 +1039,63 @@ function closePanel(){
   ctl?.abort(); panel.hidden = true; sel = null; current = null; curProj = null; backTo = null; refresh();
 }
 $('#closePanel').onclick = closePanel;
-addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden && !e.target.closest?.('.vsc')) closePanel(); });
+// kartu materi bisa diperbesar memenuhi halaman (pilihan diingat di browser)
+const UI_KEY = 'frm-ui-v1';
+function setPanelMax(v){
+  panel.classList.toggle('max', v);
+  const b = $('#maxPanel'); b.textContent = v ? '⤡' : '⤢';
+  const l = v ? 'Kembalikan ukuran kartu' : 'Perbesar kartu memenuhi halaman'; b.title = l; b.setAttribute('aria-label', l);
+  try { localStorage.setItem(UI_KEY, JSON.stringify({panelMax:v})); } catch (e) {}
+}
+$('#maxPanel').onclick = () => setPanelMax(!panel.classList.contains('max'));
+try { if (JSON.parse(localStorage.getItem(UI_KEY) || '{}').panelMax) setPanelMax(true); } catch (e) {}
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || panel.hidden || e.defaultPrevented) return;
+  const m = document.querySelector('.vsc.vmaxed'); if (m && m.__restore) { m.__restore(); return; }
+  if (e.target.closest?.('.vsc')) return;
+  if (panel.classList.contains('max')) { setPanelMax(false); return; }
+  closePanel();
+});
+
+// ---------- TUGAS.md di dalam editor ----------
+const TG_KEY = 'frm-tugas-v1';
+const tgGet = () => { try { return JSON.parse(localStorage.getItem(TG_KEY) || '{}') || {}; } catch (e) { return {}; } };
+function buildTugas(){
+  const root = h('article', {class:'mdv', 'aria-label':'TUGAS.md'});
+  const results = h('section', {class:'mdres', hidden:''});
+  let key = '';
+  const sec = (t, ...kids) => h('section', null, h('h2', {text:t}), ...kids);
+  const task = (t, i, saved) => {
+    const cb = h('input', {type:'checkbox', 'aria-label':'Tandai tugas ' + (i + 1) + ' selesai'});
+    cb.checked = !!saved[i];
+    const li = h('li', {class:saved[i] ? 'done' : ''}, h('label', null, cb, rich('span', t)));
+    cb.onchange = () => {
+      const all = tgGet(); all[key] = {...(all[key] || {}), [i]:cb.checked};
+      try { localStorage.setItem(TG_KEY, JSON.stringify(all)); } catch (e) {}
+      li.classList.toggle('done', cb.checked);
+    };
+    return li;
+  };
+  const update = d => {
+    key = d.key;
+    const saved = tgGet()[key] || {};
+    results.hidden = true; results.replaceChildren();
+    fill(root,
+      h('h1', {text:d.title}),
+      d.sub ? rich('p', d.sub, {class:'mdsub'}) : null,
+      d.latar ? sec('Latar belakang', rich('p', d.latar)) : null,
+      sec('Yang perlu Anda lakukan', h('ul', {class:'mdtasks'}, d.tugas.map((t, i) => task(t, i, saved)))),
+      d.petunjuk && d.petunjuk.length ? sec('Petunjuk', ...d.petunjuk.map((x, i) => h('details', null, h('summary', {text:`Petunjuk ${i + 1} · ${['Arah', 'Lebih spesifik', 'Kerangka kode'][i] || 'Petunjuk'}`}), rich('p', x)))) : null,
+      d.kriteria && d.kriteria.length ? sec('Kriteria pemeriksaan', h('ul', null, d.kriteria.map(k => rich('li', k))), h('p', {class:'mdnote', text:'Tekan Periksa di toolbar editor (Ctrl+Enter). Hasilnya muncul di bawah ini.'})) : null,
+      results);
+  };
+  const setResults = (res, head, ok) => {
+    results.hidden = false;
+    fill(results, h('h2', {text:'Hasil pemeriksaan terakhir'}), h('p', {class:'mdhead ' + (ok ? 'ok' : 'no'), text:head}),
+      h('ul', {class:'mdck'}, res.map(r => h('li', {class:r.ok ? 'ok' : 'no'}, h('b', {text:r.ok ? '✓ ' : '✗ '}), rich('span', r.d), !r.ok && r.why ? rich('span', r.why, {class:'mdwhy'}) : null))));
+  };
+  return {el:root, update, setResults};
+}
 
 function renderPanel(n, quiz, keepScroll){
   if (current !== n) ctl?.abort();
@@ -1016,7 +1133,10 @@ function renderPanel(n, quiz, keepScroll){
   const saveNote = h('p', {class:'note savenote', 'aria-live':'polite'});
   let touched = false, noteT;
   const noteSaved = msg => { saveNote.textContent = msg; clearTimeout(noteT); noteT = setTimeout(() => { saveNote.textContent = 'Perubahan kode Anda tersimpan otomatis.'; }, 2500); };
+  const tugasDoc = buildTugas();
+  tugasDoc.update({key:'c:' + n.name, title:'Challenge: ' + tc.judul, sub:n.name, latar:tc.latar, tugas:tc.tugas, kriteria:tc.cek.map(c => c[0])});
   const play = makePlay(tc, startFiles, solFiles, {
+    doc:tugasDoc.el, onCheck:() => checkBtn.click(),
     onEdit:f => { touched = true; saveCode(n.name, f, startMap); noteSaved('Tersimpan.'); },
     onReset:() => { touched = true; saveCode(n.name, startMap, startMap); noteSaved('Kode dikembalikan ke awal.'); }
   });
@@ -1039,6 +1159,7 @@ function renderPanel(n, quiz, keepScroll){
     try {
       const res = lastRes = await runChecks(play, tc);
       const pass = res.filter(r => r.ok).length;
+      tugasDoc.setResults(res, pass === res.length ? `Semua ${res.length} kriteria terpenuhi.` : `${pass} dari ${res.length} kriteria terpenuhi.`, pass === res.length);
       fill(result, 
         h('div', {class:'ckhead ' + (pass === res.length ? 'ok' : '')}, pass === res.length ? `Semua ${res.length} kriteria terpenuhi. Hasil Anda sesuai target.` : `${pass} dari ${res.length} kriteria terpenuhi.`),
         h('ul', {class:'cklist'}, res.map(r => h('li', {class:r.ok ? 'ok' : 'no'}, h('span', {class:'ckic', 'aria-label':r.ok ? 'terpenuhi' : 'belum terpenuhi', text:r.ok ? '✓' : '✗'}), h('div', null, rich('span', r.d), !r.ok && r.why ? rich('span', r.why, {class:'ckwhy'}) : null)))),
@@ -1182,7 +1303,8 @@ function openProject(id){
 
   const saveNote = h('p', {class:'note savenote', 'aria-live':'polite', text:'Perubahan kode Anda tersimpan otomatis.'});
   const noteSaved = msg => { saveNote.textContent = msg; clearTimeout(noteT); noteT = setTimeout(() => { saveNote.textContent = 'Perubahan kode Anda tersimpan otomatis.'; }, 2500); };
-  const play = makePlay({console:true, project:'pengeluaran-harian'}, startFiles, webOf(p.tahap[aktif].target), {targetConsole:false,
+  const tugasDoc = buildTugas();
+  const play = makePlay({console:true, project:'pengeluaran-harian'}, startFiles, webOf(p.tahap[aktif].target), {targetConsole:false, doc:tugasDoc.el, onCheck:() => checkBtn.click(),
     onEdit:f => { touched = true; saveCode(key, f, startMap); noteSaved('Tersimpan.'); },
     onReset:() => { touched = true; saveCode(key, startMap, startMap); noteSaved('Kode dikembalikan ke awal.'); }
   });
@@ -1222,6 +1344,7 @@ function openProject(id){
       title:i > done ? 'Selesaikan tahap sebelumnya terlebih dahulu' : '', onclick:() => { aktif = i; drawStage(); }},
       h('span', {class:'n', text:i < done ? '✓' : String(i + 1)}), h('span', {text:s.judul})))));
     progLine.textContent = done >= N ? `Semua ${N} tahap selesai. Proyek tuntas!` : `${done} dari ${N} tahap selesai.`;
+    tugasDoc.update({key:`p:${id}:${aktif}`, title:`Tahap ${aktif + 1} dari ${N}: ${t.judul}`, sub:`Proyek ${p.judul} · materi: ${t.materi.join(', ')}`, latar:p.latar, tugas:t.tugas, petunjuk:t.petunjuk, kriteria:t.cek.map(c => c[0])});
     const hints = h('div', {class:'hints'});
     let shown = 0;
     const hintBtn = h('button', {class:'btn sm', type:'button'});
@@ -1252,11 +1375,13 @@ function openProject(id){
       const res = await runChecks(play, {cek:t.cek});
       if (curProj !== id) return;
       const pass = res.filter(r => r.ok).length, all = pass === res.length;
+      const headTxt = all ? `Tahap ${i + 1} lolos: semua ${res.length} kriteria terpenuhi.` : `${pass} dari ${res.length} kriteria tahap ${i + 1} terpenuhi.`;
       let next = null;
       if (all && i >= done) { done = i + 1; setProjDone(id, done); }
       if (all && i + 1 < N) next = h('button', {class:'btn primary', type:'button', text:`Lanjut ke tahap ${i + 2} →`, onclick:() => { aktif = i + 1; drawStage(); stageBox.scrollIntoView({behavior:'smooth', block:'start'}); }});
       const reviewBtn = all && done >= N && SAMPLE !== null ? h('button', {class:'btn sm', type:'button', text:'Minta tinjauan Claude untuk seluruh proyek', onclick:e => askProjectReview(p, play, review, e.currentTarget)}) : null;
       drawStage();
+      if (aktif === i) tugasDoc.setResults(res, headTxt + (all && i + 1 < N ? ' Tahap berikutnya sudah terbuka.' : ''), all);
       fill(result, 
         h('div', {class:'ckhead ' + (all ? 'ok' : '')}, all ? (i + 1 === N ? `Tahap ${i + 1} lolos. Proyek selesai! 🎉` : `Tahap ${i + 1} lolos: semua ${res.length} kriteria terpenuhi.`) : `${pass} dari ${res.length} kriteria tahap ${i + 1} terpenuhi.`),
         h('ul', {class:'cklist'}, res.map(r => h('li', {class:r.ok ? 'ok' : 'no'}, h('span', {class:'ckic', 'aria-label':r.ok ? 'terpenuhi' : 'belum terpenuhi', text:r.ok ? '✓' : '✗'}), h('div', null, rich('span', r.d), !r.ok && r.why ? rich('span', r.why, {class:'ckwhy'}) : null)))),

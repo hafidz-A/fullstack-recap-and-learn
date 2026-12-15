@@ -241,8 +241,8 @@ function hlSH(src){
 const HL = {html:hlHTML, css:hlCSS, js:hlJS, sh:hlSH};
 E.hl = (lang, s) => (HL[lang] || esc)(s);
 const langOf = n => /\.html?$/.test(n) ? 'html' : /\.css$/.test(n) ? 'css' : /\.js$/.test(n) ? 'js' : 'sh';
-const ICON = {html:['<>', 'ih'], css:['#', 'ic'], js:['JS', 'ij'], sh:['$', 'is'], img:['▣', 'ii']};
-const LANGNAME = {html:'HTML', css:'CSS', js:'JavaScript', sh:'Shell Script'};
+const ICON = {html:['<>', 'ih'], css:['#', 'ic'], js:['JS', 'ij'], sh:['$', 'is'], img:['▣', 'ii'], md:['M↓', 'im'], tgt:['◎', 'it']};
+const LANGNAME = {html:'HTML', css:'CSS', js:'JavaScript', sh:'Shell Script', md:'Markdown', tgt:'Pratinjau'};
 const CMT = {html:['<!-- ', ' -->'], css:['/* ', ' */'], js:['// ', ''], sh:['# ', '']};
 
 // ---------- Saran kode (IntelliSense + Emmet sederhana) ----------
@@ -608,7 +608,12 @@ const IC = {
   search:'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/>',
   git:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.2 7.5"/>',
   run:'<path d="M8 5v14l11-7z"/>',
-  split:'<rect x="3.5" y="4.5" width="17" height="15" rx="1"/><path d="M12 4.5v15"/>'
+  split:'<rect x="3.5" y="4.5" width="17" height="15" rx="1"/><path d="M12 4.5v15"/>',
+  doc:'<rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  wmin:'<path d="M6 17h12"/>',
+  wmax:'<rect x="5" y="5" width="14" height="14" rx="1"/>',
+  wres:'<rect x="4" y="8" width="12" height="12" rx="1"/><path d="M8 8V5h11v11h-3"/>'
 };
 let edSeq = 0;
 
@@ -620,11 +625,17 @@ function editor(files, order, opts){
   const imgs = () => [...new Set(Object.values(files).join('\n').match(/images\/[\w.-]+/g) || [])].filter(k => ASSETS[k]).sort();
   const imgPanes = {};
   const imgPane = k => imgPanes[k] || (imgPanes[k] = {name:k, img:true, el:el('div', {class:'vpane vimg', 'data-file':k}, el('div', {class:'vph'}, el('span', {class:'vico ii', text:'▣'}), el('span', {text:k})), el('div', {class:'vimgb'}, el('img', {src:ASSETS[k], alt:'Pratinjau ' + k})))});
+  // panel tambahan (TUGAS.md, Target): bukan berkas kode, tetapi bisa dibuka sebagai tab
+  const xPanes = {};
+  const kindOf = n => xPanes[n] ? xPanes[n].kind : n.startsWith('images/') ? 'img' : langOf(n);
+  const iconOf = n => ICON[kindOf(n)] || ICON.sh;
+  const docName = () => Object.keys(xPanes).find(k => xPanes[k].doc);
+  let docSide = false;
   const pick = () => order.find(n => /TODO/.test(files[n])) || (order.includes('index.html') ? 'index.html' : order[0]);
   let tabs = [...order], active = opts.active || pick(), split = false, side = 'files';
 
   const status = el('div', {class:'vstatus'});
-  const setStatus = (lang, ln, col) => status.replaceChildren(...[el('span', {class:'vrem', text:'><'}), el('span', {text:'⎇ main'}), el('span', {class:'vgrow'}), el('span', {text:`Ln ${ln}, Col ${col}`}), el('span', {class:'vhide', text:'Spasi: 2'}), el('span', {class:'vhide', text:'UTF-8'}), el('span', {class:'vhide', text:'LF'}), el('span', {text:LANGNAME[lang] || 'Teks'}), order.some(n => /\.html$/.test(n)) ? el('span', {class:'vhide', text:'⦿ Port : 5500'}) : null].filter(Boolean));
+  const setStatus = (lang, ln, col) => status.replaceChildren(...[el('span', {class:'vrem', text:'><'}), el('span', {text:'⎇ main'}), el('span', {class:'vgrow'}), lang === 'md' || lang === 'tgt' ? null : el('span', {text:`Ln ${ln}, Col ${col}`}), el('span', {class:'vhide', text:'Spasi: 2'}), el('span', {class:'vhide', text:'UTF-8'}), el('span', {class:'vhide', text:'LF'}), el('span', {text:LANGNAME[lang] || 'Teks'}), order.some(n => /\.html$/.test(n)) ? el('span', {class:'vhide', text:'⦿ Port : 5500'}) : null].filter(Boolean));
 
   const tabBar = el('div', {class:'vtabs', role:'tablist', 'aria-label':'Berkas terbuka'});
   const crumb = el('div', {class:'vcrumb'});
@@ -632,7 +643,9 @@ function editor(files, order, opts){
   const empty = el('div', {class:'vempty'}, el('div', {class:'vlogo', text:'⟨/⟩'}), el('p', {text:'Buka berkas dari Explorer di sebelah kiri.'}));
   const splitBtn = el('button', {class:'vact2', type:'button', title:'Pisahkan editor (tampilkan berkas berdampingan)', 'aria-label':'Pisahkan editor', 'aria-pressed':'false', onclick:() => { split = !split; refresh(); }}, SVG(IC.split));
   const runBtn = el('button', {class:'vact2', type:'button', title:'Jalankan (Ctrl+S)', 'aria-label':'Jalankan', onclick:() => opts.onSave && opts.onSave()}, SVG(IC.run));
-  const tabAct = el('div', {class:'vtabact'}, splitBtn, runBtn);
+  const docBtn = el('button', {class:'vact2', type:'button', hidden:'', title:'Tampilkan TUGAS.md di samping kode', 'aria-label':'Tampilkan TUGAS.md di samping kode', 'aria-pressed':'false', onclick:() => { docSide = !docSide; refresh(); }}, SVG(IC.doc));
+  const checkBtn = opts.onCheck ? el('button', {class:'vcheck', type:'button', title:'Periksa hasil (Ctrl+Enter)', onclick:() => opts.onCheck()}, SVG(IC.check), el('span', {text:'Periksa'})) : null;
+  const tabAct = el('div', {class:'vtabact'}, docBtn, splitBtn, runBtn, checkBtn);
   const edArea = el('div', {class:'veditor'}, el('div', {class:'vtabrow'}, tabBar, tabAct), crumb, stack, empty);
 
   const sideBox = el('div', {class:'vside'});
@@ -652,9 +665,9 @@ function editor(files, order, opts){
     File: () => [['Buka cepat…', 'Ctrl+P', quick], ['Simpan & jalankan', 'Ctrl+S', save], '-', ['Tutup editor', '', () => active && closeTab(active)]],
     Edit: () => [['Urungkan', 'Ctrl+Z', withPane(p => { document.execCommand('undo'); p.ta.setSelectionRange(p.ta.selectionEnd, p.ta.selectionEnd); })], ['Ulangi', 'Ctrl+Y', withPane(p => { document.execCommand('redo'); p.ta.setSelectionRange(p.ta.selectionEnd, p.ta.selectionEnd); })], '-', ['Komentar baris', 'Ctrl+/', withPane(p => p.comment())], ['Saran kode', 'Ctrl+Space', withPane(p => p.suggest())], '-', ['Cari di semua berkas', '', () => showSide('search')]],
     Selection: () => [['Pilih semua', 'Ctrl+A', withPane(p => p.ta.select())], ['Pilih baris', '', withPane(p => p.selectLine())]],
-    View: () => [['Explorer', '', () => showSide('files')], ['Cari', '', () => showSide('search')], ['Source Control', '', () => showSide('git')], ['Tampilkan/sembunyikan sidebar', 'Ctrl+B', toggleSide], '-', [split ? 'Gabungkan editor' : 'Pisahkan editor', '', () => { split = !split; refresh(); }], ...(opts.viewMenu ? ['-', ...opts.viewMenu()] : [])],
-    Go: () => [...order, ...imgs()].map(n => ['Ke ' + n, '', () => go(n)]),
-    Run: () => [['Jalankan', 'Ctrl+S', save]],
+    View: () => [['Explorer', '', () => showSide('files')], ['Cari', '', () => showSide('search')], ['Source Control', '', () => showSide('git')], ['Tampilkan/sembunyikan sidebar', 'Ctrl+B', toggleSide], '-', [split ? 'Gabungkan editor' : 'Pisahkan editor', '', () => { split = !split; refresh(); }], ...(docName() ? [[docSide ? 'Sembunyikan TUGAS.md di samping' : 'TUGAS.md di samping kode', '', () => { docSide = !docSide; refresh(); }]] : []), [wstate === 'max' ? 'Kembalikan ukuran editor' : 'Maksimalkan editor', 'F11', () => setW(wstate === 'max' ? 'normal' : 'max')], ...(opts.viewMenu ? ['-', ...opts.viewMenu()] : [])],
+    Go: () => [...Object.keys(xPanes), ...order, ...imgs()].map(n => ['Ke ' + n, '', () => go(n)]),
+    Run: () => [['Jalankan', 'Ctrl+S', save], ...(opts.onCheck ? [['Periksa hasil', 'Ctrl+Enter', () => opts.onCheck()]] : [])],
     Terminal: () => [['Jalankan kode', 'Ctrl+S', save]],
     Help: () => [['Ctrl+Space', 'saran kode', null], ['Tab', 'Emmet, mis. p.kelas', null], ['Ctrl+/', 'komentar', null], ['Ctrl+P', 'buka berkas', null], ['Ctrl+B', 'sidebar', null], ['Ctrl+S', 'jalankan', null]]
   };
@@ -686,9 +699,9 @@ function editor(files, order, opts){
     const list = el('div', {role:'listbox'});
     let qi = 0, found = [];
     const draw = () => {
-      found = [...order, ...imgs()].filter(n => n.toLowerCase().includes(inp.value.trim().toLowerCase()));
+      found = [...Object.keys(xPanes), ...order, ...imgs()].filter(n => n.toLowerCase().includes(inp.value.trim().toLowerCase()));
       qi = Math.max(0, Math.min(qi, found.length - 1));
-      list.replaceChildren(...(found.length ? found.map((n, i) => { const lg = n.startsWith('images/') ? 'img' : langOf(n); return el('button', {class:'vdi' + (i === qi ? ' on' : ''), type:'button', role:'option', onmousedown:e => e.preventDefault(), onclick:() => { closeDrop(); go(n); }}, el('span', {class:'vico ' + ICON[lg][1], text:ICON[lg][0]}), el('span', {class:'vdl', text:n})); }) : [el('div', {class:'vnote', text:'Tidak ada berkas yang cocok.'})]));
+      list.replaceChildren(...(found.length ? found.map((n, i) => { const ic = iconOf(n); return el('button', {class:'vdi' + (i === qi ? ' on' : ''), type:'button', role:'option', onmousedown:e => e.preventDefault(), onclick:() => { closeDrop(); go(n); }}, el('span', {class:'vico ' + ic[1], text:ic[0]}), el('span', {class:'vdl', text:n})); }) : [el('div', {class:'vnote', text:'Tidak ada berkas yang cocok.'})]));
     };
     inp.addEventListener('input', () => { qi = 0; draw(); });
     inp.addEventListener('keydown', e => {
@@ -702,7 +715,14 @@ function editor(files, order, opts){
   const menuBtns = Object.keys(MENUS).map(k => el('button', {class:'vmb', type:'button', 'aria-haspopup':'menu', onclick:e => showDrop(e.currentTarget, MENUS[k]())}, k));
   const hamBtn = el('button', {class:'vham', type:'button', title:'Menu', 'aria-label':'Menu', 'aria-haspopup':'menu', onclick:e => showDrop(e.currentTarget, ['FILE', ...MENUS.File(), 'EDIT', ...MENUS.Edit(), 'VIEW', ...MENUS.View(), 'GO', ...MENUS.Go(), 'BANTUAN', ...MENUS.Help()])}, '☰');
   const cmdBtn = el('button', {class:'vcmd', type:'button', title:'Buka cepat berkas (Ctrl+P)', onclick:quick}, '⌕ ' + project);
-  const title = el('div', {class:'vtitle'}, el('span', {class:'vdots'}, el('i'), el('i'), el('i')), hamBtn, el('span', {class:'vmenu'}, ...menuBtns), cmdBtn, el('span', {class:'vhint', text:opts.editable === false ? '' : 'Ctrl+Space saran · Ctrl+S jalankan'}));
+  // ---- maksimalkan / lipat jendela editor ----
+  let wstate = 'normal';
+  const dotY = el('i', {title:'Lipat editor', onclick:() => setW(wstate === 'min' ? 'normal' : 'min')});
+  const dotG = el('i', {title:'Maksimalkan editor', onclick:() => setW(wstate === 'max' ? 'normal' : 'max')});
+  const bFold = el('button', {class:'vwb', type:'button', title:'Lipat editor', 'aria-label':'Lipat editor', onclick:() => setW(wstate === 'min' ? 'normal' : 'min')}, SVG(IC.wmin));
+  const bMaxE = el('button', {class:'vwb', type:'button', title:'Maksimalkan editor', 'aria-label':'Maksimalkan editor', onclick:() => setW(wstate === 'max' ? 'normal' : 'max')}, SVG(IC.wmax));
+  const foldHint = el('button', {class:'vfoldhint', type:'button', onclick:() => setW('normal')}, 'Editor dilipat · klik untuk membuka');
+  const title = el('div', {class:'vtitle', ondblclick:e => { if (!e.target.closest('button, .vdots')) setW(wstate === 'max' ? 'normal' : 'max'); }}, el('span', {class:'vdots'}, el('i', {class:'vdr'}), dotY, dotG), hamBtn, el('span', {class:'vmenu'}, ...menuBtns), foldHint, cmdBtn, el('span', {class:'vhint', text:opts.editable === false ? '' : 'Ctrl+Space saran · Ctrl+S jalankan'}), el('span', {class:'vwin'}, bFold, bMaxE));
   // pegangan di tepi bawah untuk mengubah tinggi jendela editor (diingat di browser)
   const ED_KEY = 'frm-editor-v1';
   const edPref = () => { try { return JSON.parse(localStorage.getItem(ED_KEY) || '{}') || {}; } catch (e) { return {}; } };
@@ -724,16 +744,29 @@ function editor(files, order, opts){
   grip.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); saveH(setMainH(main.offsetHeight + (e.key === 'ArrowDown' ? 30 : -30))); } });
   const root = el('div', {class:'vsc' + (opts.editable === false ? ' ro' : '')}, title, main, status, grip, drop);
   const narrow = () => root.classList.contains('narrow');
+  const setW = s => {
+    const was = wstate; wstate = s;
+    root.classList.toggle('vmaxed', s === 'max'); root.classList.toggle('vfolded', s === 'min');
+    document.documentElement.classList.toggle('vsc-max-open', !!document.querySelector('.vsc.vmaxed'));
+    const ml = s === 'max' ? 'Kembalikan ukuran editor' : 'Maksimalkan editor', fl = s === 'min' ? 'Buka editor' : 'Lipat editor';
+    bMaxE.replaceChildren(SVG(s === 'max' ? IC.wres : IC.wmax)); bMaxE.title = ml; bMaxE.setAttribute('aria-label', ml); dotG.title = ml;
+    bFold.title = fl; bFold.setAttribute('aria-label', fl); dotY.title = fl;
+    if (s === 'max' && was !== 'max' && docName() && !narrow() && !root.dataset.docAuto) { root.dataset.docAuto = '1'; docSide = true; }
+    refresh();
+    if (s === 'normal' && was === 'max') root.scrollIntoView({block:'nearest'});
+    if (s !== 'min') { const p = cur(); if (p) setTimeout(() => p.focus()); }
+  };
+  root.__restore = () => setW('normal');
   const showSide = k => { side = k; sideBox.hidden = false; refresh(); if (k === 'search') setTimeout(() => searchIn.focus()); };
   const toggleSide = () => { sideBox.hidden = !sideBox.hidden; refresh(); };
   const hideSide = () => { sideBox.hidden = true; acts.querySelectorAll('.vab').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); };
 
-  const openFile = n => { if (!tabs.includes(n)) tabs.push(n); active = n; refresh(); const p = panes[n]; if (p) setTimeout(() => p.focus()); };
+  const openFile = n => { if (!tabs.includes(n)) tabs.push(n); active = n; if (xPanes[n] && xPanes[n].doc) docSide = false; refresh(); const p = panes[n]; if (p) setTimeout(() => p.focus()); };
   const closeTab = n => { const i = tabs.indexOf(n); tabs.splice(i, 1); if (active === n) active = tabs[Math.min(i, tabs.length - 1)] || null; refresh(); };
   const row = (n, depth, extra) => {
-    const lang = n.startsWith('images/') ? 'img' : langOf(n);
+    const ic = iconOf(n);
     return el('button', {class:'vfile' + (n === active ? ' on' : ''), type:'button', style:`padding-left:${10 + depth * 12}px`, onclick:() => { if (narrow()) sideBox.hidden = true; if (n.startsWith('images/')) imgPane(n); openFile(n); }},
-      el('span', {class:'vico ' + ICON[lang][1], text:ICON[lang][0]}), el('span', {class:'vfn', text:n.split('/').pop()}), extra || null);
+      el('span', {class:'vico ' + ic[1], text:ic[0]}), el('span', {class:'vfn', text:n.split('/').pop()}), extra || null);
   };
   let q = '';
   const searchIn = el('input', {class:'vsearch', type:'search', placeholder:'Cari', 'aria-label':'Cari di semua berkas', oninput:() => { q = searchIn.value; drawSide(); }});
@@ -741,7 +774,7 @@ function editor(files, order, opts){
     const hd = t => el('div', {class:'vsh', text:t});
     if (side === 'files') {
       const im = imgs();
-      sideBox.replaceChildren(...[hd('EXPLORER'), el('div', {class:'vproj', text:'⌄ ' + project.toUpperCase()}), ...order.map(n => row(n, 1, panes[n].dirty() ? el('span', {class:'vm', text:'M'}) : null)),
+      sideBox.replaceChildren(...[hd('EXPLORER'), el('div', {class:'vproj', text:'⌄ ' + project.toUpperCase()}), ...Object.keys(xPanes).filter(k => xPanes[k].explorer).map(k => row(k, 1)), ...order.map(n => row(n, 1, panes[n].dirty() ? el('span', {class:'vm', text:'M'}) : null)),
         im.length ? el('div', {class:'vfold', style:'padding-left:22px', text:'⌄ images'}) : null, ...im.map(k => row(k, 2))].filter(Boolean));
     } else if (side === 'search') {
       const res = [];
@@ -759,27 +792,32 @@ function editor(files, order, opts){
     badge.hidden = !nd; badge.textContent = nd;
     acts.querySelectorAll('.vab').forEach(b => { b.classList.toggle('on', b.dataset.k === side && !sideBox.hidden); b.setAttribute('aria-pressed', String(b.dataset.k === side && !sideBox.hidden)); });
     if (!sideBox.hidden && !(side === 'search' && sideBox.contains(document.activeElement))) drawSide();
+    const dn = docName(), showDoc = !!(docSide && dn && active && active !== dn && !split && !narrow());
+    if (docSide && dn && !tabs.includes(dn)) tabs.unshift(dn);
+    docBtn.hidden = !dn; docBtn.setAttribute('aria-pressed', String(showDoc)); docBtn.classList.toggle('on', showDoc);
     tabBar.replaceChildren(...tabs.map(n => {
-      const lang = n.startsWith('images/') ? 'img' : langOf(n), dirty = panes[n] && panes[n].dirty();
-      return el('div', {class:'vtb' + (n === active ? ' on' : '') + (dirty ? ' dirty' : ''), role:'tab', 'aria-selected':String(n === active), tabindex:'0', title:n, onclick:() => openFile(n), onkeydown:e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFile(n); } }},
-        el('span', {class:'vico ' + ICON[lang][1], text:ICON[lang][0]}), el('span', {text:n.split('/').pop()}),
+      const ic = iconOf(n), dirty = panes[n] && panes[n].dirty();
+      return el('div', {class:'vtb' + (n === active ? ' on' : '') + (dirty ? ' dirty' : '') + (showDoc && n === dn ? ' side' : ''), role:'tab', 'aria-selected':String(n === active), tabindex:'0', title:n, onclick:() => openFile(n), onkeydown:e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFile(n); } }},
+        el('span', {class:'vico ' + ic[1], text:ic[0]}), el('span', {text:n.split('/').pop()}),
         el('button', {class:'vx', type:'button', 'aria-label':'Tutup ' + n, title:'Tutup', onclick:e => { e.stopPropagation(); closeTab(n); }}, el('span', {class:'vxd', text:'●'}), el('span', {class:'vxx', text:'×'})));
     }));
     const onTab = tabBar.querySelector('.vtb.on');
     if (onTab && tabBar.clientWidth) { const tr = tabBar.getBoundingClientRect(), r = onTab.getBoundingClientRect(); if (r.left < tr.left) tabBar.scrollLeft -= tr.left - r.left; else if (r.right > tr.right) tabBar.scrollLeft += r.right - tr.right; }
-    [...Object.values(imgPanes)].forEach(p => { if (!stack.contains(p.el)) stack.append(p.el); });
+    [...Object.values(imgPanes), ...Object.values(xPanes)].forEach(p => { if (!stack.contains(p.el)) stack.append(p.el); });
+    stack.classList.toggle('docside', showDoc);
     stack.classList.toggle('split', split && tabs.length > 1);
     splitBtn.setAttribute('aria-pressed', String(split)); splitBtn.classList.toggle('on', split);
-    stack.querySelectorAll('.vpane').forEach(p => { const n = p.dataset.file; p.hidden = split && tabs.length > 1 ? !tabs.includes(n) : n !== active; p.classList.toggle('on', n === active); });
+    stack.querySelectorAll('.vpane').forEach(p => { const n = p.dataset.file; p.hidden = split && tabs.length > 1 ? !tabs.includes(n) : !(n === active || (showDoc && n === dn)); p.classList.toggle('on', n === active); });
+    if (active && xPanes[active]) setStatus(xPanes[active].kind, 1, 1);
     empty.hidden = !!active; stack.hidden = !active;
-    crumb.replaceChildren(...(active ? [el('span', {text:project}), el('span', {class:'vsep', text:'›'}), el('span', {class:'vico ' + ICON[active.startsWith('images/') ? 'img' : langOf(active)][1], text:ICON[active.startsWith('images/') ? 'img' : langOf(active)][0]}), el('span', {text:active})] : []));
+    crumb.replaceChildren(...(active ? [el('span', {text:project}), el('span', {class:'vsep', text:'›'}), el('span', {class:'vico ' + iconOf(active)[1], text:iconOf(active)[0]}), el('span', {text:active})] : []));
   };
   // sidebar di layar sempit menutup saat area editor disentuh
   edArea.addEventListener('pointerdown', () => { if (narrow() && !sideBox.hidden) hideSide(); });
   // klik breadcrumb / area kosong baris tab -> kembali mengetik di berkas aktif
   crumb.addEventListener('mousedown', e => { const p = cur(); if (p) { e.preventDefault(); p.focus(); } });
   tabBar.addEventListener('mousedown', e => { if (e.target === tabBar) { const p = cur(); if (p) { e.preventDefault(); p.focus(); } } });
-  stack.addEventListener('focusin', e => { const p = e.target.closest('.vpane'); if (p && p.dataset.file !== active) { active = p.dataset.file; refresh(); } });
+  stack.addEventListener('focusin', e => { const p = e.target.closest('.vpane'); if (!p || p.dataset.file === active) return; if (stack.classList.contains('docside') && xPanes[p.dataset.file] && xPanes[p.dataset.file].doc) return; active = p.dataset.file; refresh(); });
   root.addEventListener('keydown', e => {
     const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (mod && k === 's') { e.preventDefault(); save(); }
@@ -787,13 +825,25 @@ function editor(files, order, opts){
     else if (mod && k === 'b') { e.preventDefault(); toggleSide(); }
     else if (e.key === 'Escape' && !drop.hidden) { e.preventDefault(); closeDrop(); const p = cur(); if (p) p.focus(); }
     else if (e.key === 'Escape' && narrow() && !sideBox.hidden && !e.target.closest('.vcode')) { hideSide(); const p = cur(); if (p) p.focus(); }
+    else if (e.key === 'Escape' && wstate === 'max' && !e.defaultPrevented) { e.preventDefault(); setW('normal'); }
+    else if (mod && e.key === 'Enter' && opts.onCheck) { e.preventDefault(); opts.onCheck(); }
+    else if (e.key === 'F11') { e.preventDefault(); setW(wstate === 'max' ? 'normal' : 'max'); }
   });
+  const addPane = (name, content, o = {}) => {
+    const kind = o.kind || 'md', ic = ICON[kind];
+    const box = el('div', {class:'vpane vxp ' + (o.doc ? 'vdocp' : 'vtgtp'), 'data-file':name}, el('div', {class:'vph'}, el('span', {class:'vico ' + ic[1], text:ic[0]}), el('span', {text:name})), el('div', {class:'vxbody'}, content));
+    xPanes[name] = {name, el:box, kind, doc:!!o.doc, explorer:!!o.explorer};
+    if (o.first) tabs.unshift(name); else if (o.tab) tabs.push(name);
+    stack.append(box); refresh();
+    return box;
+  };
   new ResizeObserver(([en]) => { const w = en.contentRect.width; root.classList.toggle('narrow', w < 640); if (!root.dataset.sized && w) { root.dataset.sized = '1'; if (w < 640) { sideBox.hidden = true; refresh(); } } }).observe(root);
   refresh();
   applyH();
   setStatus(langOf(active || order[0]), 1, 1);
   return {el:root, get:() => cb.all(), set:f => { order.forEach(n => { files[n] = f[n] ?? ''; panes[n].set(files[n]); panes[n].base(files[n]); }); refresh(); },
     load:f => { order.forEach(n => { if (typeof f[n] === 'string') { files[n] = f[n]; panes[n].set(f[n]); } }); refresh(); }, open:openFile,
+    addPane, setDocSide:v => { docSide = !!v; refresh(); }, setWindow:setW,
     parts:{root, main, edArea, tabAct, narrow, applyH, focus:() => { const p = cur(); if (p) p.focus(); }}};
 }
 
@@ -986,11 +1036,18 @@ E.webPlay = (start, opts = {}) => {
   splitter.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pw = Math.min(Math.max(pw + (e.key === 'ArrowLeft' ? .03 : -.03), .2), .75); place(); savePref(); } });
   P.root.addEventListener('keydown', e => {
     const mod = e.ctrlKey || e.metaKey;
+    if (e.key === 'Escape' && mode === 'max' && !e.defaultPrevented) { e.preventDefault(); setMode(base); return; }
     if (mod && e.key.toLowerCase() === 'l') { e.preventDefault(); toggleOpen(); }
     else if (mod && (e.key === '`' || e.code === 'Backquote')) { e.preventDefault(); setCon(!conOpen); }
-    else if (e.key === 'Escape' && mode === 'max' && !e.defaultPrevented) { setMode(base); }
-  });
+  }, true);
   new ResizeObserver(() => requestAnimationFrame(place)).observe(P.main);
+  // TUGAS.md dan Target sebagai tab di dalam editor
+  if (opts.doc) ed.addPane('TUGAS.md', opts.doc, {kind:'md', doc:true, first:true, explorer:true});
+  if (tgt) {
+    const tp = view('Target', 'tgt', {...opts, console:false, quiet:true});
+    ed.addPane('Target', tp.el, {kind:'tgt', tab:true});
+    const run0 = tgt.run; tgt.run = f => { tp.run(f); return run0(f); };
+  }
   place();
 
   // frame terpisah berukuran tetap khusus pemeriksaan, agar hasil tidak bergantung pada ukuran/keadaan preview
@@ -1625,6 +1682,8 @@ E.termPlay = (fx, start, opts = {}) => {
     const T = simRun(fx, opts.target);
     tgtBox = el('div', {class:'pview tgt'}, el('div', {class:'plabel', text:'Target'}), termBox(T, false), el('div', {class:'tpanels'}, ...simPanels(T, fx)));
   }
+  if (opts.doc) ed.addPane('TUGAS.md', opts.doc, {kind:'md', doc:true, first:true, explorer:true});
+  if (tgtBox) ed.addPane('Target', tgtBox.cloneNode(true), {kind:'tgt', tab:true});
   const reset = () => { ed.set({'perintah.sh':start}); run(); opts.onReset && opts.onReset(); };
   const bar = el('div', {class:'pbar'}, el('button', {class:'btn sm primary', text:'Jalankan', onclick:run}), opts.editable === false ? null : el('button', {class:'btn sm', text:opts.resetLabel || 'Kembalikan kode awal', onclick:reset}), ...(opts.extra || []), el('span', {class:'pnote', text:'Setiap baris dijalankan berurutan di terminal simulasi; baris berawalan # diabaikan.'}));
   const views = el('div', {class:'pviews' + (tgtBox ? ' two' : '')}, mineBox, tgtBox);
