@@ -1214,7 +1214,7 @@ function cmpTerm(base, ref, user){
   if (JSON.stringify(base.out) !== JSON.stringify(ref.out)) { const miss = isSubseq(ref.out, user.out); if (miss != null) fails.push(`Terminal belum menampilkan keluaran: "${miss.split('\n')[0].slice(0, 80)}".`); }
   return fails.length ? {ok:false, why:fails.slice(0, 2).join(' ')} : {ok:true};
 }
-const lkExtra = L => L.some(s => (s.ubah || [s]).some(u => /\b(min-|max-)?(width|height)\s*:/.test(u.jadi))) ? ['width', 'height', 'min-width', 'max-width'] : [];
+const lkExtra = L => L.some(s => (s.ubah || [s]).some(u => /\b(min-|max-)?(width|height)\s*:|\.style\.(min|max)?(width|height|Width|Height)\b/.test(u.jadi))) ? ['width', 'height', 'min-width', 'max-width'] : [];
 // Periksa langkah k (0-based): hasil kode = Target langkah itu, pada bagian yang berubah sejak kode awal.
 async function cekLangkah(tc, refs, L, k, userFiles, cache){
   const norm = (r, why) => r && typeof r === 'object' && 'ok' in r ? r : r ? {ok:true} : {ok:false, why:why || 'Hasilnya belum sesuai dengan langkah ini. Bandingkan dengan panel Target.'};
