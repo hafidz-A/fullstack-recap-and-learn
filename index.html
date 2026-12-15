@@ -274,6 +274,34 @@ html.vsc-max-open,html.vsc-max-open body{overflow:hidden}
 #pbody .vsc .mdv p{margin:6px 0}
 #pbody .vsc .mdv label{display:flex;font:400 14.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
 #pbody .vsc .mdv code{background:#2d2d2d;border:0;border-radius:4px;padding:1px 5px;color:#ce9178;font-size:12.5px}
+/* mode Mudah: langkah kecil */
+.intinya{background:color-mix(in srgb,var(--c) 14%,var(--card));border:2px solid var(--c);border-radius:12px;padding:10px 14px;margin:6px 0 14px}
+.intinya b{font:700 15px Fredoka,sans-serif;display:block;margin-bottom:2px}
+.intinya p{margin:0!important}
+.modesw{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin:2px 0 10px;box-shadow:2px 2px 0 var(--shadow)}
+.modesw button{border:0;background:var(--card);color:var(--ink);font:600 14px Fredoka,sans-serif;padding:7px 16px;cursor:pointer;min-height:38px}
+.modesw button+button{border-left:2px solid var(--ink)}
+.modesw button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.lkprog{font:600 14px Fredoka,sans-serif;margin:6px 0 4px!important}
+.langkah{list-style:none;padding:0;margin:4px 0 12px;display:grid;gap:8px}
+.lk{display:flex;gap:10px;align-items:flex-start}
+.lkn{flex:none;width:30px;height:30px;min-height:0;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 14px Fredoka,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;margin-top:2px}
+.lk.done .lkn{background:var(--ok);border-color:var(--ok);color:#fff}
+.lk.on .lkn{background:var(--ink);color:var(--paper)}
+.lk.lock{opacity:.5}.lk.lock .lkn{border-style:dashed;cursor:not-allowed}
+.lkb{flex:1;min-width:0}
+.lk.on .lkb{background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.lkt{font-size:15px;line-height:1.55;padding-top:4px}
+.lk.on .lkt{font-weight:600;padding-top:0}
+.lk.done .lkt{color:var(--muted)}
+.lkkode{margin:8px 0 4px}
+.lkkode summary{cursor:pointer;font:600 14px Fredoka,sans-serif}
+.lkkode .vsc{margin-top:6px}
+.lkwhy{margin:6px 0 0!important}
+.lkdone{border:2px solid var(--ok);border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--ok) 12%,var(--card));margin-bottom:10px}
+.lkdone b{font:700 16px Fredoka,sans-serif}
+.mdtasks li.now>label>span{color:#fff;font-weight:600}
+.mdtasks li.now{border-left:3px solid #0078d4;padding-left:8px;margin-left:-11px}
 /* proyek gabungan */
 .chipbtn{border:0;font:inherit;cursor:pointer;min-height:0}
 .pjlist{display:grid;gap:12px}
@@ -458,6 +486,10 @@ textarea.plain{font-size:13px}
 <script src="content/cli.js"></script>
 <script src="content/git.js"></script>
 <script src="content/proyek.js"></script>
+<script src="content/mudah1.js"></script>
+<script src="content/mudah2.js"></script>
+<script src="content/mudah3.js"></script>
+<script src="content/mudah4.js"></script>
 <script>
 {
 const CONTENT = window.CONTENT || {};
@@ -1057,6 +1089,178 @@ addEventListener('keydown', e => {
   closePanel();
 });
 
+// ---------- Mode Mudah: langkah kecil ----------
+const MUDAH = window.MUDAH || {};
+const LK_KEY = 'frm-langkah-v1', MODE_KEY = 'frm-mode-v1';
+const lkGet = () => { try { return JSON.parse(localStorage.getItem(LK_KEY) || '{}') || {}; } catch (e) { return {}; } };
+const lkSet = (name, v) => { const a = lkGet(); a[name] = v; try { localStorage.setItem(LK_KEY, JSON.stringify(a)); } catch (e) {} };
+const modeGet = () => { try { return localStorage.getItem(MODE_KEY) || 'mudah'; } catch (e) { return 'mudah'; } };
+const modeSet = m => { try { localStorage.setItem(MODE_KEY, m); } catch (e) {} };
+
+// Ganti potongan `dari` dengan `jadi` (cocokkan per baris, abaikan spasi di awal/akhir; indentasi `jadi` relatif terhadap baris pertama `dari`).
+function tambal(text, dari, jadi){
+  const J = jadi.replace(/\n$/, '').split('\n');
+  if (!dari) return (text.replace(/\n*$/, '\n') + J.join('\n') + '\n');
+  const L = text.split('\n'), D = dari.replace(/\n$/, '').split('\n');
+  for (let i = 0; i + D.length <= L.length; i++) {
+    if (!D.every((d, k) => L[i + k].trim() === d.trim())) continue;
+    const base = L[i].match(/^\s*/)[0], dbase = D[0].match(/^\s*/)[0];
+    const out = J.map(j => j.trim() ? base + (j.startsWith(dbase) ? j.slice(dbase.length) : j.replace(/^\s*/, '')) : '');
+    L.splice(i, D.length, ...out);
+    return L.join('\n');
+  }
+  return null;
+}
+const lkFile = (tc, s) => isTerm(tc) ? 'perintah.sh' : ({js:'index.js', css:'style.css', html:'index.html', head:'index.html'})[s.p || 'js'] || s.p;
+function refStates(tc, langkah){
+  const out = [isTerm(tc) ? tc.awal : JSON.parse(JSON.stringify(tc.awal))];
+  langkah.forEach((s, i) => {
+    let cur = out[out.length - 1];
+    cur = isTerm(tc) ? cur : JSON.parse(JSON.stringify(cur));
+    for (const u of (s.ubah || [s])) {
+      if (isTerm(tc)) { const r = tambal(cur, u.dari, u.jadi); if (r == null) throw new Error('langkah ' + (i + 1) + ': potongan tidak ditemukan: ' + u.dari); cur = r; continue; }
+      const part = u.p || 'js', std = ['html', 'css', 'js', 'head'].includes(part);
+      const r = tambal(std ? cur[part] || '' : cur.files[part], u.dari, u.jadi);
+      if (r == null) throw new Error('langkah ' + (i + 1) + ': potongan tidak ditemukan di ' + part + ': ' + u.dari);
+      if (std) cur[part] = r; else cur.files[part] = r;
+    }
+    out.push(cur);
+  });
+  return out;
+}
+
+// Prelude deterministik untuk frame pembanding: acak, tanggal, dan UUID dibuat tetap.
+const DET = `<script>(function(){var s=42;Math.random=function(){s=s*16807%2147483647;return (s-1)/2147483646};var R=Date,F=new R(2026,7,17,10,30,0).getTime();class D extends R{constructor(...a){a.length?super(...a):super(F)}static now(){return F}}window.Date=D;try{crypto.getRandomValues=function(a){for(var i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256);return a};crypto.randomUUID=function(){var h='0123456789abcdef',o='';for(var i=0;i<36;i++){o+=(i===8||i===13||i===18||i===23)?'-':i===14?'4':i===19?h[8+Math.floor(Math.random()*4)]:h[Math.floor(Math.random()*16)]}return o}}catch(e){}})()<\/script>`;
+const SIG_PROPS = ['display', 'position', 'color', 'background-color', 'background-image', 'font-size', 'font-weight', 'font-style', 'font-family', 'text-align', 'text-decoration-line', 'text-transform', 'text-shadow', 'line-height', 'letter-spacing', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'border-top-width', 'border-top-style', 'border-top-color', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-left-style', 'border-left-color', 'border-radius', 'flex-direction', 'justify-content', 'align-items', 'align-self', 'flex-wrap', 'row-gap', 'column-gap', 'flex-grow', 'order', 'top', 'left', 'right', 'bottom', 'z-index', 'opacity', 'visibility', 'box-shadow', 'list-style-type', 'cursor', 'object-fit', 'background-size', 'background-position', 'resize', 'box-sizing', 'white-space', 'overflow-x', 'overflow-y', 'transform', 'outline-style', 'outline-color', 'transition-duration', 'list-style-position', 'vertical-align', 'text-indent', 'filter', 'aspect-ratio', 'grid-template-columns', 'flex-shrink', 'flex-basis', 'text-decoration-style', 'text-decoration-color', 'border-right-style', 'border-bottom-style', 'border-right-color', 'border-bottom-color', 'float'];
+const SIG_SKIP = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'TITLE', 'NOSCRIPT', 'BR', 'HEAD', 'HTML']);
+const clearUserLS = () => { try { Object.keys(localStorage).filter(k => !/^(frm-|latihan-)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+function sigCollect(T, extra){
+  const d = T.d, body = d.body, map = {};
+  const props = extra && extra.length ? SIG_PROPS.concat(extra) : SIG_PROPS;
+  const path = e => { const parts = []; for (let x = e; x && x !== body; x = x.parentElement) { const sib = [...x.parentElement.children].filter(c => c.tagName === x.tagName); parts.unshift(x.tagName.toLowerCase() + (sib.length > 1 ? '[' + (sib.indexOf(x) + 1) + ']' : '')); } return parts.join(' > '); };
+  [body, ...body.querySelectorAll('*')].filter(e => !SIG_SKIP.has(e.tagName) && !(e.closest('svg') && e.tagName.toLowerCase() !== 'svg')).forEach(e => {
+    const cs = T.w.getComputedStyle(e), st = {}, at = {};
+    props.forEach(k => st[k] = cs.getPropertyValue(k));
+    [...e.attributes].forEach(a => { if (a.name !== 'style' && !a.name.startsWith('data-fa')) at[a.name] = a.value; });
+    if ('value' in e && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)) at['(isi)'] = e.value;
+    if (e.tagName === 'INPUT' && /checkbox|radio/.test(e.type)) at['(dicentang)'] = String(e.checked);
+    const cls = [...e.classList].filter(c => !/^(svg-inline|fa-)/.test(c) || e.tagName === 'I').slice(0, 2);
+    map[e === body ? 'body' : path(e)] = {desc:'<' + e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (cls.length ? '.' + cls.join('.') : '') + '>', st, at};
+  });
+  const head = [...d.head.children].filter(e => /^(META|TITLE|LINK)$/.test(e.tagName)).map(e => e.tagName === 'TITLE' ? '<title>' + e.textContent.trim() + '</title>' : '<' + e.tagName.toLowerCase() + [...e.attributes].map(a => ' ' + a.name + '="' + a.value + '"').sort().join('') + '>');
+  return {map, text:(body.innerText || '').replace(/\s+/g, ' ').trim(), logs:T.logs(), errors:T.errors(), title:d.title, lang:d.documentElement.getAttribute('lang'), head};
+}
+async function sigWeb(files, aksi, extra){
+  clearUserLS();
+  const H = await ENGINE.hidden(files, {prelude:DET, console:true});
+  try {
+    const T = ENGINE.T(H);
+    if (aksi) { try { await aksi(T); } catch (e) {} await T.wait(200); }
+    return sigCollect(T, extra);
+  } finally { H.dispose(); clearUserLS(); }
+}
+const flatFs = (n, p, out) => { if (n.t === 'f') out[p] = n.v; else { if (p) out[p + '/'] = 'folder'; Object.keys(n.c).sort().forEach(k => flatFs(n.c[k], p + '/' + k, out)); } return out; };
+function sigTerm(fx, script){
+  const S = ENGINE.simRun(fx, script);
+  return {fs:flatFs(S.root, '', {}), cwd:S.tilde(S.cwd), procs:JSON.stringify(S.procs.map(p => p.cmd).sort()), git:JSON.stringify(S.repos), remote:JSON.stringify(S.remote), gh:JSON.stringify([S.issues, S.prs]), out:S.log.map(l => (l.out || '').trim()).filter(Boolean), tilde:S.tilde};
+}
+const isSubseq = (need, have) => { let j = 0; for (const x of need) { while (j < have.length && have[j] !== x) j++; if (j >= have.length) return x; j++; } return null; };
+const cut = (s, i) => (i > 12 ? '…' : '') + s.slice(Math.max(0, i - 12), i + 48) + (s.length > i + 48 ? '…' : '');
+function cmpWeb(base, ref, user){
+  if (user.errors.length && !(ref.errors.length && user.errors[0] === ref.errors[0])) return {ok:false, why:`Kode Anda memunculkan galat: "${user.errors[0]}". Perbaiki galat itu dulu (lihat panel CONSOLE).`};
+  const fails = [];
+  if (base.lang !== ref.lang && user.lang !== ref.lang) fails.push(`<html>: atribut lang seharusnya "${ref.lang}", sekarang ${user.lang == null ? 'tidak ada' : '"' + user.lang + '"'}.`);
+  for (const x of ref.head) if (!base.head.includes(x) && !user.head.includes(x) && fails.length < 2) fails.push(`Di dalam <head> belum ada ${x}.`);
+  if (base.title !== ref.title && user.title !== ref.title && !fails.some(f => f.includes('<title>'))) fails.push(`Judul tab seharusnya "${ref.title}", sekarang "${user.title}".`);
+  if (base.text !== ref.text && user.text !== ref.text) {
+    let i = 0; while (i < ref.text.length && ref.text[i] === user.text[i]) i++;
+    fails.push(`Teks di halaman belum sama dengan Target. Seharusnya: "${cut(ref.text, i)}", sekarang: "${cut(user.text, i) || '(kosong)'}".`);
+  }
+  if (JSON.stringify(base.logs) !== JSON.stringify(ref.logs)) { const miss = isSubseq(ref.logs, user.logs); if (miss != null) fails.push(`CONSOLE belum menampilkan: "${miss.slice(0, 80)}".`); }
+  for (const [p, r] of Object.entries(ref.map)) {
+    if (fails.length > 2) break;
+    const b = base.map[p], u = user.map[p];
+    if (!b) {
+      if (!u) { fails.push(`Elemen ${r.desc} belum ada.`); continue; }
+      const ak = Object.keys(r.at).find(k => u.at[k] !== r.at[k]);
+      if (ak) { fails.push(`${r.desc}: atribut ${ak} seharusnya "${r.at[ak]}", sekarang ${u.at[ak] == null ? 'tidak ada' : '"' + u.at[ak] + '"'}.`); continue; }
+      const sk = Object.keys(r.st).find(k => u.st[k] !== r.st[k]);
+      if (sk) fails.push(`${r.desc}: ${sk} seharusnya ${r.st[sk]}, sekarang ${u.st[sk]}.`);
+      continue;
+    }
+    const keys = new Set([...Object.keys(b.at), ...Object.keys(r.at)]);
+    for (const k of keys) if (b.at[k] !== r.at[k] && (!u || u.at[k] !== r.at[k])) { fails.push(`${r.desc}: atribut ${k} seharusnya ${r.at[k] == null ? 'tidak ada' : '"' + r.at[k] + '"'}, sekarang ${!u ? '(elemen tidak ada)' : u.at[k] == null ? 'tidak ada' : '"' + u.at[k] + '"'}.`); break; }
+    for (const k of Object.keys(r.st)) if (b.st[k] !== r.st[k] && (!u || u.st[k] !== r.st[k])) { fails.push(`${r.desc}: ${k} seharusnya ${r.st[k]}, sekarang ${u ? u.st[k] : '(elemen tidak ada)'}.`); break; }
+  }
+  for (const p of Object.keys(base.map)) if (!ref.map[p] && user.map[p] && fails.length < 3 && Object.keys(ref.map).length < Object.keys(base.map).length) { fails.push(`Elemen ${base.map[p].desc} seharusnya sudah tidak ada.`); break; }
+  return fails.length ? {ok:false, why:fails.slice(0, 2).join(' ')} : {ok:true};
+}
+function cmpTerm(base, ref, user){
+  const fails = [];
+  const keys = new Set([...Object.keys(base.fs), ...Object.keys(ref.fs)]);
+  for (const k of keys) {
+    if (base.fs[k] === ref.fs[k] || user.fs[k] === ref.fs[k]) continue;
+    const nm = ref.tilde(k);
+    if (ref.fs[k] == null) fails.push(`${nm} seharusnya sudah tidak ada.`);
+    else if (user.fs[k] == null) fails.push(`${ref.fs[k] === 'folder' ? 'Folder' : 'Berkas'} ${nm.replace(/\/$/, '')} belum ada.`);
+    else fails.push(`Isi ${nm} belum sama dengan Target.`);
+    if (fails.length > 1) break;
+  }
+  if (base.cwd !== ref.cwd && user.cwd !== ref.cwd) fails.push(`Posisi terakhir seharusnya di ${ref.cwd}, sekarang di ${user.cwd}.`);
+  if (base.procs !== ref.procs && user.procs !== ref.procs) fails.push('Daftar proses yang berjalan belum sama dengan Target.');
+  if (base.git !== ref.git && user.git !== ref.git) fails.push('Keadaan repo Git (commit, branch, atau staging) belum sama dengan Target. Bandingkan dengan grafik di panel Target.');
+  if (base.remote !== ref.remote && user.remote !== ref.remote) fails.push('Keadaan repo di GitHub (remote) belum sama dengan Target.');
+  if (base.gh !== ref.gh && user.gh !== ref.gh) fails.push('Issue atau pull request di GitHub belum sama dengan Target.');
+  if (JSON.stringify(base.out) !== JSON.stringify(ref.out)) { const miss = isSubseq(ref.out, user.out); if (miss != null) fails.push(`Terminal belum menampilkan keluaran: "${miss.split('\n')[0].slice(0, 80)}".`); }
+  return fails.length ? {ok:false, why:fails.slice(0, 2).join(' ')} : {ok:true};
+}
+const lkExtra = L => L.some(s => (s.ubah || [s]).some(u => /\b(min-|max-)?(width|height)\s*:/.test(u.jadi))) ? ['width', 'height', 'min-width', 'max-width'] : [];
+// Periksa langkah k (0-based): hasil kode = Target langkah itu, pada bagian yang berubah sejak kode awal.
+async function cekLangkah(tc, refs, L, k, userFiles, cache){
+  const norm = (r, why) => r && typeof r === 'object' && 'ok' in r ? r : r ? {ok:true} : {ok:false, why:why || 'Hasilnya belum sesuai dengan langkah ini. Bandingkan dengan panel Target.'};
+  if (L[k].cek) {
+    if (isTerm(tc)) { const S = ENGINE.simRun(tc.fx, userFiles['perintah.sh']); let r; try { r = L[k].cek(S, S.log.map(l => l.out || '').join('')); } catch (e) { r = false; } return norm(r, L[k].why); }
+    clearUserLS();
+    const H = await ENGINE.hidden(userFiles, {prelude:DET, console:true});
+    try {
+      const T = ENGINE.T(H); let r;
+      try { if (L[k].aksi) { await L[k].aksi(T); await T.wait(200); } r = await L[k].cek(T); } catch (e) { r = false; }
+      r = norm(r, L[k].why);
+      if (!r.ok && T.errors().length) return {ok:false, why:`Kode Anda memunculkan galat: "${T.errors()[0]}". Perbaiki galat itu dulu (lihat panel CONSOLE).`};
+      return r;
+    } finally { H.dispose(); clearUserLS(); }
+  }
+  if (isTerm(tc)) {
+    const base = cache['b'] || (cache['b'] = sigTerm(tc.fx, refs[0]));
+    const ref = cache['r' + k] || (cache['r' + k] = sigTerm(tc.fx, refs[k + 1]));
+    return cmpTerm(base, ref, sigTerm(tc.fx, userFiles['perintah.sh']));
+  }
+  const ex = lkExtra(L), aksi = L[k].aksi;
+  const base = cache['b' + k] || (cache['b' + k] = await sigWeb(webOf(refs[0], tc.base), aksi, ex));
+  const ref = cache['r' + k] || (cache['r' + k] = await sigWeb(webOf(refs[k + 1], tc.base), aksi, ex));
+  return cmpWeb(base, ref, await sigWeb(userFiles, aksi, ex));
+}
+// Uji otomatis isi mode Mudah: setiap langkah terlihat bedanya, kode langkah sebelumnya gagal, kode langkah itu lolos, dan hasil akhir lolos kriteria Normal.
+window.__mudahTest = async name => {
+  const C = CONTENT[name], M = MUDAH[name]; if (!C || !M) return null;
+  const tc = C.tantangan, L = M.langkah || [], out = {name, steps:[], intinya:!!M.intinya};
+  let refs; try { refs = refStates(tc, L); } catch (e) { out.error = e.message; return out; }
+  const files = k => isTerm(tc) ? {'perintah.sh':refs[k]} : webOf(refs[k], tc.base);
+  for (let k = 0; k < L.length; k++) {
+    const cache = {};
+    const pass = await cekLangkah(tc, refs, L, k, files(k + 1), cache);
+    const prev = await cekLangkah(tc, refs, L, k, files(k), cache);
+    out.steps.push({k:k + 1, pass:pass.ok, passWhy:pass.why || '', prevFails:!prev.ok, prevWhy:prev.why || ''});
+  }
+  if (L.length) {
+    const fin = isTerm(tc) ? refs[L.length] : webOf(refs[L.length], tc.base);
+    const play = makePlay(tc, fin);
+    const box = h('div', {style:'position:fixed;left:-3000px;top:0;width:900px'}, play.el); document.body.append(box);
+    try { const r = await runChecks(play, tc); out.final = r.map(x => x.ok ? 1 : 0).join(''); out.finalOk = r.every(x => x.ok); } finally { box.remove(); }
+  }
+  return out;
+};
+
 // ---------- TUGAS.md di dalam editor ----------
 const TG_KEY = 'frm-tugas-v1';
 const tgGet = () => { try { return JSON.parse(localStorage.getItem(TG_KEY) || '{}') || {}; } catch (e) { return {}; } };
@@ -1078,13 +1282,14 @@ function buildTugas(){
   };
   const update = d => {
     key = d.key;
-    const saved = tgGet()[key] || {};
+    const saved = {...(tgGet()[key] || {})};
+    if (d.selesai != null) for (let i = 0; i < d.tugas.length; i++) saved[i] = i < d.selesai;
     results.hidden = true; results.replaceChildren();
     fill(root,
       h('h1', {text:d.title}),
       d.sub ? rich('p', d.sub, {class:'mdsub'}) : null,
       d.latar ? sec('Latar belakang', rich('p', d.latar)) : null,
-      sec('Yang perlu Anda lakukan', h('ul', {class:'mdtasks'}, d.tugas.map((t, i) => task(t, i, saved)))),
+      sec(d.judulTugas || 'Yang perlu Anda lakukan', h('ul', {class:'mdtasks'}, d.tugas.map((t, i) => { const li = task(t, i, saved); if (d.aktif === i) li.classList.add('now'); return li; }))),
       d.petunjuk && d.petunjuk.length ? sec('Petunjuk', ...d.petunjuk.map((x, i) => h('details', null, h('summary', {text:`Petunjuk ${i + 1} · ${['Arah', 'Lebih spesifik', 'Kerangka kode'][i] || 'Petunjuk'}`}), rich('p', x)))) : null,
       d.kriteria && d.kriteria.length ? sec('Kriteria pemeriksaan', h('ul', null, d.kriteria.map(k => rich('li', k))), h('p', {class:'mdnote', text:'Tekan Periksa di toolbar editor (Ctrl+Enter). Hasilnya muncul di bawah ini.'})) : null,
       results);
@@ -1113,7 +1318,10 @@ function renderPanel(n, quiz, keepScroll){
   if (!C) { fill(pbody, h('h2', {text:n.name}), statusRow, h('section', null, h('p', {text:n.def}), h('pre', null, h('code', {text:n.code}))), nav); pbody.scrollTop = 0; return; }
 
   // Penjelasan
-  const teori = h('section', {class:'teori'}, h('h3', {text:'Penjelasan'}), ...C.teori.map(p => rich('p', p)),
+  const MD = MUDAH[n.name];
+  const teori = h('section', {class:'teori'}, h('h3', {text:'Penjelasan'}),
+    MD && MD.intinya ? h('div', {class:'intinya'}, h('b', {text:'Intinya'}), rich('p', MD.intinya)) : null,
+    ...C.teori.map(p => rich('p', p)),
     C.poin ? h('div', {class:'poin'}, h('h4', {text:'Poin penting'}), h('ul', null, C.poin.map(p => rich('li', p)))) : null);
   // Contoh
   const cx = C.contoh;
@@ -1134,11 +1342,24 @@ function renderPanel(n, quiz, keepScroll){
   let touched = false, noteT;
   const noteSaved = msg => { saveNote.textContent = msg; clearTimeout(noteT); noteT = setTimeout(() => { saveNote.textContent = 'Perubahan kode Anda tersimpan otomatis.'; }, 2500); };
   const tugasDoc = buildTugas();
-  tugasDoc.update({key:'c:' + n.name, title:'Challenge: ' + tc.judul, sub:n.name, latar:tc.latar, tugas:tc.tugas, kriteria:tc.cek.map(c => c[0])});
+  // langkah kecil (mode Mudah)
+  const LS = MD && MD.langkah && MD.langkah.length ? MD.langkah : null;
+  let refs = null;
+  if (LS) { try { refs = refStates(tc, LS); } catch (e) { refs = null; } }
+  let mode = refs ? modeGet() : 'normal';
+  let lkDone = refs ? Math.min(lkGet()[n.name] || 0, LS.length) : 0, lkAktif = refs ? Math.min(lkDone, LS.length - 1) : 0;
+  const lkCache = {};
+  const stepBtn = h('button', {class:'btn sm primary'});
+  const stepRes = h('div', {class:'checks', 'aria-live':'polite'});
+  const docUpdate = () => {
+    if (mode === 'mudah' && refs) tugasDoc.update({key:'m:' + n.name, title:'Challenge: ' + tc.judul, sub:n.name + ' · mode Mudah (langkah kecil)', latar:tc.latar, judulTugas:'Langkah kecil', tugas:LS.map((x, i) => `Langkah ${i + 1}: ${x.t}`), selesai:lkDone, aktif:lkDone >= LS.length ? null : lkAktif});
+    else tugasDoc.update({key:'c:' + n.name, title:'Challenge: ' + tc.judul, sub:n.name, latar:tc.latar, tugas:tc.tugas, kriteria:tc.cek.map(c => c[0])});
+  };
+  docUpdate();
   const play = makePlay(tc, startFiles, solFiles, {
-    doc:tugasDoc.el, onCheck:() => checkBtn.click(),
+    doc:tugasDoc.el, onCheck:() => (mode === 'mudah' && refs && lkDone < LS.length ? stepBtn : checkBtn).click(),
     onEdit:f => { touched = true; saveCode(n.name, f, startMap); noteSaved('Tersimpan.'); },
-    onReset:() => { touched = true; saveCode(n.name, startMap, startMap); noteSaved('Kode dikembalikan ke awal.'); }
+    onReset:() => { touched = true; saveCode(n.name, startMap, startMap); noteSaved('Kode dikembalikan ke awal.'); if (refs) { lkDone = 0; lkAktif = 0; lkSet(n.name, 0); drawMode(); } }
   });
   saveNote.textContent = 'Perubahan kode Anda tersimpan otomatis.';
   const local = codeLocal(n.name);
@@ -1173,13 +1394,77 @@ function renderPanel(n, quiz, keepScroll){
     h('p', {class:'note', text:'Ini hanya salah satu cara. Bandingkan setelah Anda mencoba sendiri.'}), solBox,
     h('div', {class:'row'}, h('button', {class:'btn sm', text:'Muat solusi ke editor', onclick:() => { const f = isTerm(tc) ? {'perintah.sh':solFiles} : {...solFiles}; play.load(f, true); touched = true; saveCode(n.name, f, startMap); noteSaved('Solusi dimuat ke editor.'); }})));
   showSol.addEventListener('toggle', () => { if (showSol.open && !solBox.childElementCount) { const f = isTerm(tc) ? {'perintah.sh':solFiles} : solFiles; const ks = Object.keys(f).filter(k => isTerm(tc) || startFiles[k] !== f[k]); (ks.length ? ks : Object.keys(f)).forEach(k => solBox.append(codeView(k, f[k]))); } });
+  const normalBox = h('div', null,
+    h('h4', {text:'Yang perlu Anda lakukan'}), h('ol', null, tc.tugas.map(t => rich('li', t))),
+    h('p', {class:'note', text:isTerm(tc) ? 'Tulis perintah Anda di editor perintah.sh. Panel Target menunjukkan keadaan akhir yang harus dicapai.' : 'Lengkapi bagian bertanda TODO di editor. Panel Target menunjukkan tampilan yang harus dicapai; panel di sebelahnya berubah mengikuti kode Anda.'}));
+  const stepBox = h('div', {class:'lkwrap'});
+  const normalRow = h('div', {class:'row'}, checkBtn, reviewBtn);
+  const modeBtns = ['mudah', 'normal'].map(m => h('button', {type:'button', 'aria-pressed':String(mode === m), onclick:() => { if (mode === m) return; mode = m; modeSet(m); drawMode(); }}, m === 'mudah' ? 'Mudah · langkah kecil' : 'Normal'));
+  const modeSw = refs ? h('div', {class:'modesw', role:'group', 'aria-label':'Tingkat kesulitan'}, ...modeBtns) : null;
+  const setTargetFor = () => {
+    const easy = mode === 'mudah' && refs;
+    const k = easy ? Math.min(lkAktif + 1, LS.length) : null;
+    const label = easy ? `Target langkah ${k}` : 'Target';
+    if (isTerm(tc)) { play.setTarget && play.setTarget(easy ? refs[k] : tc.solusi, label); return; }
+    if (!play.target) return;
+    play.target.run(easy ? webOf(refs[k], tc.base) : solFiles);
+    const lb = play.target.el.querySelector('.plabel'); if (lb) lb.textContent = label;
+  };
+  const kodeLangkah = s => {
+    const d = h('details', {class:'lkkode'}, h('summary', {text:'Lihat kode langkah ini'}));
+    (s.ubah || [s]).forEach(u => {
+      const where = u.dari ? u.dari.replace(/\n$/, '').split('\n')[0].trim() : '';
+      d.append(h('p', {class:'note'}, 'Tulis di ', h('code', {text:lkFile(tc, u)}), where ? (u.jadi.includes(where) ? ', di bawah baris ' : ', menggantikan baris ') : ', di bagian paling bawah', where ? h('code', {text:where.length > 70 ? where.slice(0, 70) + '…' : where}) : null, ':'), codeView(lkFile(tc, u), u.jadi.replace(/\n$/, '')));
+    });
+    return d;
+  };
+  function drawSteps(){
+    const all = lkDone >= LS.length;
+    stepBtn.textContent = `Periksa langkah ${lkAktif + 1}`;
+    fill(stepBox,
+      h('p', {class:'lkprog', text:all ? `Semua ${LS.length} langkah selesai.` : `Langkah ${lkAktif + 1} dari ${LS.length}${lkDone ? ` · ${lkDone} selesai` : ''}`}),
+      h('ol', {class:'langkah'}, LS.map((s, i) => {
+        const cls = i < lkDone ? 'done' : '', on = i === lkAktif && !all;
+        return h('li', {class:'lk ' + cls + (on ? ' on' : '') + (i > lkDone ? ' lock' : '')},
+          h('button', {class:'lkn', type:'button', disabled:i > lkDone ? '' : null, title:i > lkDone ? 'Selesaikan langkah sebelumnya dulu' : 'Buka langkah ' + (i + 1), onclick:() => { lkAktif = i; drawSteps(); setTargetFor(); docUpdate(); }}, i < lkDone ? '✓' : String(i + 1)),
+          h('div', {class:'lkb'}, rich('div', s.t, {class:'lkt'}), on ? h('div', null, h('div', {class:'row'}, stepBtn), kodeLangkah(s), stepRes) : null));
+      })),
+      all ? h('div', {class:'lkdone'}, h('b', {text:'Semua langkah selesai! 🎉'}), h('p', {text:'Kode Anda sekarang sudah lengkap. Coba periksa dengan kriteria Normal, atau ulangi challenge ini di mode Normal tanpa bantuan langkah.'}),
+        h('div', {class:'row'}, h('button', {class:'btn sm primary', type:'button', text:'Periksa dengan kriteria Normal', onclick:() => { mode = 'normal'; modeSet('normal'); drawMode(); checkBtn.click(); }}))) : null);
+  }
+  stepBtn.onclick = async () => {
+    const k = lkAktif;
+    stepBtn.disabled = true; fill(stepRes, thinking(`Memeriksa langkah ${k + 1}...`));
+    try {
+      const r = await cekLangkah(tc, refs, LS, k, play.files(), lkCache);
+      if (current !== n) return;
+      tugasDoc.setResults([{d:`Langkah ${k + 1}: ${LS[k].t}`, ok:r.ok, why:r.why}], r.ok ? `Langkah ${k + 1} benar.` : `Langkah ${k + 1} belum sesuai.`, r.ok);
+      if (r.ok) {
+        if (k + 1 > lkDone) { lkDone = k + 1; lkSet(n.name, lkDone); }
+        lkAktif = Math.min(lkDone, LS.length - 1);
+        if (lkDone >= LS.length && st(n) < 1) setStatus(n, 1);
+        fill(stepRes, h('div', {class:'ckhead ok'}, lkDone >= LS.length ? 'Langkah terakhir benar!' : `Langkah ${k + 1} benar. Lanjut ke langkah ${lkAktif + 1}.`));
+        drawSteps(); setTargetFor(); docUpdate();
+      } else {
+        fill(stepRes, h('div', {class:'ckhead'}, `Langkah ${k + 1} belum sesuai.`), r.why ? rich('p', r.why, {class:'ckwhy lkwhy'}) : null,
+          h('p', {class:'note', text:'Bandingkan preview Anda dengan panel Target, atau buka "Lihat kode langkah ini".'}));
+      }
+    } finally { stepBtn.disabled = false; }
+  };
+  function drawMode(){
+    const easy = mode === 'mudah' && refs;
+    modeBtns.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0) === !!easy)));
+    normalBox.hidden = !!easy; normalRow.hidden = !!easy; stepBox.hidden = !easy;
+    if (easy) drawSteps();
+    setTargetFor(); docUpdate();
+  }
   const chal = h('section', {class:'chal'},
     h('h3', {text:'Challenge: ' + tc.judul}),
+    modeSw,
     h('div', {class:'latar'}, h('b', {text:'Latar belakang'}), rich('p', tc.latar)),
-    h('h4', {text:'Yang perlu Anda lakukan'}), h('ol', null, tc.tugas.map(t => rich('li', t))),
-    h('p', {class:'note', text:isTerm(tc) ? 'Tulis perintah Anda di editor perintah.sh. Panel Target menunjukkan keadaan akhir yang harus dicapai.' : 'Lengkapi bagian bertanda TODO di editor. Panel Target menunjukkan tampilan yang harus dicapai; panel di sebelahnya berubah mengikuti kode Anda.'}),
+    normalBox, stepBox,
     play.el, saveNote,
-    h('div', {class:'row'}, checkBtn, reviewBtn), result, review, showSol);
+    normalRow, result, review, showSol);
 
   let top;
   if (quiz) {
@@ -1193,6 +1478,7 @@ function renderPanel(n, quiz, keepScroll){
   fill(pbody, h('h2', {text:n.name}), statusRow, ...top, chal, chatSection(n), nav);
   if (!quiz) exPlay.start();
   play.start();
+  drawMode();
   pbody.scrollTop = 0;
 }
 function chatSection(n){

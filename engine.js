@@ -87,7 +87,7 @@ addEventListener('submit',function(e){if(e.defaultPrevented)return;e.preventDefa
 })()<\/script>`;
 
 const blobs = {};
-function buildDoc(files, key = 'x'){
+function buildDoc(files, key = 'x', extra = ''){
   (blobs[key] || []).forEach(u => setTimeout(() => URL.revokeObjectURL(u), 5000)); blobs[key] = [];
   let html = files['index.html'] || '';
   const urls = {}, fm = {};
@@ -109,7 +109,7 @@ function buildDoc(files, key = 'x'){
   html = html.replace(/(<script\b[^>]*\bsrc=["'])\.?\/?([\w.\/-]+\.js)(["'])/g, (m, a, f, b) => urls[f] ? a + urls[f] + b : m);
   html = html.replace(/(<script\b(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(<\/script>)/gi, (m, a, b, c) => a + guard(b) + c);
   html = swapAssets(html);
-  const pre = `<script>window.__fm=${JSON.stringify(fm)}<\/script>` + SHIM;
+  const pre = `<script>window.__fm=${JSON.stringify(fm)}<\/script>` + SHIM + extra;
   return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + pre) : pre + html;
 }
 E.buildDoc = buildDoc;
@@ -860,7 +860,7 @@ function view(label, cls, opts){
   const run = files => {
     logs.length = 0; cons.replaceChildren(el('div', {class:'cl-head', text:'Konsol'})); cons.hidden = !opts.console;
     loaded = new Promise(res => { frame.onload = () => { size(); try { addr.textContent = (frame.contentDocument.title || 'Tanpa judul') + '  ·  localhost:5500'; } catch (e) {} setTimeout(() => { size(); res(); }, 280); }; });
-    frame.srcdoc = buildDoc(files, id);
+    frame.srcdoc = buildDoc(files, id, opts.prelude || '');
     return loaded;
   };
   const elv = el('div', {class:'pview ' + (cls || '')}, el('div', {class:'plabel', text:label}), el('div', {class:'brow'}, el('div', {class:'bb'}, el('i'), el('i'), el('i'), addr), frame), cons);
@@ -1070,6 +1070,15 @@ E.webPlay = (start, opts = {}) => {
     browser:{setMode, get mode(){ return mode; }, get base(){ return base; }, setCon, get conOpen(){ return conOpen; }},
     start:() => { run(); if (tgt) tgt.run(opts.target); requestAnimationFrame(place); }});
   return play;
+};
+
+// Frame tersembunyi berukuran tetap: dipakai untuk membandingkan hasil kode (mode langkah kecil).
+E.hidden = async (files, opts = {}) => {
+  const box = el('div', {style:'position:fixed;left:-10000px;top:0;width:900px', 'aria-hidden':'true'});
+  const v = view('Periksa', 'chk', {...opts, quiet:true});
+  box.append(v.el); document.body.append(box);
+  await v.run(files); await v.ready();
+  return {frame:v.frame, logs:v.logs, files:() => files, run:() => v.run(files), ready:() => v.ready(), dispose:() => { delete sinks[v.frame.name]; box.remove(); }};
 };
 
 E.T = play => {
@@ -1575,6 +1584,7 @@ function Sim(fx){
   return S;
 }
 E.Sim = Sim;
+E.simRun = (fx, script) => simRun(fx, script);
 
 // ---------- tampilan simulasi ----------
 const treeView = (S, p, mark) => {
@@ -1683,10 +1693,16 @@ E.termPlay = (fx, start, opts = {}) => {
     tgtBox = el('div', {class:'pview tgt'}, el('div', {class:'plabel', text:'Target'}), termBox(T, false), el('div', {class:'tpanels'}, ...simPanels(T, fx)));
   }
   if (opts.doc) ed.addPane('TUGAS.md', opts.doc, {kind:'md', doc:true, first:true, explorer:true});
-  if (tgtBox) ed.addPane('Target', tgtBox.cloneNode(true), {kind:'tgt', tab:true});
+  const tgtPane = tgtBox ? ed.addPane('Target', tgtBox.cloneNode(true), {kind:'tgt', tab:true}) : null;
+  const setTarget = (script, label) => {
+    if (!tgtBox) return;
+    const T = simRun(fx, script);
+    tgtBox.replaceChildren(el('div', {class:'plabel', text:label || 'Target'}), termBox(T, false), el('div', {class:'tpanels'}, ...simPanels(T, fx)));
+    tgtPane.querySelector('.vxbody').replaceChildren(tgtBox.cloneNode(true));
+  };
   const reset = () => { ed.set({'perintah.sh':start}); run(); opts.onReset && opts.onReset(); };
   const bar = el('div', {class:'pbar'}, el('button', {class:'btn sm primary', text:'Jalankan', onclick:run}), opts.editable === false ? null : el('button', {class:'btn sm', text:opts.resetLabel || 'Kembalikan kode awal', onclick:reset}), ...(opts.extra || []), el('span', {class:'pnote', text:'Setiap baris dijalankan berurutan di terminal simulasi; baris berawalan # diabaikan.'}));
   const views = el('div', {class:'pviews' + (tgtBox ? ' two' : '')}, mineBox, tgtBox);
-  return {el:el('div', {class:'play'}, ed.el, bar, views), run, reset, files:() => ed.get(), set:f => { ed.set(f); run(); }, load:(f, rerun) => { ed.load(f); if (rerun) run(); }, sim:() => S, ready:() => Promise.resolve(), start:run};
+  return {el:el('div', {class:'play'}, ed.el, bar, views), run, reset, files:() => ed.get(), set:f => { ed.set(f); run(); }, load:(f, rerun) => { ed.load(f); if (rerun) run(); }, sim:() => S, ready:() => Promise.resolve(), start:run, setTarget};
 };
 })();
