@@ -889,7 +889,7 @@ E.webPlay = (start, opts = {}) => {
   const order = ['index.html', 'style.css', 'index.js', ...Object.keys(files).filter(n => !['index.html', 'style.css', 'index.js'].includes(n))].filter(n => files[n] != null);
   const id = 'pg' + (++pgId);
   const logs = [];
-  const tgt = opts.target ? view('Target', 'tgt', opts.targetConsole === false ? {...opts, console:false, quiet:true} : opts) : null;
+  const tgt = opts.target ? view('Target', 'tgt', {...opts, ...(opts.targetConsole === false ? {console:false, quiet:true} : {}), ...(opts.targetPrelude ? {prelude:opts.targetPrelude} : {})}) : null;
   const play = {};
   let t = null;
 

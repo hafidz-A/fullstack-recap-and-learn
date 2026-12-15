@@ -306,6 +306,7 @@ html.vsc-max-open,html.vsc-max-open body{overflow:hidden}
 .chipbtn{border:0;font:inherit;cursor:pointer;min-height:0}
 .pjlist{display:grid;gap:12px}
 .pjcard{display:flex;gap:14px;align-items:flex-start;text-align:left;border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:14px 16px;box-shadow:4px 4px 0 var(--shadow);font:inherit;color:inherit;cursor:pointer;transition:transform .08s,box-shadow .08s}
+#pbody .bbhead{margin-top:32px}.bbcara,.bbextra{border:2px dashed var(--ink);border-radius:14px;padding:10px 14px;margin:12px 0}.bbcara ol,.bbextra ul{margin:6px 0 0;padding-left:20px}.bbdet{margin:10px 0}.bbdet summary{cursor:pointer;font:600 15px Fredoka,sans-serif}.bbdet .vsc{margin-top:6px}
 .pjcard:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
 .pjic{font-size:34px;line-height:1;flex:none}
 .pjtx{display:grid;gap:4px}
@@ -486,6 +487,7 @@ textarea.plain{font-size:13px}
 <script src="content/cli.js"></script>
 <script src="content/git.js"></script>
 <script src="content/proyek.js"></script>
+<script src="content/bebas.js"></script>
 <script src="content/mudah1.js"></script>
 <script src="content/mudah2.js"></script>
 <script src="content/mudah3.js"></script>
@@ -1552,6 +1554,7 @@ const materiChips = (names, projId) => h('div', {class:'mchips'}, names.map(nm =
 }));
 function addBack(){
   if (!backTo) return;
+  if (String(backTo).startsWith('bebas:')) { const b = BEBAS.find(x => 'bebas:' + x.id === backTo); if (b) pbody.prepend(h('button', {class:'btn backbtn', type:'button', text:'← Kembali ke latihan ' + b.judul, onclick:() => openBebas(b.id)})); return; }
   const p = PROJ.find(x => x.id === backTo); if (!p) return;
   pbody.prepend(h('button', {class:'btn backbtn', type:'button', text:'← Kembali ke proyek ' + p.judul, onclick:() => openProject(p.id)}));
 }
@@ -1572,7 +1575,10 @@ function openProjects(){
         h('span', {class:'pjic', 'aria-hidden':'true', text:p.ikon || '🧩'}),
         h('span', {class:'pjtx'}, h('b', {text:p.judul}), h('span', {class:'pjdesc', text:p.ringkas}),
           h('span', {class:'pjmeta', text:`${n} tahap · ${projMateri(p).length} materi · ${d >= n ? 'selesai ✓' : d ? `${d}/${n} tahap selesai` : 'belum dimulai'}`})));
-    })));
+    })),
+    h('h2', {class:'bbhead', text:'Latihan bebas'}),
+    h('p', {class:'note', text:'Proyek kecil tanpa pemeriksaan otomatis, untuk melatih memecah masalah. Coba dulu aplikasinya di panel Target, susun rencana Anda sebagai komentar, lalu kerjakan langkah demi langkah. Anda sendiri yang menilai hasilnya.'}),
+    bebasCards());
   pbody.scrollTop = 0;
 }
 $('#projBtn').onclick = openProjects;
@@ -1683,6 +1689,75 @@ function openProject(id){
     h('h4', {text:`Materi yang digabung (${projMateri(p).length})`}), materiChips(projMateri(p), id),
     h('h4', {text:'Tahap'}), steps, progLine,
     h('section', {class:'chal'}, stageBox, play.el, saveNote, h('div', {class:'row'}, checkBtn), result, review, solDet));
+  pbody.scrollTop = 0;
+  play.start();
+}
+
+// ---------- Latihan bebas (tanpa pemeriksaan) ----------
+const BEBAS = window.BEBAS || [];
+// Panel Target memakai localStorage tiruan agar datanya tidak bercampur dengan aplikasi buatan pelajar.
+const LS_PALSU = `<script>(function(){var m={};var s={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[String(k)]=String(v)},removeItem:function(k){delete m[String(k)]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e){}})()<\/script>`;
+const bintang = n => ['Pemula', 'Sedang', 'Menantang'][n - 1] || 'Sedang';
+const bebasCentang = id => Object.values(tgGet()['bebas:' + id] || {}).filter(Boolean).length;
+const bebasCards = () => h('div', {class:'pjlist'}, BEBAS.map(p => {
+  const c = Math.min(bebasCentang(p.id), p.harus.length);
+  return h('button', {class:'pjcard', type:'button', onclick:() => openBebas(p.id)},
+    h('span', {class:'pjic', 'aria-hidden':'true', text:p.ikon}),
+    h('span', {class:'pjtx'}, h('b', {text:p.judul}), h('span', {class:'pjdesc', text:p.ringkas}),
+      h('span', {class:'pjmeta', text:`Tingkat ${bintang(p.level)} · ${p.harus.length} hal yang harus terjadi · ${c >= p.harus.length ? 'selesai ✓' : c ? `${c}/${p.harus.length} dicentang` : 'belum dimulai'}`})));
+}));
+
+function openBebas(id){
+  const p = BEBAS.find(x => x.id === id); if (!p) return;
+  ctl?.abort(); curProj = 'bebas:' + id; backTo = null;
+  projHeader('Latihan bebas · ' + p.judul);
+  const key = 'bebas:' + id, startMap = webOf(p.awal);
+  let touched = false, noteT;
+  const saveNote = h('p', {class:'note savenote', 'aria-live':'polite', text:'Perubahan kode Anda tersimpan otomatis.'});
+  const noteSaved = msg => { saveNote.textContent = msg; clearTimeout(noteT); noteT = setTimeout(() => { saveNote.textContent = 'Perubahan kode Anda tersimpan otomatis.'; }, 2500); };
+  const tugasDoc = buildTugas();
+  tugasDoc.update({key, title:`${p.ikon} ${p.judul}`, sub:'Latihan bebas, tanpa pemeriksaan otomatis. Centang sendiri setiap poin bila aplikasi Anda sudah berperilaku seperti panel Target.', latar:p.latar, judulTugas:'Yang harus terjadi (centang sendiri)', tugas:p.harus});
+  const play = makePlay({console:true, project:'bebas-' + id}, startMap, webOf(p.target), {doc:tugasDoc.el, targetPrelude:LS_PALSU, active:'index.js',
+    onEdit:f => { touched = true; saveCode(key, f, startMap); noteSaved('Tersimpan.'); },
+    onReset:() => { touched = true; saveCode(key, startMap, startMap); noteSaved('Kode dikembalikan ke awal.'); }
+  });
+  const local = codeLocal(key);
+  if (local) { play.load(cleanFiles(local.f, startMap)); saveNote.textContent = 'Kode terakhir Anda dipulihkan.'; }
+  const pull = async () => {
+    const r = await codeRemote(key);
+    if (!r || touched || curProj !== 'bebas:' + id) return;
+    const loc = codeLocal(key);
+    if (loc && loc.t >= r.t) { if (loc.t > r.t) saveCode(key, loc.f, startMap); return; }
+    const f = cleanFiles(r.f, startMap);
+    play.load(f, true);
+    try { localStorage.setItem(CODE_KEY + key, JSON.stringify({f, t:r.t})); } catch (e) {}
+    saveNote.textContent = 'Kode terakhir Anda dipulihkan.';
+  };
+  if (codeCol) pull(); else onCodeDb = pull;
+
+  const sol = webOf(p.target);
+  const solBox = h('div', {class:'sol'});
+  const solDet = h('details', {class:'bbdet'}, h('summary', {text:'Lihat contoh jawaban'}),
+    h('p', {class:'note', text:'Ini hanya salah satu cara. Bukalah setelah Anda mencoba sendiri; kode Anda yang berbeda tetap benar bila hasilnya sama dengan Target.'}), solBox,
+    h('div', {class:'row'}, h('button', {class:'btn sm', type:'button', text:'Muat contoh jawaban ke editor', onclick:() => { if (!confirm('Kode Anda di editor akan diganti dengan contoh jawaban. Lanjutkan?')) return; play.load({...sol}, true); touched = true; saveCode(key, sol, startMap); noteSaved('Contoh jawaban dimuat ke editor.'); }})));
+  solDet.ontoggle = () => { if (solDet.open && !solBox.childElementCount) solBox.append(codeView('index.js', p.solusi)); };
+
+  fill(pbody,
+    h('h2', {text:`${p.ikon} ${p.judul}`}),
+    h('p', {class:'pjmeta', text:`Latihan bebas · Tingkat ${bintang(p.level)} · tanpa pemeriksaan otomatis`}),
+    h('div', {class:'latar'}, h('b', {text:'Latar belakang'}), rich('p', p.latar)),
+    h('h4', {text:'Yang harus terjadi'}), h('ol', null, p.harus.map(x => rich('li', x))),
+    h('div', {class:'bbcara'}, h('b', {text:'Cara mengerjakan'}), h('ol', null,
+      rich('li', 'Coba dulu aplikasinya di panel Target (klik-klik saja) sampai Anda paham perilakunya.'),
+      rich('li', 'Di `index.js`, tulis rencana sebagai komentar: satu langkah per baris, masing-masing dengan buktinya.'),
+      rich('li', 'Kerjakan satu langkah, jalankan, cek buktinya di halaman atau CONSOLE, baru lanjut ke langkah berikutnya.'),
+      rich('li', 'Nilai sendiri: centang poin di TUGAS.md bila sudah sama dengan Target.'))),
+    h('h4', {text:'Materi yang terpakai'}), materiChips(p.materi, 'bebas:' + id),
+    h('section', {class:'chal'}, play.el, saveNote,
+      h('details', {class:'bbdet'}, h('summary', {text:'Pertanyaan pancingan saat buntu'}), h('ul', null, p.tanya.map(x => rich('li', x)))),
+      h('details', {class:'bbdet'}, h('summary', {text:'Lihat contoh rencana'}), h('p', {class:'note', text:'Bandingkan dengan rencana Anda sendiri: langkah mana yang terlewat, mana yang terlalu besar?'}), codeView('rencana.js', p.rencana)),
+      solDet,
+      h('div', {class:'bbextra'}, h('b', {text:'Tantangan tambahan (opsional)'}), h('ul', null, p.tambahan.map(x => rich('li', x))))));
   pbody.scrollTop = 0;
   play.start();
 }
