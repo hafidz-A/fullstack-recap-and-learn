@@ -510,5 +510,128 @@ M['The Date object'] = {
      dari:'  return 0;', jadi:'  return Math.ceil((ke - dari) / (1000 * 60 * 60 * 24));'}
   ]
 };
+const lum = c => { const m = (c.match(/[\d.]+/g) || [255, 255, 255]).map(Number).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+const bgOf = (T, el) => { for (let e = el; e; e = e.parentElement) { const c = T.css(e, 'background-color'), m = c.match(/[\d.]+/g); if (m && (m.length < 4 || +m[3] > 0)) return c; } return 'rgb(255, 255, 255)'; };
+const kontras = (T, sel) => { const el = T.$(sel); if (!el) return 0; const a = lum(T.css(el, 'color')), b = lum(bgOf(T, el)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+const cekKontras = (sel, nama) => T => { const r = kontras(T, sel); return {ok:r >= 4.5, why:`Kontras ${nama} baru ${r.toFixed(2)}:1, padahal minimal 4.5:1. Pilih warna yang lebih gelap (atau lebih kontras dengan latarnya).`}; };
+M['Text contrast'] = {
+  intinya: 'Kontras adalah seberapa jauh beda terang-gelap antara teks dan latarnya. Teks abu-abu muda di latar putih tampak "estetik", tetapi sulit dibaca banyak orang. Patokannya: rasio kontras minimal 4.5:1 untuk teks biasa.',
+  langkah: [
+    {t:'Gelapkan warna judul, misalnya `.judul { color: #b3261e; }` (merah tua). Warna lain boleh, asalkan kontrasnya minimal 4.5:1.', p:'css',
+     dari:'.judul { color: #f4a3a3; }', jadi:'.judul { color: #b3261e; }', cek:cekKontras('.judul', 'judul')},
+    {t:'Gelapkan deskripsi, misalnya `.deskripsi { color: #4a4a4a; }`.', p:'css',
+     dari:'.deskripsi { color: #b8b8b8; }', jadi:'.deskripsi { color: #4a4a4a; }', cek:cekKontras('.deskripsi', 'deskripsi')},
+    {t:'Teks putih di atas kuning hampir tidak terbaca. Ubah `color` pada `.tombol` menjadi gelap, misalnya `#1f2330`, dan biarkan latarnya tetap kuning.', p:'css',
+     dari:'  color: white;\n  padding: 8px 14px;', jadi:'  color: #1f2330;\n  padding: 8px 14px;', cek:cekKontras('.tombol', 'teks tombol')},
+    {t:'Terakhir, catatan kecil: `color: #6b6b6b;`.', p:'css',
+     dari:'.catatan { display: block; margin-top: 10px; color: #d6d6d6; }', jadi:'.catatan { display: block; margin-top: 10px; color: #6b6b6b; }', cek:cekKontras('.catatan', 'catatan')}
+  ]
+};
+
+const altnya = (T, sel) => (T.$(sel)?.getAttribute('alt') || '').trim();
+M['Alternative text for images'] = {
+  intinya: 'Atribut `alt` adalah "suara" gambar bagi pengguna pembaca layar. Jelaskan apa yang terlihat atau apa tujuannya, bukan nama berkasnya. Gambar yang hanya hiasan diberi `alt=""` agar dilewati.',
+  langkah: [
+    {t:'Beri foto produk deskripsi, misalnya `alt="Sepatu lari berwarna merah dengan sol putih, tampak samping"` (minimal 3 kata).', p:'html',
+     dari:'  <img class="foto" src="images/sepatu.webp">', jadi:'  <img class="foto" src="images/sepatu.webp" alt="Sepatu lari berwarna merah dengan sol putih, tampak samping">',
+     cek:T => { const a = altnya(T, '.foto'); return {ok:a.split(/\s+/).length >= 3 && !/\.(webp|png|jpe?g)|^gambar$|^foto$/i.test(a), why:a ? 'Alt foto masih terlalu singkat atau berupa nama berkas. Tulis minimal 3 kata tentang apa yang terlihat.' : 'Foto produk belum punya `alt`.'}; }},
+    {t:'Logo adalah tautan ke beranda, jadi alt-nya menjelaskan tujuan itu: `alt="Beranda TokoKita"`.', p:'html',
+     dari:'  <a href="#"><img class="logo" src="images/logo.png"></a>', jadi:'  <a href="#"><img class="logo" src="images/logo.png" alt="Beranda TokoKita"></a>',
+     cek:T => { const a = altnya(T, '.logo'); return {ok:a.length >= 4 && !/\.(png|webp)|^logo$/i.test(a), why:'Logo belum punya `alt` yang menjelaskan tujuan tautannya (misalnya "Beranda TokoKita").'}; }},
+    {t:'Bintang ornamen hanya hiasan: beri `alt=""` (atributnya ada, isinya kosong).', p:'html',
+     dari:'  <img class="ornamen" src="images/space.webp">', jadi:'  <img class="ornamen" src="images/space.webp" alt="">',
+     cek:T => ({ok:T.$('.ornamen')?.getAttribute('alt') === '', why:'Ornamen belum memakai `alt=""`. Atributnya harus ada walaupun isinya kosong.'})}
+  ]
+};
+
+M['Semantic HTML'] = {
+  intinya: 'Elemen semantik menyebutkan PERAN bagiannya: `<header>` kepala, `<nav>` menu, `<main>` isi utama, `<footer>` kaki, `<button>` tombol. Tampilannya bisa sama dengan `<div>`, tetapi pembaca layar dan keyboard jadi mengerti strukturnya.',
+  langkah: [
+    {t:'Ganti pembungkus judul `<div class="kepala">` menjadi `<header class="kepala">`, termasuk tag penutupnya `</header>`.', p:'html',
+     ubah:[{p:'html', dari:'<div class="kepala">', jadi:'<header class="kepala">'},
+           {p:'html', dari:'    <a href="#">Harga</a>\n  </div>\n</div>', jadi:'    <a href="#">Harga</a>\n  </div>\n</header>'}],
+     cek:T => ({ok:!!T.$('header h1'), why:'Judul utama belum berada di dalam `<header>`.'})},
+    {t:'Ganti `<div class="navigasi">` menjadi `<nav class="navigasi">` beserta penutupnya `</nav>`.', p:'html',
+     ubah:[{p:'html', dari:'  <div class="navigasi">', jadi:'  <nav class="navigasi">'},
+           {p:'html', dari:'    <a href="#">Harga</a>\n  </div>', jadi:'    <a href="#">Harga</a>\n  </nav>'}],
+     cek:T => ({ok:T.$$('nav a').length === 3, why:'Ketiga tautan belum berada di dalam `<nav>`.'})},
+    {t:'Ganti `<div class="isi">` menjadi `<main class="isi">`, dan `<div class="kaki">` menjadi `<footer class="kaki">`.', p:'html',
+     ubah:[{p:'html', dari:'<div class="isi">', jadi:'<main class="isi">'},
+           {p:'html', dari:'  <p id="pesan"></p>\n</div>', jadi:'  <p id="pesan"></p>\n</main>'},
+           {p:'html', dari:'<div class="kaki">© 2026 Kursus Web Dasar</div>', jadi:'<footer class="kaki">© 2026 Kursus Web Dasar</footer>'}],
+     cek:T => ({ok:!!T.$('main h2') && !!T.$('footer'), why:!T.$('main h2') ? 'Konten utama belum berada di dalam `<main>`.' : 'Belum ada `<footer>`.'})},
+    {t:'Tombol palsu `<div class="tombol" ...>` tidak bisa difokuskan dengan Tab. Ganti menjadi `<button class="tombol" onclick="daftar()">Daftar sekarang</button>`.', p:'html',
+     dari:'  <div class="tombol" onclick="daftar()">Daftar sekarang</div>', jadi:'  <button class="tombol" onclick="daftar()">Daftar sekarang</button>',
+     cek:T => { const b = T.$$('button').find(x => /Daftar sekarang/.test(x.textContent)); if (!b) return {ok:false, why:'"Daftar sekarang" belum berupa `<button>`.'}; b.click(); return {ok:/Terima kasih/.test(T.text('#pesan')), why:'Tombolnya ada, tetapi belum memanggil `daftar()` saat diklik.'}; }}
+  ]
+};
+
+const ukuranPada = (T, sel, root) => { T.d.documentElement.style.fontSize = root; const v = T.px(T.css(sel, 'font-size')); T.d.documentElement.style.fontSize = ''; return v; };
+const cekRem = (sel, nama, px) => T => { const a = ukuranPada(T, sel, ''), b = ukuranPada(T, sel, '20px'); return {ok:a === px && b === px * 1.25, why:a !== px ? `Pada ukuran bawaan, ${nama} seharusnya tetap ${px}px (sekarang ${a}px). Ingat: rem = px ÷ 16.` : `Saat huruf diperbesar, ${nama} belum ikut membesar. Pakai satuan rem.`}; };
+M['Font-size: rem'] = {
+  intinya: '`rem` adalah ukuran relatif terhadap ukuran huruf dasar browser (biasanya 16px). Jadi `1.75rem` = 28px. Bedanya: bila pengguna memperbesar huruf di pengaturan browser, ukuran `rem` ikut membesar, sedangkan `px` tetap.',
+  langkah: [
+    {t:'Ubah judul: 28 ÷ 16 = 1.75, jadi `h1 { font-size: 1.75rem; }`.', p:'css',
+     dari:'h1 { font-size: 28px; }', jadi:'h1 { font-size: 1.75rem; }', cek:cekRem('h1', 'judul', 28)},
+    {t:'Ubah paragraf: 18 ÷ 16 = 1.125, jadi `font-size: 1.125rem;`.', p:'css',
+     dari:'p { font-size: 18px; line-height: 1.5; }', jadi:'p { font-size: 1.125rem; line-height: 1.5; }', cek:cekRem('article p:not(.meta)', 'paragraf', 18)},
+    {t:'Ubah meta: 14 ÷ 16 = 0.875, jadi `font-size: 0.875rem;`.', p:'css',
+     dari:'.meta { font-size: 14px; color: #555; }', jadi:'.meta { font-size: 0.875rem; color: #555; }', cek:cekRem('.meta', 'teks meta', 14)}
+  ]
+};
+
+const cekTautan = i => T => { const a = T.$$('a')[i]; const t = (a?.textContent || '').trim(); return {ok:!!a && !/di sini|selengkapnya/i.test(t) && t.split(/\s+/).length >= 3, why:`Tautan ke-${i + 1} ("${t}") belum menjelaskan tujuannya. Tulis minimal 3 kata, tanpa "di sini" atau "selengkapnya".`}; };
+M['Accessible links'] = {
+  intinya: 'Pengguna pembaca layar sering melompat dari tautan ke tautan, sehingga teks "di sini" tidak berarti apa-apa bagi mereka. Teks tautan harus menjelaskan tujuannya sendiri, dan tampilannya harus jelas berbeda dari teks biasa (garis bawah dan warna).',
+  langkah: [
+    {t:'Tulis ulang tautan pertama, misalnya `<a href="/wisuda.pdf">Unduh formulir pendaftaran wisuda (PDF)</a>`, dan hapus kalimat "Formulir dapat diunduh".', p:'html',
+     dari:'<p>Pendaftaran wisuda dibuka hingga 20 Desember. Formulir dapat diunduh <a href="/wisuda.pdf">di sini</a>.</p>', jadi:'<p>Pendaftaran wisuda dibuka hingga 20 Desember. <a href="/wisuda.pdf">Unduh formulir pendaftaran wisuda (PDF)</a>.</p>', cek:cekTautan(0)},
+    {t:'Tautan kedua: `<a href="/perpustakaan">Lihat jadwal layanan perpustakaan</a>`.', p:'html',
+     dari:'<p>Perpustakaan tutup selama libur akhir tahun. <a href="/perpustakaan">Baca selengkapnya</a></p>', jadi:'<p>Perpustakaan tutup selama libur akhir tahun. <a href="/perpustakaan">Lihat jadwal layanan perpustakaan</a></p>', cek:cekTautan(1)},
+    {t:'Tautan ketiga: `<a href="/beasiswa">Baca persyaratan beasiswa prestasi 2027</a>`.', p:'html',
+     dari:'<p>Beasiswa prestasi tahun 2027 telah dibuka. Info lengkap <a href="/beasiswa">klik di sini</a>.</p>', jadi:'<p>Beasiswa prestasi tahun 2027 telah dibuka. <a href="/beasiswa">Baca persyaratan beasiswa prestasi 2027</a>.</p>', cek:cekTautan(2)},
+    {t:'Di CSS, beri tautan warna yang berbeda dari paragraf, misalnya `color: #1a56db;`.', p:'css',
+     dari:'a {\n  color: #1f2330;', jadi:'a {\n  color: #1a56db;',
+     cek:T => ({ok:T.css('a', 'color') !== T.css('p', 'color'), why:'Warna tautan masih sama dengan warna paragraf.'})},
+    {t:'Kembalikan garis bawahnya: ubah `text-decoration: none;` menjadi `text-decoration: underline;`.', p:'css',
+     dari:'  text-decoration: none;', jadi:'  text-decoration: underline;',
+     cek:T => ({ok:T.$$('a').every(a => /underline/.test(T.css(a, 'text-decoration-line'))), why:'Tautan belum bergaris bawah.'})}
+  ]
+};
+
+const kolom = (T, i) => T.$$('input:not([type=checkbox])')[i];
+const cekLabel = (i, nama) => T => { const x = kolom(T, i); return {ok:!!x && !!x.labels && x.labels.length > 0 && x.labels[0].textContent.trim().length > 1 && T.box(x.labels[0]).height > 0, why:`Kolom ${nama} belum punya \`<label>\` yang terhubung. Samakan \`for\` pada label dengan \`id\` pada input.`}; };
+M['Accessible form fields'] = {
+  intinya: 'Setiap kolom isian butuh `<label>` yang terlihat dan terhubung: `for` pada label sama dengan `id` pada input. Placeholder bukan pengganti label karena hilang saat pengguna mulai mengetik. Bonus: mengeklik label ikut memfokuskan atau mencentang kolomnya.',
+  langkah: [
+    {t:'Tambahkan label untuk nama: `<label for="nama">Nama</label>` di atas kolom nama, lalu beri kolomnya `id="nama"`.', p:'html',
+     dari:'  <input placeholder="Nama">', jadi:'  <label for="nama">Nama</label>\n  <input id="nama" placeholder="Nama">', cek:cekLabel(0, 'nama')},
+    {t:'Lakukan hal yang sama untuk email: `<label for="email">Email</label>` dan `id="email"` pada kolomnya.', p:'html',
+     dari:'  <input placeholder="Email">', jadi:'  <label for="email">Email</label>\n  <input id="email" placeholder="Email">', cek:cekLabel(1, 'email')},
+    {t:'Tambahkan `type="email"` pada kolom email agar keyboard ponsel menampilkan tombol @ dan browser memeriksa formatnya.', p:'html',
+     dari:'  <input id="email" placeholder="Email">', jadi:'  <input id="email" type="email" placeholder="Email">',
+     cek:T => ({ok:T.$$('input').some(x => x.type === 'email'), why:'Kolom email belum memakai `type="email"`.'})},
+    {t:'Bungkus kotak centang dan teksnya dengan label: `<label><input type="checkbox"> Saya bersedia menerima buletin mingguan</label>`. Sekarang teksnya bisa diklik.', p:'html',
+     dari:'  <input type="checkbox"> Saya bersedia menerima buletin mingguan', jadi:'  <label><input type="checkbox"> Saya bersedia menerima buletin mingguan</label>',
+     cek:T => { const c = T.$('input[type=checkbox]'); if (!c || !c.labels || !c.labels.length) return {ok:false, why:'Kotak centang belum terhubung dengan label.'}; const a = c.checked; c.labels[0].click(); return c.checked !== a; }, why:'Mengeklik teks persetujuan belum mencentang kotaknya.'}
+  ]
+};
+
+const lewati = T => T.$('a[href^="#"]:not(nav a)');
+M['Skip navigation link'] = {
+  intinya: 'Pengguna keyboard harus menekan Tab berkali-kali melewati menu sebelum sampai ke isi. Tautan "lewati" adalah pintu pintas: elemen pertama di halaman, tersembunyi di luar layar, dan baru muncul saat mendapat fokus dari tombol Tab.',
+  langkah: [
+    {t:'Di HTML, tambahkan `<a class="lewati" href="#konten">Langsung ke konten utama</a>` paling atas (sebelum `<header>`), lalu beri `<main id="konten">`.', p:'html',
+     ubah:[{p:'html', dari:'<!-- TODO 1: tambahkan tautan lewati di sini, sebelum <header> -->', jadi:'<!-- TODO 1: tambahkan tautan lewati di sini, sebelum <header> -->\n<a class="lewati" href="#konten">Langsung ke konten utama</a>'},
+           {p:'html', dari:'<main>', jadi:'<main id="konten">'}],
+     cek:T => { const f = T.$('a[href], button, input'); const h = f?.getAttribute('href') || '', el = h.startsWith('#') && T.d.getElementById(h.slice(1)); return {ok:!!el && !!el.closest('main') && !f.closest('nav'), why:!h.startsWith('#') || f.closest('nav') ? 'Elemen pertama yang bisa difokuskan belum berupa tautan "lewati" yang diawali `#`.' : 'Tautan lewati belum mengarah ke `<main>`. Beri `<main>` id yang sama dengan `href` tautannya.'}; }},
+    {t:'Di CSS, sembunyikan di luar layar (jangan `display: none`): `.lewati { position: absolute; top: -60px; left: 8px; background: #1b1442; color: white; padding: 8px 12px; border-radius: 8px; }`.', p:'css',
+     dari:'/* TODO 2: gaya tautan lewati (tersembunyi, muncul saat :focus) */', jadi:'/* TODO 2: gaya tautan lewati (tersembunyi, muncul saat :focus) */\n.lewati {\n  position: absolute;\n  top: -60px;\n  left: 8px;\n  background: #1b1442;\n  color: white;\n  padding: 8px 12px;\n  border-radius: 8px;\n}',
+     cek:T => { const f = lewati(T); if (!f) return {ok:false, why:'Tautan lewati belum ada.'}; if (T.css(f, 'display') === 'none') return {ok:false, why:'Jangan pakai `display: none`: tautan yang tidak tampil juga tidak bisa difokuskan.'}; const b = T.box(f); return {ok:b.bottom <= 0 || b.right <= 0 || b.left >= T.w.innerWidth || b.width <= 1 || b.height <= 1, why:'Tautan lewati masih terlihat di layar. Pindahkan ke luar layar, misalnya `position: absolute; top: -60px;`.'}; }},
+    {t:'Munculkan saat difokuskan: `.lewati:focus { top: 8px; }`. Coba klik halaman lalu tekan Tab.', p:'css',
+     dari:'  border-radius: 8px;\n}', jadi:'  border-radius: 8px;\n}\n.lewati:focus { top: 8px; }',
+     cek:T => { const f = lewati(T); if (!f) return false; f.focus(); const b = T.box(f), ok = b.top >= 0 && b.top < 80 && b.left >= 0 && b.width > 20 && b.height > 10; f.blur(); return ok; }, why:'Saat difokuskan, tautan lewati belum muncul di bagian atas halaman. Tambahkan aturan `.lewati:focus { top: 8px; }`.'}
+  ]
+};
 // @@ akhir @@
 })();
