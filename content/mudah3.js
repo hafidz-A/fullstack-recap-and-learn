@@ -440,6 +440,23 @@ M['Short-circuiting'] = {
   ]
 };
 
+M["Methods & 'this'"] = {
+  intinya: 'Metode adalah fungsi yang "tinggal" di dalam objek, dipanggil dengan `objek.metode()`. Di dalam metode, `this` artinya "objek yang memanggil saya", yaitu objek sebelum titik. Jadi `keranjang.total()` bisa membaca `this.item` milik keranjang itu sendiri.',
+  langkah: [
+    {t:'Di bawah TODO 1, tulis metode: `tambah(nama, harga) { this.item.push({ nama, harga }); },`. Jangan lupa koma setelah `}`, karena metode adalah properti objek. Galat `ringkasan` di CONSOLE masih wajar sampai langkah 3.',
+     dari:'  // TODO 1: metode tambah(nama, harga): masukkan { nama, harga } ke this.item', jadi:'  // TODO 1: metode tambah(nama, harga): masukkan { nama, harga } ke this.item\n  tambah(nama, harga) {\n    this.item.push({ nama, harga });\n  },',
+     bolehGalat:true, cek:T => { const k = T.w.eval('keranjang'); return Array.isArray(k.item) && k.item.length === 3 && k.item[0].nama === 'Nasi goreng' && k.item[0].harga === 12000; }, why:'Setelah tiga kali `keranjang.tambah(...)`, `keranjang.item` seharusnya berisi 3 objek `{ nama, harga }`.'},
+    {t:'Di bawah TODO 2: `total() { return this.item.reduce((t, i) => t + i.harga, 0); },`. Arrow function di dalam metode boleh, karena ia tetap memakai `this` milik metode.',
+     dari:'  // TODO 2: metode total(): jumlahkan harga semua item di this.item', jadi:'  // TODO 2: metode total(): jumlahkan harga semua item di this.item\n  total() {\n    return this.item.reduce((t, i) => t + i.harga, 0);\n  },',
+     bolehGalat:true, cek:T => T.w.eval('keranjang.total()') === 21000, why:'`keranjang.total()` seharusnya mengembalikan 21000.'},
+    {t:'Di bawah TODO 3: `` ringkasan() { return `${this.pembeli}: ${this.item.length} item, Rp${this.total()}`; }, ``. Galat hilang dan ringkasan tampil.',
+     dari:'  // TODO 3: metode ringkasan(): kembalikan "Dimas: 3 item, Rp21000"', jadi:'  // TODO 3: metode ringkasan(): kembalikan "Dimas: 3 item, Rp21000"\n  ringkasan() {\n    return `${this.pembeli}: ${this.item.length} item, Rp${this.total()}`;\n  },'},
+    {t:'Klik "Kosongkan": tidak terjadi apa-apa, karena arrow function tidak punya `this` sendiri. Ubah `kosongkan: () => {` menjadi `kosongkan() {`.',
+     dari:'  kosongkan: () => {', jadi:'  kosongkan() {',
+     aksi:T => T.click('#kosong')}
+  ]
+};
+
 const rek = T => new T.w.Tabungan('Uji', 50);
 M['Constructor functions'] = {
   intinya: 'Constructor function adalah "cetakan" objek. Dipanggil dengan `new`, ia membuat objek baru yang di dalam fungsinya disebut `this`. Apa pun yang Anda tempel ke `this` (data atau fungsi) menjadi milik objek tersebut.',

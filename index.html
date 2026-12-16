@@ -614,6 +614,7 @@ const TREE = [
    ['Rest parameters','...nama di parameter terakhir mengumpulkan sisa argumen menjadi array.','function total(...angka) {\n  return angka.reduce((t, n) => t + n, 0)\n}'],
    ['The spread operator','... menyebarkan isi array/objek: gabung, salin, perbarui, atau jadi argumen.','const semua = [...a, ...b]\nconst baru = { ...profil, kota: "Malang" }\nMath.max(...angka)'],
    ['Short-circuiting','|| memberi nilai cadangan, && menjalankan sesuatu bila kondisi truthy; ?? hanya untuk null/undefined.','const nama = input || "Tamu"\nsudahLogin && tampilkanMenu()'],
+   ["Methods & 'this'",'Metode = fungsi di dalam objek, dipanggil obj.metode(); di dalamnya this menunjuk ke objek sebelum titik. Jangan pakai arrow function untuk metode yang memakai this.','const kucing = {\n  nama: "Oyen",\n  sapa() { return "Meong, aku " + this.nama }\n}\nkucing.sapa()'],
    ['Constructor functions','Fungsi cetakan objek yang dipanggil dengan new; properti dan metode dipasang di this.','function Karakter(nama) {\n  this.nama = nama\n}\nconst m = new Karakter("Merlin")'],
    ['JS classes','Sintaks modern untuk cetakan objek: constructor() dan metode di badan class; bisa extends.','class Karakter {\n  constructor(nama) { this.nama = nama }\n  sapa() { return "Hai " + this.nama }\n}']]}]},
  {id:'a11y', name:'Accessibility', c:'#12a35a', t:'#ffffff', s:'#12a35a', side:-1, lang:'HTML dan CSS', kids:[

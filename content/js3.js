@@ -946,6 +946,160 @@ pengguna.forEach((u) => {
   }
 };
 
+// =============================== Methods & 'this' ===============================
+C["Methods & 'this'"] = {
+  teori: [
+    'Metode adalah fungsi yang disimpan sebagai properti sebuah objek. Cara menulis yang paling ringkas: `const kucing = { nama: "Oyen", sapa() { return "Meong!"; } };`, lalu dipanggil dengan `kucing.sapa()`. Sebenarnya Anda sudah sering memakai metode: `"teks".toUpperCase()`, `daftar.push(x)`, dan `document.getElementById(...)` semuanya adalah metode milik sebuah objek.',
+    'Di dalam metode, kata kunci `this` menunjuk ke objek yang memanggil metode tersebut, yaitu objek yang tertulis sebelum titik. Pada `keranjang.total()`, `this` adalah `keranjang`, sehingga metode dapat membaca dan mengubah data objeknya sendiri (`this.item`, `this.pembeli`) dan memanggil metode lain (`this.total()`) tanpa menyebut nama variabelnya. Karena itu metode yang sama tetap benar walaupun objeknya disalin atau namanya diganti.',
+    '`this` ditentukan saat fungsi dipanggil, bukan saat ditulis. Ada dua jebakan yang paling sering. Pertama, arrow function tidak memiliki `this` sendiri; ia memakai `this` dari luar objek, sehingga jangan menulis metode yang memakai `this` sebagai arrow function. Sebaliknya, arrow function justru tepat untuk callback di DALAM metode, misalnya `this.item.forEach(i => ...)`, karena ia tetap memakai `this` milik metode. Kedua, bila metode "dilepas" dari objeknya, misalnya `btn.addEventListener("click", lampu.saklar)`, `this` tidak lagi menunjuk ke `lampu`. Bungkus pemanggilannya: `btn.addEventListener("click", () => lampu.saklar())`.'
+  ],
+  poin: [
+    '`sapa() { ... }` di dalam objek = metode; panggil dengan `obj.sapa()`.',
+    '`this` = objek sebelum titik saat metode dipanggil.',
+    'Metode yang memakai `this` jangan ditulis sebagai arrow function; callback di dalamnya boleh arrow.',
+    'Ke `addEventListener`, bungkus dulu: `() => obj.metode()`.'
+  ],
+  contoh: {
+    ket: 'Lampu pintar disimpan sebagai satu objek: datanya (ruang, nyala, terang) dan aksinya (saklar, redupkan, tampilkan) berada di tempat yang sama. Perhatikan CONSOLE: metode yang ditulis sebagai arrow function tidak bisa membaca datanya sendiri.',
+    html: `<p id="status"></p>
+<button id="saklar">Saklar</button>
+<button id="redup">Redupkan</button>`,
+    css: UI,
+    js: `const lampu = {
+  ruang: "Kamar",
+  nyala: false,
+  terang: 100,
+
+  saklar() {
+    this.nyala = !this.nyala;   // this = lampu
+    this.tampilkan();           // memanggil metode lain milik objek yang sama
+  },
+
+  redupkan() {
+    if (this.terang > 20) this.terang -= 20;
+    this.tampilkan();
+  },
+
+  tampilkan() {
+    document.getElementById("status").textContent =
+      \`\${this.ruang}: \${this.nyala ? "menyala" : "mati"} (\${this.terang}%)\`;
+  }
+};
+
+// Bungkus dengan arrow function agar this tetap lampu
+document.getElementById("saklar").addEventListener("click", () => lampu.saklar());
+document.getElementById("redup").addEventListener("click", () => lampu.redupkan());
+lampu.tampilkan();
+
+// Perbandingan: arrow function TIDAK punya this sendiri
+const dapur = {
+  ruang: "Dapur",
+  infoBiasa() { console.log("Metode biasa:", this.ruang); },
+  infoArrow: () => console.log("Arrow function:", this.ruang)
+};
+dapur.infoBiasa();  // Dapur
+dapur.infoArrow();  // undefined`,
+    console: true
+  },
+  tantangan: {
+    judul: 'Keranjang kasir kantin',
+    latar: 'Aplikasi kasir kantin sekolah menyimpan keranjang belanja dalam satu objek. Datanya (pembeli dan daftar item) dan semua aksinya (menambah, menghitung total, merangkum, mengosongkan) harus berada di objek yang sama dan bekerja lewat `this`.',
+    tugas: [
+      'Tambahkan metode `tambah(nama, harga)` yang memasukkan objek `{ nama, harga }` ke `this.item`.',
+      'Tambahkan metode `total()` yang menjumlahkan harga semua item, dan `ringkasan()` yang mengembalikan teks seperti "Dimas: 3 item, Rp21000" (gunakan `this.pembeli`, `this.item.length`, dan `this.total()`).',
+      'Metode `kosongkan` ditulis sebagai arrow function sehingga tombol "Kosongkan" tidak bekerja. Ubah menjadi metode biasa.'
+    ],
+    awal: {
+      html: `<p id="ringkasan"></p>
+<button id="kerupuk">Tambah kerupuk (Rp2000)</button>
+<button id="kosong">Kosongkan</button>`,
+      css: UI,
+      js: `const keranjang = {
+  pembeli: "Dimas",
+  item: [],
+
+  // TODO 1: metode tambah(nama, harga): masukkan { nama, harga } ke this.item
+
+  // TODO 2: metode total(): jumlahkan harga semua item di this.item
+
+  // TODO 3: metode ringkasan(): kembalikan "Dimas: 3 item, Rp21000"
+
+  // TODO 4: metode ini tidak bekerja karena ditulis sebagai arrow function. Perbaiki.
+  kosongkan: () => {
+    this.item = [];
+  }
+};
+
+keranjang.tambah("Nasi goreng", 12000);
+keranjang.tambah("Es teh", 4000);
+keranjang.tambah("Pisang goreng", 5000);
+
+function tampilkan() {
+  document.getElementById("ringkasan").textContent = keranjang.ringkasan();
+}
+
+document.getElementById("kerupuk").addEventListener("click", () => {
+  keranjang.tambah("Kerupuk", 2000);
+  tampilkan();
+});
+document.getElementById("kosong").addEventListener("click", () => {
+  keranjang.kosongkan();
+  tampilkan();
+});
+
+tampilkan();`
+    },
+    solusi: {
+      js: `const keranjang = {
+  pembeli: "Dimas",
+  item: [],
+
+  tambah(nama, harga) {
+    this.item.push({ nama, harga });
+  },
+
+  total() {
+    return this.item.reduce((t, i) => t + i.harga, 0);
+  },
+
+  ringkasan() {
+    return \`\${this.pembeli}: \${this.item.length} item, Rp\${this.total()}\`;
+  },
+
+  kosongkan() {
+    this.item = [];
+  }
+};
+
+keranjang.tambah("Nasi goreng", 12000);
+keranjang.tambah("Es teh", 4000);
+keranjang.tambah("Pisang goreng", 5000);
+
+function tampilkan() {
+  document.getElementById("ringkasan").textContent = keranjang.ringkasan();
+}
+
+document.getElementById("kerupuk").addEventListener("click", () => {
+  keranjang.tambah("Kerupuk", 2000);
+  tampilkan();
+});
+document.getElementById("kosong").addEventListener("click", () => {
+  keranjang.kosongkan();
+  tampilkan();
+});
+
+tampilkan();`
+    },
+    cek: [
+      ['Halaman menampilkan "Dimas: 3 item, Rp21000".', T => T.text('#ringkasan') === 'Dimas: 3 item, Rp21000'],
+      ['Tombol "Tambah kerupuk" memperbarui ringkasan menjadi "Dimas: 4 item, Rp23000".', T => { T.click('#kerupuk'); return T.text('#ringkasan') === 'Dimas: 4 item, Rp23000'; }],
+      ['Tombol "Kosongkan" benar-benar mengosongkan keranjang ("Dimas: 0 item, Rp0").', T => { T.click('#kosong'); return T.text('#ringkasan') === 'Dimas: 0 item, Rp0'; }],
+      ['Metode memakai `this`, sehingga tetap benar pada salinan objek.', T => ev(T, '(() => { const k = { ...keranjang, pembeli: "Sari", item: [] }; k.tambah("Roti", 3000); k.tambah("Susu", 5000); const ok = k.ringkasan() === "Sari: 2 item, Rp8000" && keranjang.item.every(i => i.nama !== "Roti"); k.kosongkan(); return ok && k.item.length === 0; })()') === true],
+      ['`kosongkan` tidak lagi ditulis sebagai arrow function.', T => !/kosongkan\s*:\s*(\([^)]*\)|\w+)\s*=>/.test(kode(T))]
+    ]
+  }
+};
+
 // =============================== Constructor functions ===============================
 C['Constructor functions'] = {
   teori: [
