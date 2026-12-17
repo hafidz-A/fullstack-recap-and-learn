@@ -87,6 +87,7 @@ addEventListener('submit',function(e){if(e.defaultPrevented)return;e.preventDefa
 })()<\/script>`;
 
 const blobs = {};
+const MODUL_GAGAL = 'Modul gagal dimuat. Periksa alamat pada baris import: harus alamat lengkap sebuah pustaka, misalnya https://cdn.jsdelivr.net/npm/uuid@9.0.1/+esm, bukan hanya https://jsdelivr.net.';
 function buildDoc(files, key = 'x', extra = ''){
   (blobs[key] || []).forEach(u => setTimeout(() => URL.revokeObjectURL(u), 5000)); blobs[key] = [];
   let html = files['index.html'] || '';
@@ -106,7 +107,14 @@ function buildDoc(files, key = 'x', extra = ''){
   // Font Awesome versi CSS dari CDN diganti versi JS-nya (SVG), agar ikon tetap tampil di pratinjau.
   html = html.replace(/<link\b[^>]*href=["'](https:\/\/(?:cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/[\d.]+|cdn\.jsdelivr\.net\/npm\/@fortawesome\/fontawesome-free@[\d.]+))\/css\/(?:all|fontawesome)(?:\.min)?\.css["'][^>]*>/gi, (m, base) => `<script>window.FontAwesomeConfig={autoReplaceSvg:'nest'}<\/script><script src="${base}/js/all.min.js"><\/script>`);
   html = html.replace(/<link\b[^>]*href=["']\.?\/?([\w.\/-]+\.css)["'][^>]*>/g, (m, f) => files[f] != null ? `<style>\n${swapAssets(files[f])}</style>` : m);
-  html = html.replace(/(<script\b[^>]*\bsrc=["'])\.?\/?([\w.\/-]+\.js)(["'])/g, (m, a, f, b) => urls[f] ? a + urls[f] + b : m);
+  // Berkas yang memakai import/export otomatis dimuat sebagai modul, dan kegagalan memuat modul (alamat CDN salah) dilaporkan ke CONSOLE.
+  const pakaiModul = f => /^[ \t]*(import\s*[\w{*"']|export\s)/m.test(files[f] || '');
+  html = html.replace(/<script\b([^>]*?)\bsrc=(["'])\.?\/?([\w.\/-]+\.js)\2([^>]*)>/g, (m, a, q, f, b) => {
+    if (!urls[f]) return m;
+    const at = a + b, tambah = pakaiModul(f) && !/\btype\s*=/.test(at) ? ' type="module"' : '';
+    const modul = tambah || /\btype\s*=\s*["']?module/.test(at);
+    return `<script${a}src=${q}${urls[f]}${q}${b}${tambah}${modul && !/\bonerror\s*=/.test(at) ? ` onerror="console.error('${MODUL_GAGAL}')"` : ''}>`;
+  });
   html = html.replace(/(<script\b(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(<\/script>)/gi, (m, a, b, c) => a + guard(b) + c);
   html = swapAssets(html);
   const pre = `<script>window.__fm=${JSON.stringify(fm)}<\/script>` + SHIM + extra;
