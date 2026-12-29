@@ -1,4 +1,5 @@
 <title>Peta Recall Fullstack</title>
+<meta name="claude:search" content="Peta pikiran interaktif untuk mengulang materi jalur Fullstack: HTML, CSS (termasuk responsive design), JavaScript, aksesibilitas, command line, dan Git. Setiap materi berisi penjelasan, contoh yang bisa diedit, dan tantangan di editor ala VS Code dengan mini browser, mode langkah kecil, serta proyek latihan bebas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -483,6 +484,7 @@ textarea.plain{font-size:13px}
 <script src="content/js.js"></script>
 <script src="content/js2.js"></script>
 <script src="content/js3.js"></script>
+<script src="content/responsif.js"></script>
 <script src="content/a11y.js"></script>
 <script src="content/cli.js"></script>
 <script src="content/git.js"></script>
@@ -545,7 +547,13 @@ const TREE = [
    ['Color palettes','Sekumpulan kecil warna yang serasi (utama, pendukung, aksen) supaya desain konsisten. Bisa diambil dari tool seperti coolors.co.','body { background: #fefae0; color: #283618; }\nbutton { background: #bc6c25; }'],
    ['Background images','Gambar sebagai latar elemen; background-size: cover memenuhi kotak, background-position mengatur bagian fokusnya.','.hero {\n  background-image: url("space.webp");\n  background-size: cover;\n  background-position: center;\n}'],
    ['Gradients','Transisi halus antar warna, dibuat dengan linear-gradient() atau radial-gradient() sebagai background.','.btn {\n  background: linear-gradient(90deg, #ff6b6b, #ffd93d);\n}'],
-   ['Text-shadow','Bayangan di belakang teks: geser-x, geser-y, blur, warna. Membantu teks tetap terbaca di atas gambar.','h1 { text-shadow: 2px 2px 6px rgba(0,0,0,.6); }']]}]},
+   ['Text-shadow','Bayangan di belakang teks: geser-x, geser-y, blur, warna. Membantu teks tetap terbaca di atas gambar.','h1 { text-shadow: 2px 2px 6px rgba(0,0,0,.6); }']]},
+  {name:'Responsive design', kids:[
+   ['Think "responsively"','Satu halaman yang menyesuaikan lebar layar. Hindari width tetap dalam px: pakai max-width, gambar width 100% + height auto, dan jangan beri tinggi tetap pada kotak teks.','.artikel { max-width: 700px; margin: 0 auto; }\nimg { width: 100%; height: auto; }'],
+   ['Percentage, em, and rem','% relatif terhadap induk (lebar kolom), em terhadap huruf elemen itu sendiri (padding tombol), rem terhadap huruf <html> (ukuran huruf).','.kolom { width: 30%; }\n.tombol { padding: 0.5em 1em; }\nh1 { font-size: 2rem; }'],
+   ['Media queries and mobile-first','Gaya dasar untuk ponsel, lalu @media (min-width: ...) menambah susunan untuk layar lebar. Aturan di dalamnya menimpa aturan sebelumnya.','.menu { flex-direction: column; }\n@media (min-width: 600px) {\n  .menu { flex-direction: row; }\n}'],
+   ['flex-wrap and gap','flex-wrap: wrap mengizinkan item turun baris bila tidak muat; gap mengatur jarak antarbaris dan antarkolom, hanya di antara item.','.tags {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px 8px;\n}'],
+   ['flex-basis, flex-grow, and flex','flex-basis = ukuran awal, flex-grow = bagian sisa ruang yang diambil. Singkatan flex: grow shrink basis.','.cari input { flex-grow: 1; }\n.kartu { flex: 1 1 180px; }']]}]},
  {id:'js', name:'JavaScript', c:'#ffc21a', t:'#1d1600', s:'#e3a600', side:1, lang:'JavaScript', kids:[
   {name:'Dasar', kids:[
    ['script tag','Menghubungkan file JavaScript ke HTML, biasanya diletakkan tepat sebelum </body>.','<script src="index.js"><\/script>'],
